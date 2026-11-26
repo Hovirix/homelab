@@ -16,7 +16,7 @@ class NetworkingTests(unittest.TestCase):
         self.assertNotIn("icmp_ipv6", alloy)
         self.assertNotIn("icmp_ipv6", (CONFIGS / "alloy/blackbox.yml").read_text())
         self.assertNotIn("family", json.dumps(dashboard))
-        self.assertEqual(panels[2]["title"], "Internet")
+        self.assertEqual(panels[9]["title"], "Internet & DNS checks")
         self.assertNotIn(3, panels)
         self.assertEqual(alloy.count('module  = "icmp_ipv4"'), 2)
         targets = set(re.findall(r'probe_target = "([^"]+)"', alloy))
