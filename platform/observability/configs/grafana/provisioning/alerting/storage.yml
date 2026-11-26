@@ -140,7 +140,7 @@ groups:
         isPaused: false
 
       # FILESYSTEM READ ONLY
-      # Critical when a real filesystem is reported read-only.
+      # Critical when a writable filesystem is reported read-only.
       - uid: filesystem-read-only
         title: "Storage: filesystem read-only"
         condition: C
@@ -158,7 +158,7 @@ groups:
               expr: |
                 node_filesystem_readonly{
                   job="node",
-                  fstype!~"tmpfs|overlay|squashfs|nsfs|ramfs"
+                  mountpoint=~"/var|/var/mnt/swarm"
                 }
               instant: true
               intervalMs: 1000

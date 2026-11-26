@@ -1,10 +1,10 @@
 {
   "uid": "platform",
   "title": "Platform",
-  "description": "Swarm node status, cluster-wide capacity, observed workload placement and HTTP performance. Node selection filters CPU/RAM history only; service selection filters the service table. Capacity always covers the full Swarm. Scheduling is not application health.",
+  "description": "Swarm node status, cluster-wide resources, observed workload placement and backups. Node selection filters resource history only; service selection filters the service table. Resource gauges always cover the full Swarm. Scheduling is not application health.",
   "tags": ["platform", "swarm"],
   "schemaVersion": 39,
-  "version": 19,
+  "version": 23,
   "editable": false,
   "style": "dark",
   "timezone": "browser",
@@ -56,9 +56,9 @@
     {
       "id": 63,
       "type": "table",
-      "title": "Swarm",
+      "title": "Swarm nodes",
       "description": "Docker Swarm node status, scheduling availability and manager reachability. Leader takes precedence over Reachable; workers show Worker. Missing or stale scheduler telemetry shows Unknown. Node status normally refreshes about once a minute.",
-      "gridPos": { "x": 12, "y": 0, "w": 12, "h": 6 },
+      "gridPos": { "x": 0, "y": 0, "w": 7, "h": 6 },
       "datasource": { "type": "prometheus", "uid": "metrics" },
       "targets": [
         {
@@ -141,12 +141,12 @@
         "overrides": [
           {
             "matcher": { "id": "byName", "options": "Hostname" },
-            "properties": [{ "id": "custom.minWidth", "value": 120 }]
+            "properties": [{ "id": "custom.minWidth", "value": 90 }]
           },
           {
             "matcher": { "id": "byName", "options": "Status" },
             "properties": [
-              { "id": "custom.minWidth", "value": 125 },
+              { "id": "custom.minWidth", "value": 90 },
               {
                 "id": "mappings",
                 "value": [
@@ -177,7 +177,7 @@
           {
             "matcher": { "id": "byName", "options": "Availability" },
             "properties": [
-              { "id": "custom.minWidth", "value": 110 },
+              { "id": "custom.minWidth", "value": 100 },
               {
                 "id": "mappings",
                 "value": [
@@ -205,7 +205,7 @@
           {
             "matcher": { "id": "byName", "options": "Manager status" },
             "properties": [
-              { "id": "custom.minWidth", "value": 145 },
+              { "id": "custom.minWidth", "value": 120 },
               {
                 "id": "mappings",
                 "value": [
@@ -242,29 +242,22 @@
     {
       "id": 8,
       "type": "gauge",
-      "title": "Capacity",
-      "description": "CPU and RAM show total Swarm utilization weighted by CPU capacity and memory size; the Node filter does not apply. Missing node exporters suppress CPU/RAM rather than showing a partial cluster. Shared storage is counted once. CPU/RAM: amber at 80%, red at 90%; storage: amber at 75%, red at 90%. Missing telemetry is unknown.",
-      "gridPos": { "x": 0, "y": 0, "w": 12, "h": 6 },
+      "title": "Swarm resources",
+      "description": "CPU and memory show total Swarm utilization weighted by CPU capacity and memory size. The Node filter does not apply. Incomplete node telemetry suppresses gauges rather than showing a partial cluster. Amber at 80%, red at 90%.",
+      "gridPos": { "x": 7, "y": 0, "w": 10, "h": 6 },
       "datasource": { "type": "prometheus", "uid": "metrics" },
       "targets": [
         {
           "refId": "A",
           "expr": "100 * (1 - sum(rate(node_cpu_seconds_total{job=\"node\",mode=\"idle\"}[$__rate_interval])) / sum(rate(node_cpu_seconds_total{job=\"node\"}[$__rate_interval]))) and on() (min(up{job=\"node\"}) == 1) and on() (count(count by (node) (rate(node_cpu_seconds_total{job=\"node\",mode=\"idle\"}[$__rate_interval]))) == count(swarm_node_info{job=\"swarm\"}))",
-          "legendFormat": "CPU · full Swarm",
+          "legendFormat": "CPU",
           "instant": true,
           "range": false
         },
         {
           "refId": "B",
           "expr": "100 * (1 - sum(node_memory_MemAvailable_bytes{job=\"node\"}) / sum(node_memory_MemTotal_bytes{job=\"node\"})) and on() (min(up{job=\"node\"}) == 1) and on() (count(node_memory_MemAvailable_bytes{job=\"node\"}) == count(swarm_node_info{job=\"swarm\"})) and on() (count(node_memory_MemTotal_bytes{job=\"node\"}) == count(swarm_node_info{job=\"swarm\"}))",
-          "legendFormat": "RAM · full Swarm",
-          "instant": true,
-          "range": false
-        },
-        {
-          "refId": "C",
-          "expr": "max(100 * (1 - node_filesystem_avail_bytes{job=\"node\",mountpoint=\"/var/mnt/swarm\"} / node_filesystem_size_bytes{job=\"node\",mountpoint=\"/var/mnt/swarm\"}))",
-          "legendFormat": "Shared storage",
+          "legendFormat": "Memory",
           "instant": true,
           "range": false
         }
@@ -295,24 +288,7 @@
             ]
           }
         },
-        "overrides": [
-          {
-            "matcher": { "id": "byFrameRefID", "options": "C" },
-            "properties": [
-              {
-                "id": "thresholds",
-                "value": {
-                  "mode": "absolute",
-                  "steps": [
-                    { "color": "blue", "value": null },
-                    { "color": "orange", "value": 75 },
-                    { "color": "red", "value": 90 }
-                  ]
-                }
-              }
-            ]
-          }
-        ]
+        "overrides": []
       },
       "options": {
         "orientation": "vertical",
@@ -335,7 +311,7 @@
     {
       "id": 64,
       "type": "timeseries",
-      "title": "Swarm · CPU",
+      "title": "CPU usage",
       "description": "CPU utilization per selected Swarm node. Missing samples remain gaps; 100% means all cores on that node are busy.",
       "gridPos": { "x": 0, "y": 6, "w": 12, "h": 7 },
       "datasource": { "type": "prometheus", "uid": "metrics" },
@@ -376,7 +352,7 @@
     {
       "id": 65,
       "type": "timeseries",
-      "title": "Swarm · RAM",
+      "title": "Memory usage",
       "description": "Memory utilization per selected Swarm node, excluding available memory. Missing samples remain gaps.",
       "gridPos": { "x": 12, "y": 6, "w": 12, "h": 7 },
       "datasource": { "type": "prometheus", "uid": "metrics" },
@@ -418,8 +394,8 @@
       "id": 12,
       "title": "Services",
       "type": "table",
-      "description": "Swarm scheduling, not application health. Nodes list observed container locations, not placement constraints; stopped/completed workloads may have no location. CPU 100% is one core; RAM is the working set across replicas. Problems sort first, then unknown, updating, running, completed and stopped; names sort alphabetically within each state.",
-      "gridPos": { "x": 0, "y": 13, "w": 24, "h": 12 },
+      "description": "Swarm scheduling, not application health. Nodes list observed container locations, not placement constraints; stopped/completed workloads may have no location. CPU 100% is one core; memory is the working set across replicas. Problems sort first, then unknown, updating, running, completed and stopped; names sort alphabetically within each state.",
+      "gridPos": { "x": 0, "y": 13, "w": 24, "h": 18 },
       "datasource": { "type": "prometheus", "uid": "metrics" },
       "targets": [
         {
@@ -506,10 +482,10 @@
             },
             "renameByName": {
               "service": "Service",
-              "Value #A": "Target",
+              "Value #A": "Desired",
               "Value #B": "Running",
               "Value #D": "CPU",
-              "Value #E": "RAM",
+              "Value #E": "Memory",
               "Value #C": "Scheduling",
               "node (uniqueValues)": "Nodes"
             }
@@ -555,7 +531,7 @@
             ]
           },
           {
-            "matcher": { "id": "byName", "options": "Target" },
+            "matcher": { "id": "byName", "options": "Desired" },
             "properties": [
               { "id": "custom.width", "value": 90 },
               { "id": "custom.align", "value": "center" }
@@ -586,7 +562,7 @@
             ]
           },
           {
-            "matcher": { "id": "byName", "options": "RAM" },
+            "matcher": { "id": "byName", "options": "Memory" },
             "properties": [
               { "id": "unit", "value": "bytes" },
               { "id": "decimals", "value": 1 },
@@ -670,7 +646,7 @@
       "type": "table",
       "title": "Backups",
       "description": "Last successful backup and latest reported outcome within 30 hours. A Borg archive is one persistent-data/off-site operation, not independent backups or restore verification.",
-      "gridPos": { "x": 0, "y": 25, "w": 8, "h": 7 },
+      "gridPos": { "x": 17, "y": 0, "w": 7, "h": 6 },
       "datasource": { "type": "loki", "uid": "logs" },
       "timeFrom": "30h",
       "hideTimeOverride": true,
@@ -754,86 +730,6 @@
         "showHeader": true,
         "cellHeight": "sm",
         "footer": { "show": false }
-      }
-    },
-    {
-      "id": 44,
-      "type": "timeseries",
-      "title": "HTTP errors",
-      "description": "Platform-wide 5xx responses per second by Traefik service. No traffic or missing telemetry is not filled with synthetic zeroes.",
-      "gridPos": { "x": 8, "y": 25, "w": 8, "h": 7 },
-      "datasource": { "type": "prometheus", "uid": "metrics" },
-      "targets": [
-        {
-          "refId": "A",
-          "expr": "sum by (service) (rate(traefik_service_requests_total{job=\"traefik\",code=~\"5..\"}[$__rate_interval]))",
-          "legendFormat": "{{service}}",
-          "range": true,
-          "instant": false
-        }
-      ],
-      "fieldConfig": {
-        "defaults": {
-          "unit": "reqps",
-          "min": 0,
-          "noValue": "?",
-          "custom": {
-            "spanNulls": false,
-            "lineWidth": 1,
-            "fillOpacity": 0,
-            "showPoints": "never"
-          },
-          "color": { "mode": "fixed", "fixedColor": "red" }
-        },
-        "overrides": []
-      },
-      "options": {
-        "legend": {
-          "displayMode": "list",
-          "placement": "bottom",
-          "showLegend": false
-        },
-        "tooltip": { "mode": "multi", "sort": "desc" }
-      }
-    },
-    {
-      "id": 45,
-      "type": "timeseries",
-      "title": "Latency · p95",
-      "description": "Platform-wide p95 response time by Traefik service. No observations remain a gap, never assumed zero latency.",
-      "gridPos": { "x": 16, "y": 25, "w": 8, "h": 7 },
-      "datasource": { "type": "prometheus", "uid": "metrics" },
-      "targets": [
-        {
-          "refId": "A",
-          "expr": "histogram_quantile(0.95, sum by (service, le) (rate(traefik_service_request_duration_seconds_bucket{job=\"traefik\"}[$__rate_interval])))",
-          "legendFormat": "{{service}}",
-          "range": true,
-          "instant": false
-        }
-      ],
-      "fieldConfig": {
-        "defaults": {
-          "unit": "s",
-          "min": 0,
-          "noValue": "?",
-          "custom": {
-            "spanNulls": false,
-            "lineWidth": 1,
-            "fillOpacity": 0,
-            "showPoints": "never"
-          },
-          "color": { "mode": "fixed", "fixedColor": "blue" }
-        },
-        "overrides": []
-      },
-      "options": {
-        "legend": {
-          "displayMode": "list",
-          "placement": "bottom",
-          "showLegend": false
-        },
-        "tooltip": { "mode": "multi", "sort": "desc" }
       }
     }
   ]

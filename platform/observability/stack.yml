@@ -431,11 +431,11 @@ configs:
     file: ./configs/grafana/provisioning/dashboards/dashboards.yml
 
   grafana_dashboard_platform:
-    name: observability_grafana_dashboard_platform_v20
+    name: observability_grafana_dashboard_platform_v23
     file: ./configs/grafana/dashboards/platform.json
 
   grafana_dashboard_networking:
-    name: observability_grafana_dashboard_networking_v12
+    name: observability_grafana_dashboard_networking_v20
     file: ./configs/grafana/dashboards/networking.json
 
   grafana_dashboard_security:
@@ -455,7 +455,7 @@ configs:
     file: ./configs/grafana/provisioning/alerting/nodes.yml
 
   grafana_alerting_storage:
-    name: observability_grafana_alerting_storage_v1
+    name: observability_grafana_alerting_storage_v2
     file: ./configs/grafana/provisioning/alerting/storage.yml
 
   grafana_alerting_containers:
