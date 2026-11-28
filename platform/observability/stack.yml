@@ -432,14 +432,14 @@ networks:
 
 configs:
   grafana_dashboard_infrastructure:
-    name: observability_grafana_dashboard_infrastructure_v14
+    name: observability_grafana_dashboard_infrastructure_v16
     file: ./configs/grafana/dashboards/infrastructure.json
 
   alloy_incus:
     name: observability_alloy_incus_v2
     file: ./configs/alloy/incus.alloy
   grafana_ntfy_start:
-    name: observability_grafana_ntfy_start_v3
+    name: observability_grafana_ntfy_start_v4
     file: ./configs/grafana/ntfy-start.sh
 
   grafana_datasources:

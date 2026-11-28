@@ -4,7 +4,7 @@
   "description": "IncusOS and router resources, ZFS and Hetzner storage, physical disk I/O, running instances and drive health.",
   "tags": ["infrastructure", "incus"],
   "schemaVersion": 39,
-  "version": 13,
+  "version": 14,
   "editable": false,
   "timezone": "browser",
   "refresh": "30s",
@@ -160,28 +160,28 @@
       "id": 3,
       "type": "table",
       "title": "Storage",
-      "description": "ZFS pools, router storage and Hetzner Storage Box. Router filesystem telemetry is not collected; Hetzner capacity comes from the API, including snapshots.",
+      "description": "ZFS pools, router writable /overlay and Hetzner Storage Box. Router data comes from the OpenWrt filesystem collector; Hetzner usage includes snapshots.",
       "gridPos": { "x": 0, "y": 20, "w": 12, "h": 7 },
       "datasource": { "type": "mixed", "uid": "-- Mixed --" },
       "targets": [
         {
           "refId": "A",
           "datasource": { "type": "prometheus", "uid": "metrics" },
-          "expr": "(max by (host,pool) (label_replace(node_zfs_zpool_state{job=\"incus\",host=~\"${host:regex}\",state=\"online\"}, \"pool\", \"$1\", \"zpool\", \"(.+)\")) and on(host) (up{job=\"incus\"} == 1)) or label_replace((0 * max by (host) (label_replace(up{job=\"openwrt\",node=~\"${host:regex}\"}, \"host\", \"$1\", \"node\", \"(.+)\")) - 1), \"pool\", \"Writable storage\", \"\", \"\")",
+          "expr": "(max by (host,pool) (label_replace(node_zfs_zpool_state{job=\"incus\",host=~\"${host:regex}\",state=\"online\"}, \"pool\", \"$1\", \"zpool\", \"(.+)\")) and on(host) (up{job=\"incus\"} == 1)) or on(host,pool) max by (host,pool) (label_replace(label_replace(max by (node) ((3 - node_filesystem_readonly{job=\"openwrt\",node=~\"${host:regex}\",mountpoint=\"/overlay\"}) and (time() - timestamp(node_filesystem_readonly{job=\"openwrt\",node=~\"${host:regex}\",mountpoint=\"/overlay\"}) < 120) and on(node,collector) (up{job=\"openwrt\"} == 1)), \"host\", \"$1\", \"node\", \"(.+)\"), \"pool\", \"Writable storage\", \"\", \"\")) or on(host,pool) label_replace((0 * max by (host) (label_replace(up{job=\"openwrt\",node=~\"${host:regex}\"}, \"host\", \"$1\", \"node\", \"(.+)\")) - 1), \"pool\", \"Writable storage\", \"\", \"\")",
           "instant": true,
           "format": "table"
         },
         {
           "refId": "B",
           "datasource": { "type": "prometheus", "uid": "metrics" },
-          "expr": "max by (host,pool) (incus_storage_pool_used_bytes{job=\"incus\",host=~\"${host:regex}\"}) and on(host) (up{job=\"incus\"} == 1)",
+          "expr": "(max by (host,pool) (incus_storage_pool_used_bytes{job=\"incus\",host=~\"${host:regex}\"}) and on(host) (up{job=\"incus\"} == 1)) or on(host,pool) max by (host,pool) (label_replace(label_replace(max by (node) ((node_filesystem_size_bytes{job=\"openwrt\",node=~\"${host:regex}\",mountpoint=\"/overlay\"} - node_filesystem_avail_bytes{job=\"openwrt\",node=~\"${host:regex}\",mountpoint=\"/overlay\"}) and (time() - timestamp(node_filesystem_size_bytes{job=\"openwrt\",node=~\"${host:regex}\",mountpoint=\"/overlay\"}) < 120) and on(node,collector) (up{job=\"openwrt\"} == 1)), \"host\", \"$1\", \"node\", \"(.+)\"), \"pool\", \"Writable storage\", \"\", \"\"))",
           "instant": true,
           "format": "table"
         },
         {
           "refId": "C",
           "datasource": { "type": "prometheus", "uid": "metrics" },
-          "expr": "max by (host,pool) (incus_storage_pool_size_bytes{job=\"incus\",host=~\"${host:regex}\"} - incus_storage_pool_used_bytes{job=\"incus\",host=~\"${host:regex}\"}) and on(host) (up{job=\"incus\"} == 1)",
+          "expr": "(max by (host,pool) (incus_storage_pool_size_bytes{job=\"incus\",host=~\"${host:regex}\"} - incus_storage_pool_used_bytes{job=\"incus\",host=~\"${host:regex}\"}) and on(host) (up{job=\"incus\"} == 1)) or on(host,pool) max by (host,pool) (label_replace(label_replace(max by (node) (node_filesystem_avail_bytes{job=\"openwrt\",node=~\"${host:regex}\",mountpoint=\"/overlay\"} and (time() - timestamp(node_filesystem_avail_bytes{job=\"openwrt\",node=~\"${host:regex}\",mountpoint=\"/overlay\"}) < 120) and on(node,collector) (up{job=\"openwrt\"} == 1)), \"host\", \"$1\", \"node\", \"(.+)\"), \"pool\", \"Writable storage\", \"\", \"\"))",
           "instant": true,
           "format": "table"
         },
@@ -217,10 +217,10 @@
               "Value #C": 3
             },
             "renameByName": {
-              "pool": "Storage",
+              "pool": "Resource",
               "Value #A": "Status",
               "Value #B": "Used",
-              "Value #C": "Available"
+              "Value #C": "Free"
             }
           }
         }
@@ -232,7 +232,7 @@
         },
         "overrides": [
           {
-            "matcher": { "id": "byName", "options": "Storage" },
+            "matcher": { "id": "byName", "options": "Resource" },
             "properties": [
               {
                 "id": "mappings",
@@ -240,9 +240,10 @@
                   {
                     "type": "value",
                     "options": {
-                      "data": { "text": "Data pool" },
-                      "local": { "text": "System pool" },
-                      "Writable storage": { "text": "Router storage" }
+                      "data": { "text": "Data" },
+                      "local": { "text": "System" },
+                      "Writable storage": { "text": "Router" },
+                      "Storage Box": { "text": "Off-site backup" }
                     }
                   }
                 ]
@@ -260,7 +261,9 @@
                     "options": {
                       "-1": { "text": "Unknown", "color": "gray" },
                       "0": { "text": "Not online", "color": "red" },
-                      "1": { "text": "Online", "color": "green" }
+                      "1": { "text": "Online", "color": "green" },
+                      "2": { "text": "Read-only", "color": "red" },
+                      "3": { "text": "Writable", "color": "green" }
                     }
                   }
                 ]
@@ -269,7 +272,7 @@
             ]
           },
           {
-            "matcher": { "id": "byRegexp", "options": "^(Used|Available)$" },
+            "matcher": { "id": "byRegexp", "options": "^(Used|Free)$" },
             "properties": [
               { "id": "unit", "value": "bytes" },
               { "id": "decimals", "value": 1 },
