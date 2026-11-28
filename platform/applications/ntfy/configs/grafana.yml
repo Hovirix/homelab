@@ -1,0 +1,20 @@
+title: |
+  {{- if eq .status "resolved" }}✅ {{ .groupLabels.alertname }} · recovered
+  {{- else -}}
+    {{- $critical := false -}}
+    {{- range .alerts }}{{ if and (eq .status "firing") (eq .labels.severity "critical") }}{{ $critical = true }}{{ end }}{{ end -}}
+    {{- if $critical }}🔴 {{ else }}⚠️ {{ end }}{{ .groupLabels.alertname }}{{ if gt (len .alerts) 1 }} · {{ len .alerts }} alerts{{ end }}
+  {{- end }}
+message: |
+  {{- $mixed := false -}}
+  {{- if eq .status "firing" }}{{ range .alerts }}{{ if eq .status "resolved" }}{{ $mixed = true }}{{ end }}{{ end }}{{ end -}}
+  {{- range .alerts }}
+  {{ if $mixed }}{{ if eq .status "resolved" }}✅ {{ else }}• {{ end }}{{ else if gt (len $.alerts) 1 }}• {{ end }}{{ .annotations.summary | default .labels.alertname }}
+  {{ end -}}
+  {{ with (index .alerts 0).generatorURL }}
+  Open alert: {{ . }}
+  {{ end }}
+priority: |
+  {{- $critical := false -}}
+  {{- range .alerts }}{{ if and (eq .status "firing") (eq .labels.severity "critical") }}{{ $critical = true }}{{ end }}{{ end -}}
+  {{- if eq .status "resolved" }}2{{ else if $critical }}5{{ else }}3{{ end -}}

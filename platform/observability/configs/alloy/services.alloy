@@ -145,7 +145,7 @@ prometheus.relabel "services" {
 	}
 }
 
-prometheus.exporter.self "alloy" {}
+prometheus.exporter.self "alloy" { }
 
 discovery.relabel "alloy" {
 	targets = prometheus.exporter.self.alloy.targets

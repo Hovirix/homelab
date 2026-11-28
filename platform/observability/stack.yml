@@ -36,6 +36,7 @@ services:
       - grafana_client_id
       - grafana_client_secret
       - ntfy_grafana_token
+      - hetzner_storage_metrics_token
 
     configs:
       - source: grafana_ntfy_start
@@ -50,6 +51,9 @@ services:
 
       - source: grafana_dashboard_platform
         target: /etc/grafana/dashboards/platform.json
+
+      - source: grafana_dashboard_infrastructure
+        target: /etc/grafana/dashboards/infrastructure.json
 
       - source: grafana_dashboard_networking
         target: /etc/grafana/dashboards/networking.json
@@ -288,6 +292,8 @@ services:
       - run
       - --server.http.listen-addr=0.0.0.0:12345
       - --storage.path=/var/lib/alloy
+      - --cluster.enabled=true
+      - --cluster.join-addresses=tasks.observability_alloy:12345
       - /etc/alloy/config.d
 
     user: "0:0"
@@ -331,6 +337,13 @@ services:
 
       - source: alloy_openwrt
         target: /etc/alloy/config.d/openwrt.alloy
+
+      - source: alloy_incus
+        target: /etc/alloy/config.d/incus.alloy
+
+    secrets:
+      - incus_metrics_cert
+      - incus_metrics_key
 
     # Bypass the routing mesh so the syslog source-IP filter sees the router.
     ports:
@@ -418,127 +431,146 @@ networks:
     external: true
 
 configs:
+  grafana_dashboard_infrastructure:
+    name: observability_grafana_dashboard_infrastructure_v16
+    file: ./configs/grafana/dashboards/infrastructure.json
+
+  alloy_incus:
+    name: observability_alloy_incus_v2
+    file: ./configs/alloy/incus.alloy
   grafana_ntfy_start:
-    name: observability_grafana_ntfy_start_v1
+    name: observability_grafana_ntfy_start_v4
     file: ./configs/grafana/ntfy-start.sh
 
   grafana_datasources:
-    name: observability_grafana_datasources_v4
+    name: observability_grafana_datasources_v6
     file: ./configs/grafana/provisioning/datasources.yml
 
   grafana_dashboards:
-    name: observability_grafana_dashboards_v1
+    name: observability_grafana_dashboards_v2
     file: ./configs/grafana/provisioning/dashboards/dashboards.yml
 
   grafana_dashboard_platform:
-    name: observability_grafana_dashboard_platform_v20
+    name: observability_grafana_dashboard_platform_v26
     file: ./configs/grafana/dashboards/platform.json
 
   grafana_dashboard_networking:
-    name: observability_grafana_dashboard_networking_v12
+    name: observability_grafana_dashboard_networking_v21
     file: ./configs/grafana/dashboards/networking.json
 
   grafana_dashboard_security:
-    name: observability_grafana_dashboard_security_v1
+    name: observability_grafana_dashboard_security_v2
     file: ./configs/grafana/dashboards/security.json
 
   grafana_alerting_openwrt:
-    name: observability_grafana_alerting_openwrt_v2
+    name: observability_grafana_alerting_openwrt_v3
     file: ./configs/grafana/provisioning/alerting/openwrt.yml
 
   grafana_alerting_notifications:
-    name: observability_grafana_alerting_notifications_v2
+    name: observability_grafana_alerting_notifications_v3
     file: ./configs/grafana/provisioning/alerting/notifications.yml
 
   grafana_alerting_nodes:
-    name: observability_grafana_alerting_nodes_v1
+    name: observability_grafana_alerting_nodes_v2
     file: ./configs/grafana/provisioning/alerting/nodes.yml
 
   grafana_alerting_storage:
-    name: observability_grafana_alerting_storage_v1
+    name: observability_grafana_alerting_storage_v3
     file: ./configs/grafana/provisioning/alerting/storage.yml
 
   grafana_alerting_containers:
-    name: observability_grafana_alerting_containers_v1
+    name: observability_grafana_alerting_containers_v2
     file: ./configs/grafana/provisioning/alerting/containers.yml
 
   grafana_alerting_postgres:
-    name: observability_grafana_alerting_postgres_v1
+    name: observability_grafana_alerting_postgres_v2
     file: ./configs/grafana/provisioning/alerting/postgres.yml
 
   grafana_alerting_traefik:
-    name: observability_grafana_alerting_traefik_v1
+    name: observability_grafana_alerting_traefik_v2
     file: ./configs/grafana/provisioning/alerting/traefik.yml
 
   grafana_alerting_authentik:
-    name: observability_grafana_alerting_authentik_v1
+    name: observability_grafana_alerting_authentik_v2
     file: ./configs/grafana/provisioning/alerting/authentik.yml
 
   grafana_alerting_blackbox:
-    name: observability_grafana_alerting_blackbox_v7
+    name: observability_grafana_alerting_blackbox_v8
     file: ./configs/grafana/provisioning/alerting/blackbox.yml
 
   grafana_alerting_backups:
-    name: observability_grafana_alerting_backups_v7
+    name: observability_grafana_alerting_backups_v8
     file: ./configs/grafana/provisioning/alerting/backups.yml
 
   grafana_alerting_cloudflared:
-    name: observability_grafana_alerting_cloudflared_v1
+    name: observability_grafana_alerting_cloudflared_v2
     file: ./configs/grafana/provisioning/alerting/cloudflared.yml
 
   grafana_alerting_metrics:
-    name: observability_grafana_alerting_metrics_v2
+    name: observability_grafana_alerting_metrics_v3
     file: ./configs/grafana/provisioning/alerting/metrics.yml
 
   loki_config:
-    name: observability_loki_config_v2
+    name: observability_loki_config_v3
     file: ./configs/loki/config.yml
 
   alloy_outputs:
-    name: observability_alloy_outputs_v1
+    name: observability_alloy_outputs_v2
     file: ./configs/alloy/outputs.alloy
 
   alloy_openwrt:
-    name: observability_alloy_openwrt_v5
+    name: observability_alloy_openwrt_v6
     file: ./configs/alloy/openwrt.alloy
 
   alloy_docker:
-    name: observability_alloy_docker_v1
+    name: observability_alloy_docker_v2
     file: ./configs/alloy/docker.alloy
 
   alloy_journal:
-    name: observability_alloy_journal_v2
+    name: observability_alloy_journal_v4
     file: ./configs/alloy/journal.alloy
 
   alloy_host:
-    name: observability_alloy_host_v1
+    name: observability_alloy_host_v2
     file: ./configs/alloy/host.alloy
 
   alloy_containers:
-    name: observability_alloy_containers_v3
+    name: observability_alloy_containers_v4
     file: ./configs/alloy/containers.alloy
 
   alloy_traefik:
-    name: observability_alloy_traefik_v2
+    name: observability_alloy_traefik_v3
     file: ./configs/alloy/traefik.alloy
 
   alloy_swarm:
-    name: observability_alloy_swarm_v3
+    name: observability_alloy_swarm_v4
     file: ./configs/alloy/swarm.alloy
 
   alloy_services:
-    name: observability_alloy_services_v2
+    name: observability_alloy_services_v3
     file: ./configs/alloy/services.alloy
 
   alloy_blackbox:
-    name: observability_alloy_blackbox_v9
+    name: observability_alloy_blackbox_v10
     file: ./configs/alloy/blackbox.alloy
 
   alloy_blackbox_modules:
-    name: observability_alloy_blackbox_modules_v3
+    name: observability_alloy_blackbox_modules_v4
     file: ./configs/alloy/blackbox.yml
 
 secrets:
+  hetzner_storage_metrics_token:
+    external: true
+    name: "hetzner_storage_metrics_token_6e2f529964c7"
+
+  incus_metrics_cert:
+    external: true
+    name: "incus_metrics_cert_e5f11c0f6576"
+
+  incus_metrics_key:
+    external: true
+    name: "incus_metrics_key_7089328dd06b"
+
   postgres_exporter_password:
     external: true
     name: "postgres_exporter_password_3581145ad07b"
