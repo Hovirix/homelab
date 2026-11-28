@@ -5,6 +5,10 @@ vars:
   MENU_ORDER: 7
 
 tasks:
+  backup:deploy:
+    desc: Deploy backup container configuration
+    cmd: secretspec run -P production -S backup -- ansible-playbook -i platform/backup/inventory.yml platform/backup/playbook.yml
+
   backup:
     desc: Run an off-site backup now
     cmd: incus exec incus:backup -- systemctl start borgmatic.service
