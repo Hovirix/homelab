@@ -1,10 +1,10 @@
 {
   "uid": "platform",
   "title": "Platform",
-  "description": "Swarm node status, cluster-wide resources, observed workload placement and backups. Node selection filters resource history only; service selection filters the service table. Resource gauges always cover the full Swarm. Scheduling is not application health.",
+  "description": "Swarm nodes, resources, shared-storage I/O, workload placement and backups. Node selection filters CPU/memory history; Service selection filters the service table. Resource gauges and storage I/O cover the full Swarm. Scheduling is not application health.",
   "tags": ["platform", "swarm"],
   "schemaVersion": 39,
-  "version": 23,
+  "version": 25,
   "editable": false,
   "style": "dark",
   "timezone": "browser",
@@ -391,11 +391,79 @@
       }
     },
     {
+      "id": 66,
+      "type": "timeseries",
+      "title": "Swarm storage I/O",
+      "description": "Shared Swarm dataset read/write throughput, including Virtiofs and host access. Independent of Node and Service filters.",
+      "gridPos": { "x": 0, "y": 13, "w": 24, "h": 7 },
+      "datasource": { "type": "prometheus", "uid": "metrics" },
+      "targets": [
+        {
+          "refId": "A",
+          "expr": "sum(rate(node_zfs_zpool_dataset_nread{job=\"incus\",dataset=\"data/incus/custom/default_swarm\"}[$__rate_interval]) and on(host) (up{job=\"incus\"} == 1))",
+          "legendFormat": "Read",
+          "range": true,
+          "instant": false
+        },
+        {
+          "refId": "B",
+          "expr": "sum(rate(node_zfs_zpool_dataset_nwritten{job=\"incus\",dataset=\"data/incus/custom/default_swarm\"}[$__rate_interval]) and on(host) (up{job=\"incus\"} == 1))",
+          "legendFormat": "Write",
+          "range": true,
+          "instant": false
+        }
+      ],
+      "fieldConfig": {
+        "defaults": {
+          "unit": "binBps",
+          "min": 0,
+          "custom": {
+            "spanNulls": false,
+            "showPoints": "never",
+            "lineWidth": 2,
+            "fillOpacity": 0
+          }
+        },
+        "overrides": [
+          {
+            "matcher": { "id": "byFrameRefID", "options": "A" },
+            "properties": [
+              {
+                "id": "color",
+                "value": { "mode": "fixed", "fixedColor": "blue" }
+              }
+            ]
+          },
+          {
+            "matcher": { "id": "byFrameRefID", "options": "B" },
+            "properties": [
+              {
+                "id": "color",
+                "value": { "mode": "fixed", "fixedColor": "yellow" }
+              },
+              {
+                "id": "custom.lineStyle",
+                "value": { "fill": "dash", "dash": [4, 4] }
+              }
+            ]
+          }
+        ]
+      },
+      "options": {
+        "legend": {
+          "displayMode": "list",
+          "placement": "bottom",
+          "showLegend": true
+        },
+        "tooltip": { "mode": "multi", "sort": "desc" }
+      }
+    },
+    {
       "id": 12,
       "title": "Services",
       "type": "table",
       "description": "Swarm scheduling, not application health. Nodes list observed container locations, not placement constraints; stopped/completed workloads may have no location. CPU 100% is one core; memory is the working set across replicas. Problems sort first, then unknown, updating, running, completed and stopped; names sort alphabetically within each state.",
-      "gridPos": { "x": 0, "y": 13, "w": 24, "h": 18 },
+      "gridPos": { "x": 0, "y": 20, "w": 24, "h": 18 },
       "datasource": { "type": "prometheus", "uid": "metrics" },
       "targets": [
         {

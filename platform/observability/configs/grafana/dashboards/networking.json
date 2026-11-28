@@ -87,10 +87,30 @@
           "custom": { "spanNulls": false }
         },
         "overrides": [
-          { "matcher": { "id": "byName", "options": "Cloudflare" }, "properties": [{ "id": "displayName", "value": "Internet · Cloudflare" }] },
-          { "matcher": { "id": "byName", "options": "Quad9" }, "properties": [{ "id": "displayName", "value": "Internet · Quad9" }] },
-          { "matcher": { "id": "byName", "options": "AdGuard public resolution" }, "properties": [{ "id": "displayName", "value": "DNS · Public" }] },
-          { "matcher": { "id": "byName", "options": "AdGuard internal rewrite" }, "properties": [{ "id": "displayName", "value": "DNS · Internal" }] }
+          {
+            "matcher": { "id": "byName", "options": "Cloudflare" },
+            "properties": [
+              { "id": "displayName", "value": "Internet · Cloudflare" }
+            ]
+          },
+          {
+            "matcher": { "id": "byName", "options": "Quad9" },
+            "properties": [{ "id": "displayName", "value": "Internet · Quad9" }]
+          },
+          {
+            "matcher": {
+              "id": "byName",
+              "options": "AdGuard public resolution"
+            },
+            "properties": [{ "id": "displayName", "value": "DNS · Public" }]
+          },
+          {
+            "matcher": {
+              "id": "byName",
+              "options": "AdGuard internal rewrite"
+            },
+            "properties": [{ "id": "displayName", "value": "DNS · Internal" }]
+          }
         ]
       }
     },
@@ -499,8 +519,24 @@
           }
         },
         "overrides": [
-          { "matcher": { "id": "byName", "options": "Cloudflare" }, "properties": [{ "id": "color", "value": { "mode": "fixed", "fixedColor": "blue" } }] },
-          { "matcher": { "id": "byName", "options": "Quad9" }, "properties": [{ "id": "color", "value": { "mode": "fixed", "fixedColor": "orange" } }] }
+          {
+            "matcher": { "id": "byName", "options": "Cloudflare" },
+            "properties": [
+              {
+                "id": "color",
+                "value": { "mode": "fixed", "fixedColor": "blue" }
+              }
+            ]
+          },
+          {
+            "matcher": { "id": "byName", "options": "Quad9" },
+            "properties": [
+              {
+                "id": "color",
+                "value": { "mode": "fixed", "fixedColor": "orange" }
+              }
+            ]
+          }
         ]
       }
     },
@@ -701,7 +737,18 @@
           }
         },
         "overrides": [
-          { "matcher": { "id": "byRegexp", "options": "/^(No clients connected|No matches|Telemetry unavailable)$/" }, "properties": [{ "id": "color", "value": { "mode": "fixed", "fixedColor": "gray" } }] }
+          {
+            "matcher": {
+              "id": "byRegexp",
+              "options": "/^(No clients connected|No matches|Telemetry unavailable)$/"
+            },
+            "properties": [
+              {
+                "id": "color",
+                "value": { "mode": "fixed", "fixedColor": "gray" }
+              }
+            ]
+          }
         ]
       }
     },
@@ -740,10 +787,29 @@
           "min": 0,
           "noValue": "—",
           "color": { "mode": "fixed", "fixedColor": "blue" },
-          "mappings": [{ "type": "special", "options": { "match": "nan", "result": { "text": " ", "color": "gray" } } }]
+          "mappings": [
+            {
+              "type": "special",
+              "options": {
+                "match": "nan",
+                "result": { "text": " ", "color": "gray" }
+              }
+            }
+          ]
         },
         "overrides": [
-          { "matcher": { "id": "byRegexp", "options": "/^(No clients connected|No matches|Telemetry unavailable)$/" }, "properties": [{ "id": "color", "value": { "mode": "fixed", "fixedColor": "gray" } }] }
+          {
+            "matcher": {
+              "id": "byRegexp",
+              "options": "/^(No clients connected|No matches|Telemetry unavailable)$/"
+            },
+            "properties": [
+              {
+                "id": "color",
+                "value": { "mode": "fixed", "fixedColor": "gray" }
+              }
+            ]
+          }
         ]
       }
     }

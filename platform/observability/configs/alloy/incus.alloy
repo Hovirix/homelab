@@ -1,0 +1,23 @@
+// METRICS — IncusOS host and instances
+
+prometheus.scrape "incus" {
+	targets = [{
+		__address__ = "incus.home.hovirix.dev:8443",
+		job         = "incus",
+		host        = "incus.home.hovirix.dev",
+	}]
+	scheme          = "https"
+	metrics_path    = "/1.0/metrics"
+	scrape_interval = "30s"
+	scrape_timeout  = "15s"
+	forward_to      = [prometheus.remote_write.default.receiver]
+
+	tls_config {
+		cert_file = "/run/secrets/incus_metrics_cert"
+		key_file  = "/run/secrets/incus_metrics_key"
+	}
+
+	clustering {
+		enabled = true
+	}
+}
