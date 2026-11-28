@@ -19,6 +19,7 @@ tasks:
       - lint:tofu
       - lint:butane
       - lint:docker
+      - lint:alloy
       - lint:treefmt
 
   lint:actionlint:
@@ -71,6 +72,10 @@ tasks:
     cmds:
       - for: sources
         cmd: docker stack config -c {{.ITEM}} > /dev/null
+
+  lint:alloy:
+    internal: true
+    cmd: alloy validate platform/observability/configs/alloy
 
   lint:treefmt:
     internal: true

@@ -112,6 +112,7 @@
           ];
 
           formatters = with pkgs; [
+            grafana-alloy
             nixfmt
             opentofu
             prettier
