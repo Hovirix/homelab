@@ -54,81 +54,10 @@
   },
   "panels": [
     {
-      "id": 67,
-      "type": "timeseries",
-      "title": "GitOps deployments",
-      "description": "Deployments and errors over the selected interval. Counters reset when doco-cd restarts.",
-      "gridPos": { "x": 0, "y": 38, "w": 12, "h": 7 },
-      "datasource": { "type": "prometheus", "uid": "metrics" },
-      "targets": [
-        {
-          "refId": "A",
-          "expr": "sum(increase(doco_cd_deployments_total[$__rate_interval])) or vector(0)",
-          "legendFormat": "Deployments"
-        },
-        {
-          "refId": "B",
-          "expr": "sum(increase(doco_cd_deployment_errors_total[$__rate_interval])) or vector(0)",
-          "legendFormat": "Errors"
-        }
-      ]
-    },
-    {
-      "id": 68,
-      "type": "timeseries",
-      "title": "GitOps deployment duration",
-      "description": "Average duration of completed deployments.",
-      "gridPos": { "x": 12, "y": 38, "w": 12, "h": 7 },
-      "datasource": { "type": "prometheus", "uid": "metrics" },
-      "fieldConfig": { "defaults": { "unit": "s" }, "overrides": [] },
-      "targets": [
-        {
-          "refId": "A",
-          "expr": "sum by (deployment) (rate(doco_cd_deployment_duration_seconds_sum[$__rate_interval])) / sum by (deployment) (rate(doco_cd_deployment_duration_seconds_count[$__rate_interval]))",
-          "legendFormat": "{{deployment}}"
-        }
-      ]
-    },
-    {
-      "id": 69,
-      "type": "stat",
-      "title": "GitOps availability",
-      "gridPos": { "x": 0, "y": 45, "w": 6, "h": 4 },
-      "datasource": { "type": "prometheus", "uid": "metrics" },
-      "targets": [
-        {
-          "refId": "A",
-          "expr": "max(up{job=\"services\",service=\"doco-cd_server\"}) or vector(0)",
-          "instant": true,
-          "range": false
-        }
-      ]
-    },
-    {
-      "id": 70,
-      "type": "timeseries",
-      "title": "GitOps repository polls",
-      "description": "Successful and failed polls; a poll without changes is not a failure.",
-      "gridPos": { "x": 6, "y": 45, "w": 18, "h": 4 },
-      "datasource": { "type": "prometheus", "uid": "metrics" },
-      "targets": [
-        {
-          "refId": "A",
-          "expr": "sum(increase(doco_cd_polls_total[$__rate_interval])) or vector(0)",
-          "legendFormat": "Successful"
-        },
-        {
-          "refId": "B",
-          "expr": "sum(increase(doco_cd_poll_errors_total[$__rate_interval])) or vector(0)",
-          "legendFormat": "Failed"
-        }
-      ]
-    },
-    {
       "id": 71,
       "type": "logs",
       "title": "GitOps errors",
-      "gridPos": { "x": 0, "y": 49, "w": 24, "h": 8 },
+      "gridPos": { "x": 0, "y": 38, "w": 24, "h": 8 },
       "datasource": { "type": "loki", "uid": "logs" },
       "targets": [
         {
