@@ -1,6 +1,6 @@
 services:
   gateway:
-    image: ghcr.io/openclaw/openclaw:2026.11.8-browser@sha256:23ed6765792c3ea5e3f5199620e4072979a8deb038757b02303b105b00bbfedb
+    image: ghcr.io/openclaw/openclaw:2026.11.12-browser@sha256:6a7c11d0ce3a2159126d4026c54d9f4f8533a4550dc6ab773917a3d745413e8c
 
     command: /etc/openclaw/openclaw-start.sh
 
