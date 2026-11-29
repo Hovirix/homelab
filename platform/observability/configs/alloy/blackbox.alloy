@@ -25,6 +25,13 @@ prometheus.exporter.blackbox "services" {
 	}
 
 	target {
+		name    = "speedtest"
+		address = "https://traefik_proxy:443/"
+		module  = "http_302"
+		labels  = {service = "speedtest"}
+	}
+
+	target {
 		name    = "immich_public"
 		address = "https://immich.hovirix.dev/api/server/ping"
 		module  = "http_2xx"

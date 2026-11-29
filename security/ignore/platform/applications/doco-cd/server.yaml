@@ -1,0 +1,10 @@
+vulnerabilities:
+  - id: CVE-2026-17106
+    owner: Hovirix
+    statement: >-
+      Owner accepts this buildx archive finding temporarily for doco-cd in https://github.com/Hovirix/homelab/pull/245, digest sha256:9d8d10b795f7ef4372088475fd16277d7b79a0e85434fbfc34270e26fb90ddea. Buildx use and exploitability are not verified; archive handling and write-enabled Docker access may expose the manager and cluster secrets. Reassess on patched upstream image, build inputs, image, exposure, privilege or advisory changes, or expiry. Advisory: https://www.cve.org/CVERecord?id=CVE-2026-17106.
+    expired_at: 2026-12-29
+    purls:
+      - pkg:golang/github.com/moby/go-archive@v0.2.0
+    paths:
+      - usr/libexec/docker/cli-plugins/docker-buildx

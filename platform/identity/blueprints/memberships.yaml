@@ -105,12 +105,38 @@ entries:
     attrs:
       group: !KeyOf openclaw-admins
 
+  - model: authentik_providers_proxy.proxyprovider
+    id: speedtest-provider
+    identifiers:
+      name: OpenSpeedTest
+    attrs:
+      mode: forward_single
+      external_host: https://speedtest.hovirix.dev
+      authorization_flow: !Find [authentik_flows.flow, [slug, default-provider-authorization-implicit-consent]]
+      invalidation_flow: !Find [authentik_flows.flow, [slug, default-provider-invalidation-flow]]
+
+  - model: authentik_core.application
+    id: speedtest-application
+    identifiers:
+      slug: speedtest
+    attrs:
+      name: OpenSpeedTest
+      provider: !KeyOf speedtest-provider
+
+  - model: authentik_policies.policybinding
+    identifiers:
+      target: !KeyOf speedtest-application
+      order: 0
+    attrs:
+      group: !Find [authentik_core.group, [name, authentik Admins]]
+
   - model: authentik_outposts.outpost
     identifiers:
       managed: goauthentik.io/outposts/embedded
     attrs:
       providers:
         - !KeyOf openclaw-provider
+        - !KeyOf speedtest-provider
       config:
         authentik_host: https://authentik.hovirix.dev
 

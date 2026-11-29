@@ -1,0 +1,6 @@
+name: openspeedtest
+working_dir: platform/applications/openspeedtest
+compose_files:
+  - stack.yml
+prune_images: false
+remove_orphans: false

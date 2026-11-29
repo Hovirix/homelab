@@ -33,3 +33,9 @@ modules:
     http:
       valid_status_codes: [200]
       follow_redirects: false
+  http_302:
+    prober: http
+    timeout: 5s
+    http:
+      valid_status_codes: [302]
+      follow_redirects: false

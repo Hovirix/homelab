@@ -1,0 +1,38 @@
+vulnerabilities:
+  - id: CVE-2026-11979
+    owner: Hovirix
+    statement: &accepted-risk >-
+      Owner accepts these libxml2 findings temporarily for OpenSpeedTest in https://github.com/Hovirix/homelab/pull/245, digest sha256:ba63bc8396e5ea334b58b96d925cd173957649935abb88efc9d8ada112cc45f8. XML parsing and exploitability are not verified; the vulnerable library remains installed and authentication does not establish safety. Reassess on patched upstream image, image, exposure, privilege or advisory changes, or expiry. Advisory records: https://www.cve.org/CVERecord?id=CVE-2026-11979, https://www.cve.org/CVERecord?id=CVE-2026-86138, https://www.cve.org/CVERecord?id=CVE-2026-86139, https://www.cve.org/CVERecord?id=CVE-2026-86140, https://www.cve.org/CVERecord?id=CVE-2026-86142, https://www.cve.org/CVERecord?id=CVE-2026-86143, https://www.cve.org/CVERecord?id=CVE-2026-86144.
+    expired_at: 2026-12-29
+    purls: &libxml
+      - pkg:apk/alpine/libxml2@2.13.9-r2?arch=x86_64&distro=3.24.4
+  - id: CVE-2026-86138
+    owner: Hovirix
+    statement: *accepted-risk
+    expired_at: 2026-12-29
+    purls: *libxml
+  - id: CVE-2026-86139
+    owner: Hovirix
+    statement: *accepted-risk
+    expired_at: 2026-12-29
+    purls: *libxml
+  - id: CVE-2026-86140
+    owner: Hovirix
+    statement: *accepted-risk
+    expired_at: 2026-12-29
+    purls: *libxml
+  - id: CVE-2026-86142
+    owner: Hovirix
+    statement: *accepted-risk
+    expired_at: 2026-12-29
+    purls: *libxml
+  - id: CVE-2026-86143
+    owner: Hovirix
+    statement: *accepted-risk
+    expired_at: 2026-12-29
+    purls: *libxml
+  - id: CVE-2026-86144
+    owner: Hovirix
+    statement: *accepted-risk
+    expired_at: 2026-12-29
+    purls: *libxml
