@@ -27,6 +27,7 @@ tasks:
         - {name: openclaw, file: platform/applications/openclaw/stack.yml}
         - {name: observability, file: platform/observability/stack.yml}
         - {name: traefik, file: platform/ingress/traefik/stack.yml}
+        - {name: doco-cd, file: platform/applications/doco-cd/stack.yml}
     cmds:
       - operations/scripts/secrets.py
       - for: {var: STACKS}

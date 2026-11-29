@@ -47,6 +47,10 @@ services:
         - traefik.http.routers.openclaw-outpost.entrypoints=websecure
         - traefik.http.routers.openclaw-outpost.service=authentik
         - traefik.http.routers.openclaw-outpost.priority=100
+        - traefik.http.routers.speedtest-outpost.rule=Host(`speedtest.hovirix.dev`) && PathPrefix(`/outpost.goauthentik.io/`)
+        - traefik.http.routers.speedtest-outpost.entrypoints=websecure
+        - traefik.http.routers.speedtest-outpost.service=authentik
+        - traefik.http.routers.speedtest-outpost.priority=100
 
       update_config:
         failure_action: rollback
@@ -166,7 +170,7 @@ configs:
     file: ./blueprints/provider_vaultwarden.yaml
 
   authentik_memberships:
-    name: identity_authentik_memberships_20261124
+    name: identity_authentik_memberships_20261128
     file: ./blueprints/memberships.yaml
 
   authentik_provider_immich:
