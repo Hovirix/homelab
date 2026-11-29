@@ -1,63 +1,20 @@
 services:
-  socket-proxy:
-    image: tecnativa/docker-socket-proxy:v0.5.0@sha256:1f5038b54f06c3e18422902cf00ba21803d1c97805aae032e5e6673d532d3459
-
-    environment:
-      CONFIGS: "1"
-      CONTAINERS: "1"
-      DISTRIBUTION: "1"
-      EVENTS: "1"
-      IMAGES: "1"
-      INFO: "1"
-      NETWORKS: "1"
-      NODES: "1"
-      SECRETS: "1"
-      SERVICES: "1"
-      TASKS: "1"
-      POST: "1"
-      LOG_LEVEL: "warning"
-
-    networks:
-      - docker
-
-    volumes:
-      - /var/run/docker.sock:/var/run/docker.sock:ro
-
-    healthcheck:
-      test: ["CMD-SHELL", "wget -q -O /dev/null http://localhost:2375/_ping || exit 1"]
-      interval: 30s
-      timeout: 5s
-      retries: 3
-      start_period: 10s
-
-    deploy:
-      replicas: 1
-      placement:
-        constraints:
-          - node.role == manager
-      update_config:
-        failure_action: rollback
-
   server:
     image: ghcr.io/kimdre/doco-cd:0.138.0@sha256:9d8d10b795f7ef4372088475fd16277d7b79a0e85434fbfc34270e26fb90ddea
 
     environment:
-      DOCKER_HOST: tcp://socket-proxy:2375
       DATA_HOST_PATH: /var/mnt/swarm/doco-cd
       SCHEDULER_ENABLED: "false"
       SELF_UPDATE_ENABLED: "true"
-      MAX_CONCURRENT_DEPLOYMENTS: "1"
+      MAX_CONCURRENT_DEPLOYMENTS: "16"
       VERSION_CHECK_ENABLED: "false"
       POLL_CONFIG: |
         - url: https://github.com/Hovirix/homelab.git
           reference: main
           interval: 180
 
-    networks:
-      - docker
-      - default
-
     volumes:
+      - /var/run/docker.sock:/var/run/docker.sock:ro
       - type: bind
         source: /var/mnt/swarm/doco-cd
         target: /data
@@ -78,8 +35,3 @@ services:
         failure_action: rollback
       restart_policy:
         condition: any
-
-networks:
-  docker:
-    internal: true
-  default: {}
