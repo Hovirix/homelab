@@ -49,6 +49,14 @@ test_denies_plaintext_secret_environment if {
   deny with input as {"services": {"app": {"image": app_image, "environment": {"APP_TOKEN": "plaintext"}}}}
 }
 
+test_allows_socket_proxy_secrets_permission if {
+  service := {"image": sprintf("tecnativa/docker-socket-proxy:v1@sha256:%s", [sha]), "environment": {"SECRETS": "1"}}
+  violations := deny with input as {"services": {"socket-proxy": service}}
+  count(violations) == 0
+  deny with input as {"services": {"app": service}}
+  deny with input as {"services": {"socket-proxy": object.union(service, {"environment": {"SECRETS": "plaintext"}})}}
+}
+
 test_denies_unversioned_secret_name if {
   deny with input as object.union(compliant_stack, {"secrets": {"app_token": {"external": true, "name": "app_token"}}})
 }

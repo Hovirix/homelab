@@ -86,9 +86,17 @@ deny contains msg if {
   not endswith(key, "_FILE")
   value := service.environment[key]
   is_string(value)
+  not proxy_secrets_permission(name, service, key, value)
   not startswith(value, "/run/secrets/")
   not startswith(value, "file:///run/secrets/")
   msg := sprintf("service %q environment variable %q must reference a Swarm secret", [name, key])
+}
+
+proxy_secrets_permission(name, service, key, value) if {
+  name == "socket-proxy"
+  startswith(service.image, "tecnativa/docker-socket-proxy:")
+  key == "SECRETS"
+  value in {"0", "1"}
 }
 
 docker_socket_mount(mount) if {
