@@ -1,0 +1,27 @@
+{
+  "allow": ["openai", "codex", "memory-core", "active-memory"],
+  "slots": {
+    "memory": "memory-core"
+  },
+  "entries": {
+    "openai": {
+      "enabled": true
+    },
+    "codex": {
+      "enabled": true,
+      "config": {
+        "appServer": {
+          "approvalPolicy": "untrusted",
+          "approvalsReviewer": "user",
+          "sandbox": "workspace-write"
+        }
+      }
+    },
+    "memory-core": {
+      "enabled": true
+    },
+    "active-memory": {
+      "enabled": true
+    }
+  }
+}

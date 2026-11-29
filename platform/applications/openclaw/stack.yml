@@ -16,6 +16,20 @@ services:
         target: /etc/openclaw/openclaw.json
       - source: openclaw_gateway
         target: /etc/openclaw/gateway.json
+      - source: openclaw_plugins
+        target: /etc/openclaw/plugins.json
+      - source: openclaw_memory
+        target: /etc/openclaw/memory.json
+      - source: openclaw_models
+        target: /etc/openclaw/models.json
+      - source: openclaw_tools
+        target: /etc/openclaw/tools.json
+      - source: openclaw_browser
+        target: /etc/openclaw/browser.json
+      - source: openclaw_mcp
+        target: /etc/openclaw/mcp.json
+      - source: openclaw_logging
+        target: /etc/openclaw/logging.json
 
     networks:
       - openclaw
@@ -68,9 +82,37 @@ configs:
     file: ./configs/openclaw-start.sh
 
   openclaw_config:
-    name: openclaw_config_20261031
+    name: openclaw_config_20261129
     file: ./configs/openclaw.json
 
   openclaw_gateway:
     name: openclaw_gateway_20261031
     file: ./configs/gateway.json
+
+  openclaw_plugins:
+    name: openclaw_plugins_20261129
+    file: ./configs/plugins.json
+
+  openclaw_memory:
+    name: openclaw_memory_20261129
+    file: ./configs/memory.json
+
+  openclaw_models:
+    name: openclaw_models_20261129
+    file: ./configs/models.json
+
+  openclaw_tools:
+    name: openclaw_tools_20261129
+    file: ./configs/tools.json
+
+  openclaw_browser:
+    name: openclaw_browser_20261129
+    file: ./configs/browser.json
+
+  openclaw_mcp:
+    name: openclaw_mcp_20261129
+    file: ./configs/mcp.json
+
+  openclaw_logging:
+    name: openclaw_logging_20261129
+    file: ./configs/logging.json

@@ -1,0 +1,7 @@
+{
+  "search": {
+    "enabled": true,
+    "provider": "none",
+    "fallback": "none"
+  }
+}

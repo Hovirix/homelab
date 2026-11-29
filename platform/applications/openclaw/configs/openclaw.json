@@ -1,5 +1,40 @@
 {
   "gateway": {
     "$include": "/etc/openclaw/gateway.json"
+  },
+  "plugins": {
+    "$include": "/etc/openclaw/plugins.json"
+  },
+  "memory": {
+    "$include": "/etc/openclaw/memory.json"
+  },
+  "models": {
+    "$include": "/etc/openclaw/models.json"
+  },
+  "tools": {
+    "$include": "/etc/openclaw/tools.json"
+  },
+  "browser": {
+    "$include": "/etc/openclaw/browser.json"
+  },
+  "mcp": {
+    "$include": "/etc/openclaw/mcp.json"
+  },
+  "logging": {
+    "$include": "/etc/openclaw/logging.json"
+  },
+  "telemetry": {
+    "enabled": false
+  },
+  "discovery": {
+    "mdns": {
+      "mode": "off"
+    }
+  },
+  "update": {
+    "checkOnStart": false,
+    "auto": {
+      "enabled": false
+    }
   }
 }
