@@ -451,7 +451,7 @@ configs:
     file: ./configs/grafana/provisioning/dashboards/dashboards.yml
 
   grafana_dashboard_platform:
-    name: observability_grafana_dashboard_platform_v26
+    name: observability_grafana_dashboard_platform_v27
     file: ./configs/grafana/dashboards/platform.json
 
   grafana_dashboard_networking:
@@ -507,7 +507,7 @@ configs:
     file: ./configs/grafana/provisioning/alerting/cloudflared.yml
 
   grafana_alerting_metrics:
-    name: observability_grafana_alerting_metrics_v3
+    name: observability_grafana_alerting_metrics_v4
     file: ./configs/grafana/provisioning/alerting/metrics.yml
 
   loki_config:
@@ -547,7 +547,7 @@ configs:
     file: ./configs/alloy/swarm.alloy
 
   alloy_services:
-    name: observability_alloy_services_v3
+    name: observability_alloy_services_v4
     file: ./configs/alloy/services.alloy
 
   alloy_blackbox:
