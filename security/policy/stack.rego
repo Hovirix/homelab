@@ -114,6 +114,13 @@ allowed_socket_mount(name, mount) if {
   socket_read_only(mount)
 }
 
+# Doco-CD must reach its local Swarm manager for deployment and self-update.
+allowed_socket_mount(name, mount) if {
+  name == "server"
+  startswith(input.services[name].image, "ghcr.io/kimdre/doco-cd:")
+  socket_read_only(mount)
+}
+
 # Alloy's host exporters require SYS_ADMIN and root to read host namespaces.
 allowed_capability(name, capability) if {
   name == "alloy"
