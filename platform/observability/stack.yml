@@ -1,6 +1,6 @@
 services:
   grafana:
-    image: grafana/grafana:13.2.4@sha256:dbbc38ea21103cefb50396340cd88afec779c7e070b0a7bf5a75b4ce46651d3f
+    image: grafana/grafana:13.3.2@sha256:81556409ba48b2b922e0adb69a2511337d8ba7578f11962eefa6149a2d815101
 
     entrypoint: ["/bin/sh", "/etc/grafana/ntfy-start.sh"]
 
@@ -201,7 +201,7 @@ services:
         condition: any
 
   swarm-exporter:
-    image: ghcr.io/leinardi/swarm-scheduler-exporter:v3.1.0@sha256:9ef395c7a79edba0532323a55b2a653dc92a73f1e009321944800ec6e89b1163
+    image: ghcr.io/leinardi/swarm-scheduler-exporter:v3.2.0@sha256:5b1d3f908c172f353975f375d0207e60c420371c99ebe72cd597d504559a47dd
 
     environment:
       DOCKER_HOST: tcp://socket-proxy:2375
