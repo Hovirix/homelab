@@ -11,7 +11,7 @@ tasks:
     env: &docker-env
       DOCKER_HOST:
         sh: operations/scripts/swarm.sh
-    cmd: docker stack deploy --detach=false --prune --resolve-image changed --compose-file platform/applications/doco-cd/stack.yml doco-cd
+    cmd: docker stack deploy --detach=false --prune --resolve-image changed --compose-file platform/gitops/stack.yml doco-cd
 
   secrets:
     desc: Provision Swarm secrets and render stack references

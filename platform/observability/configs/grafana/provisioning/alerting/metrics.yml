@@ -65,7 +65,7 @@ groups:
             model:
               !!merge <<: *model
               expr: |
-                (swarm_service_desired_replicas{job="swarm",service=~"immich_server|miniflux_web|paperless_web|authentik_(server|worker)|cloudflared_tunnel|observability_(grafana|loki|victoriametrics|postgres-exporter|valkey-exporter)"} > 0)
+                (swarm_service_desired_replicas{job="swarm",service=~"doco-cd_server|immich_server|miniflux_web|paperless_web|authentik_(server|worker)|cloudflared_tunnel|observability_(grafana|loki|victoriametrics|postgres-exporter|valkey-exporter)"} > 0)
                 unless on(service) up{job="services"}
                 or (swarm_service_desired_replicas{job="swarm"} > on(service) count by (service) (up{job="services",service!="immich_server"}))
                 or (2 * swarm_service_desired_replicas{job="swarm",service="immich_server"} > on(service) count by (service) (up{job="services",service="immich_server"}))
@@ -78,6 +78,24 @@ groups:
         for: 5m
         annotations:
           summary: 'Expected metrics target missing: {{ $labels.service }} {{ $labels.node }}'
+        labels:
+          severity: warning
+        isPaused: false
+      - uid: gitops-deployment-failed
+        title: "GitOps: deployment failed"
+        condition: C
+        data:
+          - !!merge <<: *query
+            model:
+              !!merge <<: *model
+              expr: sum by (repository, deployment) (increase(doco_cd_deployment_errors_total[10m]))
+          - *reduce
+          - *threshold
+        noDataState: OK
+        execErrState: Error
+        for: 0s
+        annotations:
+          summary: 'GitOps deployment failed: {{ $labels.deployment }}'
         labels:
           severity: warning
         isPaused: false

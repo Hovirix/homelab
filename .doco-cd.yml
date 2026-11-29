@@ -146,7 +146,7 @@ swarm:
   secret_retention: -1
 ---
 name: doco-cd
-working_dir: platform/applications/doco-cd
+working_dir: platform/gitops
 compose_files:
   - stack.yml
 prune_images: false
