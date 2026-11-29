@@ -1,6 +1,156 @@
 name: openspeedtest
-working_dir: platform/applications/openspeedtest
+destroy:
+  enabled: true
+  remove_volumes: false
+  remove_images: false
+---
+name: socket-proxy
+working_dir: platform/security/socket-proxy
 compose_files:
   - stack.yml
 prune_images: false
-remove_orphans: false
+remove_orphans: true
+swarm:
+  config_retention: -1
+  secret_retention: -1
+---
+name: postgres
+working_dir: platform/data/postgres
+compose_files:
+  - stack.yml
+prune_images: false
+remove_orphans: true
+timeout: 10m
+swarm:
+  config_retention: -1
+  secret_retention: -1
+---
+name: ntfy
+working_dir: platform/applications/ntfy
+compose_files:
+  - stack.yml
+prune_images: false
+remove_orphans: true
+swarm:
+  config_retention: -1
+  secret_retention: -1
+---
+name: valkey
+working_dir: platform/data/valkey
+compose_files:
+  - stack.yml
+prune_images: false
+remove_orphans: true
+swarm:
+  config_retention: -1
+  secret_retention: -1
+---
+name: cloudflared
+working_dir: platform/ingress/cloudflared
+compose_files:
+  - stack.yml
+prune_images: false
+remove_orphans: true
+swarm:
+  config_retention: -1
+  secret_retention: -1
+---
+name: authentik
+working_dir: platform/identity
+compose_files:
+  - stack.yml
+prune_images: false
+remove_orphans: true
+swarm:
+  config_retention: -1
+  secret_retention: -1
+---
+name: vaultwarden
+working_dir: platform/applications/vaultwarden
+compose_files:
+  - stack.yml
+prune_images: false
+remove_orphans: true
+swarm:
+  config_retention: -1
+  secret_retention: -1
+---
+name: paperless
+working_dir: platform/applications/paperless-ngx
+compose_files:
+  - stack.yml
+prune_images: false
+remove_orphans: true
+swarm:
+  config_retention: -1
+  secret_retention: -1
+---
+name: miniflux
+working_dir: platform/applications/miniflux
+compose_files:
+  - stack.yml
+prune_images: false
+remove_orphans: true
+swarm:
+  config_retention: -1
+  secret_retention: -1
+---
+name: mail-archiver
+working_dir: platform/applications/mail-archiver
+compose_files:
+  - stack.yml
+prune_images: false
+remove_orphans: true
+swarm:
+  config_retention: -1
+  secret_retention: -1
+---
+name: immich
+working_dir: platform/applications/immich
+compose_files:
+  - stack.yml
+prune_images: false
+remove_orphans: true
+swarm:
+  config_retention: -1
+  secret_retention: -1
+---
+name: openclaw
+working_dir: platform/applications/openclaw
+compose_files:
+  - stack.yml
+prune_images: false
+remove_orphans: true
+swarm:
+  config_retention: -1
+  secret_retention: -1
+---
+name: observability
+working_dir: platform/observability
+compose_files:
+  - stack.yml
+prune_images: false
+remove_orphans: true
+swarm:
+  config_retention: -1
+  secret_retention: -1
+---
+name: traefik
+working_dir: platform/ingress/traefik
+compose_files:
+  - stack.yml
+prune_images: false
+remove_orphans: true
+swarm:
+  config_retention: -1
+  secret_retention: -1
+---
+name: doco-cd
+working_dir: platform/applications/doco-cd
+compose_files:
+  - stack.yml
+prune_images: false
+remove_orphans: true
+swarm:
+  config_retention: -1
+  secret_retention: -1

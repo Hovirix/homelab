@@ -6,35 +6,22 @@ vars:
 
 tasks:
 
-  deploy:
+  bootstrap:
     internal: true
     env: &docker-env
       DOCKER_HOST:
         sh: operations/scripts/swarm.sh
-    vars:
-      STACKS:
-        - {name: socket-proxy, file: platform/security/socket-proxy/stack.yml}
-        - {name: postgres, file: platform/data/postgres/stack.yml}
-        - {name: ntfy, file: platform/applications/ntfy/stack.yml}
-        - {name: valkey, file: platform/data/valkey/stack.yml}
-        - {name: cloudflared, file: platform/ingress/cloudflared/stack.yml}
-        - {name: authentik, file: platform/identity/stack.yml}
-        - {name: vaultwarden, file: platform/applications/vaultwarden/stack.yml}
-        - {name: paperless, file: platform/applications/paperless-ngx/stack.yml}
-        - {name: miniflux, file: platform/applications/miniflux/stack.yml}
-        - {name: mail-archiver, file: platform/applications/mail-archiver/stack.yml}
-        - {name: immich, file: platform/applications/immich/stack.yml}
-        - {name: openclaw, file: platform/applications/openclaw/stack.yml}
-        - {name: observability, file: platform/observability/stack.yml}
-        - {name: traefik, file: platform/ingress/traefik/stack.yml}
-        - {name: doco-cd, file: platform/applications/doco-cd/stack.yml}
-    cmds:
-      - operations/scripts/secrets.py
-      - for: {var: STACKS}
-        cmd: |
-          printf '\nDeploying stack: %s\n' '{{.ITEM.name}}'
-          docker stack deploy --detach=false --prune --resolve-image changed --compose-file "{{.ITEM.file}}" "{{.ITEM.name}}"
-      - operations/scripts/secrets.py clean
+    cmd: docker stack deploy --detach=false --prune --resolve-image changed --compose-file platform/applications/doco-cd/stack.yml doco-cd
+
+  secrets:
+    desc: Provision Swarm secrets and render stack references
+    env: *docker-env
+    cmd: operations/scripts/secrets.py
+
+  secrets:clean:
+    desc: Remove unused Swarm secrets after deployments converge
+    env: *docker-env
+    cmd: operations/scripts/secrets.py clean
 
   status:
     desc: Show service replicas and images
