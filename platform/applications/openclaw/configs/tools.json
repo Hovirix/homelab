@@ -1,0 +1,23 @@
+{
+  "exec": {
+    "host": "gateway",
+    "mode": "ask"
+  },
+  "openclaw": {
+    "autoApproveChanges": false
+  },
+  "sessions": {
+    "visibility": "agent"
+  },
+  "web": {
+    "search": {
+      "enabled": true,
+      "openaiCodex": {
+        "enabled": true
+      }
+    },
+    "fetch": {
+      "enabled": true
+    }
+  }
+}

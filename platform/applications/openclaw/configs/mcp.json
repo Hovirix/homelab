@@ -1,0 +1,13 @@
+{
+  "servers": {
+    "notion": {
+      "enabled": false,
+      "url": "https://mcp.notion.com/mcp",
+      "transport": "streamable-http",
+      "auth": "oauth",
+      "codex": {
+        "defaultToolsApprovalMode": "prompt"
+      }
+    }
+  }
+}
