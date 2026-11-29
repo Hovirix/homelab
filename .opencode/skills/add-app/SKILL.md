@@ -9,9 +9,9 @@ description: Use when adding a new app or service to HX Lab, such as "add Minifl
 
 2. Require Authentik SSO and disable regular/local login. Use the `question` tool only for decisions that cannot be inferred from the request or repository: hostname, who gets admin access, persistence/backup requirements, or incompatible upstream choices. If the app cannot support SSO-only authentication, stop and report the incompatibility rather than enable local fallback.
 
-3. Add the smallest working stack under `platform/applications/<app>/stack.yml` and register it in `operations/taskfiles/services.yml`. Follow existing Swarm conventions: versioned digest-pinned image, external networks and secrets, Traefik labels, health check, rollback, and no published host ports. Add dependencies only when required by the app.
+3. Add the smallest working stack under `platform/applications/<app>/stack.yml` and register it in `.doco-cd.yml`. Follow existing Swarm conventions: versioned digest-pinned image, external networks and secrets, Traefik labels, health check, rollback, and no published host ports. Add dependencies only when required by the app.
 
-4. For each needed secret, update `secretspec.toml` under `[profiles.production]` and `[scopes.swarm]`, using the existing generation/composition conventions, and reference its `/run/secrets/` file in the stack using upstream `_FILE` options where available. For PostgreSQL URLs, use a composed secret and URL-safe password (or an upstream-supported non-URL connection format). Secrets are delivered automatically by the existing deployment workflow; do not add manual secret-deployment steps. Never invent ciphertext-derived secret names or commit plaintext. `operations/scripts/secrets.py` renders version names during the approved deployment workflow; do not run it just to fill in names.
+4. For each needed secret, update `secretspec.toml` under `[profiles.production]` and `[scopes.swarm]`, using the existing generation/composition conventions, and reference its `/run/secrets/` file in the stack using upstream `_FILE` options where available. For PostgreSQL URLs, use a composed secret and URL-safe password (or an upstream-supported non-URL connection format). Doco-cd consumes existing external Swarm secrets; it does not provision them. With explicit approval, run `task services:secrets` to provision secrets and render version names before merging the stack references. Never invent ciphertext-derived secret names or commit plaintext. PostgreSQL password rotation remains manual.
 
 5. If using PostgreSQL, update `platform/data/postgres/configs/postgres-reconcile.sh`, its reconcile service secrets in `platform/data/postgres/stack.yml`, and the matching database/role rule in `platform/data/postgres/configs/pg_hba.conf`. Bump affected Swarm config names in the stack when changing immutable configs.
 
@@ -29,5 +29,5 @@ Always finish with these headings, in order; use `None` where appropriate:
 
 - **Changed:** Files and behavior added.
 - **Checks:** Checks run and their results, or why they could not run.
-- **Manual steps:** Only actions not already automated by the repository, including required infrastructure applies and any unavoidable SSO/admin setup. Do not include secret deployment. Never request or display secret values.
+- **Manual steps:** Only actions not already automated by the repository, including required infrastructure applies, approved secret provisioning before merge, and any unavoidable SSO/admin setup. Never request or display secret values.
 - **Unverified:** Runtime behavior not confirmed, especially login, backups, and HTTPS availability.
