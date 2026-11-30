@@ -1,0 +1,364 @@
+{
+  "SchemaVersion": 2,
+  "Trivy": {
+    "Version": "0.74.0"
+  },
+  "ReportID": "01a22c9b-3465-7bd3-af60-3ba484556eaf",
+  "CreatedAt": "2026-11-30T13:18:18.725776676Z",
+  "ArtifactID": "sha256:e31d7de40e668a2f6e86f9ca1dead84e800cfcd67a8397790bd4b685e686310c",
+  "ArtifactName": "oliver006/redis_exporter:v1.99.0@sha256:2c0cdc2452096b5af460d870e72fa6ee2ebb971780f443a616885685d2c0ebad",
+  "ArtifactType": "container_image",
+  "Metadata": {
+    "Size": 11131392,
+    "ImageID": "sha256:99c18bb74f4ab0ede598ff3862927480c0622f0d98fbcc6ba91c9a3922c46890",
+    "DiffIDs": [
+      "sha256:d9807ec12729dfa008fbf5bb71201cf97730117713e0b46757ad1ac8631e878e",
+      "sha256:e4c5ca4900d2ea2f93fd28d9a2724e8d3a9b27fd9de80225aab84b2d78af6505",
+      "sha256:a6927f68a856795c72ffaa7abe9d12aa7b40f75337b0f1d76cc7143f35bc0498"
+    ],
+    "RepoDigests": [
+      "oliver006/redis_exporter@sha256:2c0cdc2452096b5af460d870e72fa6ee2ebb971780f443a616885685d2c0ebad"
+    ],
+    "Reference": "oliver006/redis_exporter@sha256:2c0cdc2452096b5af460d870e72fa6ee2ebb971780f443a616885685d2c0ebad",
+    "ImageConfig": {
+      "architecture": "amd64",
+      "created": "2026-11-24T04:54:44.582575445Z",
+      "history": [
+        {
+          "created": "2026-11-24T04:54:44.524649836Z",
+          "created_by": "COPY /redis_exporter /redis_exporter # buildkit",
+          "comment": "buildkit.dockerfile.v0"
+        },
+        {
+          "created": "2026-11-24T04:54:44.571578862Z",
+          "created_by": "COPY /etc/ssl/certs /etc/ssl/certs # buildkit",
+          "comment": "buildkit.dockerfile.v0"
+        },
+        {
+          "created": "2026-11-24T04:54:44.582575445Z",
+          "created_by": "COPY /etc/nsswitch.conf /etc/nsswitch.conf # buildkit",
+          "comment": "buildkit.dockerfile.v0"
+        },
+        {
+          "created": "2026-11-24T04:54:44.582575445Z",
+          "created_by": "USER 59000:59000",
+          "comment": "buildkit.dockerfile.v0",
+          "empty_layer": true
+        },
+        {
+          "created": "2026-11-24T04:54:44.582575445Z",
+          "created_by": "EXPOSE 9121/tcp",
+          "comment": "buildkit.dockerfile.v0",
+          "empty_layer": true
+        },
+        {
+          "created": "2026-11-24T04:54:44.582575445Z",
+          "created_by": "ENTRYPOINT [\"/redis_exporter\"]",
+          "comment": "buildkit.dockerfile.v0",
+          "empty_layer": true
+        }
+      ],
+      "os": "linux",
+      "rootfs": {
+        "type": "layers",
+        "diff_ids": [
+          "sha256:d9807ec12729dfa008fbf5bb71201cf97730117713e0b46757ad1ac8631e878e",
+          "sha256:e4c5ca4900d2ea2f93fd28d9a2724e8d3a9b27fd9de80225aab84b2d78af6505",
+          "sha256:a6927f68a856795c72ffaa7abe9d12aa7b40f75337b0f1d76cc7143f35bc0498"
+        ]
+      },
+      "config": {
+        "Entrypoint": [
+          "/redis_exporter"
+        ],
+        "Env": [
+          "PATH=/usr/local/sbin:/usr/local/bin:/usr/sbin:/usr/bin:/sbin:/bin"
+        ],
+        "Labels": {
+          "org.opencontainers.image.created": "2026-11-24T04:53:44.131Z",
+          "org.opencontainers.image.description": "Prometheus Exporter for Valkey \u0026 Redis Metrics. Supports Valkey 9.x, 8.x, 7.x and various Redis versions",
+          "org.opencontainers.image.licenses": "MIT",
+          "org.opencontainers.image.revision": "be1ea15b0c57af5d905edd33f4cd452e829bc5c0",
+          "org.opencontainers.image.source": "https://github.com/oliver006/redis_exporter",
+          "org.opencontainers.image.title": "redis_exporter",
+          "org.opencontainers.image.url": "https://github.com/oliver006/redis_exporter",
+          "org.opencontainers.image.version": "v1.99.0"
+        },
+        "User": "59000:59000",
+        "WorkingDir": "/",
+        "ExposedPorts": {
+          "9121/tcp": {}
+        }
+      }
+    },
+    "Layers": [
+      {
+        "Size": 10823680,
+        "Digest": "sha256:c2ac6d7105664af368c3a0f109a311df53586795a854102e2a545a047a4f3e8a",
+        "DiffID": "sha256:d9807ec12729dfa008fbf5bb71201cf97730117713e0b46757ad1ac8631e878e"
+      },
+      {
+        "Size": 305152,
+        "Digest": "sha256:c2b21c248517291952fc0f767b27f77a3703e4b04d20b3172f54a50896c2a9d6",
+        "DiffID": "sha256:e4c5ca4900d2ea2f93fd28d9a2724e8d3a9b27fd9de80225aab84b2d78af6505"
+      },
+      {
+        "Size": 2560,
+        "Digest": "sha256:04a6fa658cf0abe2bbaa3d3c7f4fc415a0f464e2adb615a2549882d01265e87e",
+        "DiffID": "sha256:a6927f68a856795c72ffaa7abe9d12aa7b40f75337b0f1d76cc7143f35bc0498"
+      }
+    ]
+  },
+  "Results": [
+    {
+      "Target": "redis_exporter",
+      "Class": "lang-pkgs",
+      "Type": "gobinary",
+      "Packages": [
+        {
+          "ID": "github.com/oliver006/redis_exporter@v1.99.0",
+          "Name": "github.com/oliver006/redis_exporter",
+          "Identifier": {
+            "PURL": "pkg:golang/github.com/oliver006/redis_exporter@v1.99.0",
+            "UID": "fbaa2b0275ae8974"
+          },
+          "Version": "v1.99.0",
+          "Relationship": "root",
+          "DependsOn": [
+            "github.com/beorn7/perks@v1.0.1",
+            "github.com/cespare/xxhash/v2@v2.3.0",
+            "github.com/gomodule/redigo@v1.9.3",
+            "github.com/klauspost/compress@v1.20.1",
+            "github.com/mna/redisc@v1.4.0",
+            "github.com/munnerz/goautoneg@v0.0.0-20191010083416-a7dc8b61c822",
+            "github.com/prometheus/client_golang@v1.25.0",
+            "github.com/prometheus/client_model@v0.6.3",
+            "github.com/prometheus/common@v0.72.0",
+            "github.com/prometheus/procfs@v0.22.0",
+            "github.com/sirupsen/logrus@v1.10.2",
+            "golang.org/x/crypto@v0.59.0",
+            "golang.org/x/sys@v0.50.0",
+            "google.golang.org/protobuf@v1.36.12",
+            "stdlib@v1.27.4"
+          ],
+          "Layer": {
+            "Digest": "sha256:c2ac6d7105664af368c3a0f109a311df53586795a854102e2a545a047a4f3e8a",
+            "DiffID": "sha256:d9807ec12729dfa008fbf5bb71201cf97730117713e0b46757ad1ac8631e878e"
+          },
+          "AnalyzedBy": "gobinary"
+        },
+        {
+          "ID": "stdlib@v1.27.4",
+          "Name": "stdlib",
+          "Identifier": {
+            "PURL": "pkg:golang/stdlib@v1.27.4",
+            "UID": "bf9acd2a45aba1c"
+          },
+          "Version": "v1.27.4",
+          "Relationship": "direct",
+          "Layer": {
+            "Digest": "sha256:c2ac6d7105664af368c3a0f109a311df53586795a854102e2a545a047a4f3e8a",
+            "DiffID": "sha256:d9807ec12729dfa008fbf5bb71201cf97730117713e0b46757ad1ac8631e878e"
+          },
+          "AnalyzedBy": "gobinary"
+        },
+        {
+          "ID": "github.com/beorn7/perks@v1.0.1",
+          "Name": "github.com/beorn7/perks",
+          "Identifier": {
+            "PURL": "pkg:golang/github.com/beorn7/perks@v1.0.1",
+            "UID": "a2c54a75f8927585"
+          },
+          "Version": "v1.0.1",
+          "Layer": {
+            "Digest": "sha256:c2ac6d7105664af368c3a0f109a311df53586795a854102e2a545a047a4f3e8a",
+            "DiffID": "sha256:d9807ec12729dfa008fbf5bb71201cf97730117713e0b46757ad1ac8631e878e"
+          },
+          "AnalyzedBy": "gobinary"
+        },
+        {
+          "ID": "github.com/cespare/xxhash/v2@v2.3.0",
+          "Name": "github.com/cespare/xxhash/v2",
+          "Identifier": {
+            "PURL": "pkg:golang/github.com/cespare/xxhash/v2@v2.3.0",
+            "UID": "4c3f6e03dac7ab88"
+          },
+          "Version": "v2.3.0",
+          "Layer": {
+            "Digest": "sha256:c2ac6d7105664af368c3a0f109a311df53586795a854102e2a545a047a4f3e8a",
+            "DiffID": "sha256:d9807ec12729dfa008fbf5bb71201cf97730117713e0b46757ad1ac8631e878e"
+          },
+          "AnalyzedBy": "gobinary"
+        },
+        {
+          "ID": "github.com/gomodule/redigo@v1.9.3",
+          "Name": "github.com/gomodule/redigo",
+          "Identifier": {
+            "PURL": "pkg:golang/github.com/gomodule/redigo@v1.9.3",
+            "UID": "6146dab379acc11f"
+          },
+          "Version": "v1.9.3",
+          "Layer": {
+            "Digest": "sha256:c2ac6d7105664af368c3a0f109a311df53586795a854102e2a545a047a4f3e8a",
+            "DiffID": "sha256:d9807ec12729dfa008fbf5bb71201cf97730117713e0b46757ad1ac8631e878e"
+          },
+          "AnalyzedBy": "gobinary"
+        },
+        {
+          "ID": "github.com/klauspost/compress@v1.20.1",
+          "Name": "github.com/klauspost/compress",
+          "Identifier": {
+            "PURL": "pkg:golang/github.com/klauspost/compress@v1.20.1",
+            "UID": "56de4e5e6193fb2d"
+          },
+          "Version": "v1.20.1",
+          "Layer": {
+            "Digest": "sha256:c2ac6d7105664af368c3a0f109a311df53586795a854102e2a545a047a4f3e8a",
+            "DiffID": "sha256:d9807ec12729dfa008fbf5bb71201cf97730117713e0b46757ad1ac8631e878e"
+          },
+          "AnalyzedBy": "gobinary"
+        },
+        {
+          "ID": "github.com/mna/redisc@v1.4.0",
+          "Name": "github.com/mna/redisc",
+          "Identifier": {
+            "PURL": "pkg:golang/github.com/mna/redisc@v1.4.0",
+            "UID": "4ee5c89252edb8ed"
+          },
+          "Version": "v1.4.0",
+          "Layer": {
+            "Digest": "sha256:c2ac6d7105664af368c3a0f109a311df53586795a854102e2a545a047a4f3e8a",
+            "DiffID": "sha256:d9807ec12729dfa008fbf5bb71201cf97730117713e0b46757ad1ac8631e878e"
+          },
+          "AnalyzedBy": "gobinary"
+        },
+        {
+          "ID": "github.com/munnerz/goautoneg@v0.0.0-20191010083416-a7dc8b61c822",
+          "Name": "github.com/munnerz/goautoneg",
+          "Identifier": {
+            "PURL": "pkg:golang/github.com/munnerz/goautoneg@v0.0.0-20191010083416-a7dc8b61c822",
+            "UID": "7a7a36c429ac9635"
+          },
+          "Version": "v0.0.0-20191010083416-a7dc8b61c822",
+          "Layer": {
+            "Digest": "sha256:c2ac6d7105664af368c3a0f109a311df53586795a854102e2a545a047a4f3e8a",
+            "DiffID": "sha256:d9807ec12729dfa008fbf5bb71201cf97730117713e0b46757ad1ac8631e878e"
+          },
+          "AnalyzedBy": "gobinary"
+        },
+        {
+          "ID": "github.com/prometheus/client_golang@v1.25.0",
+          "Name": "github.com/prometheus/client_golang",
+          "Identifier": {
+            "PURL": "pkg:golang/github.com/prometheus/client_golang@v1.25.0",
+            "UID": "6556b0b055893d44"
+          },
+          "Version": "v1.25.0",
+          "Layer": {
+            "Digest": "sha256:c2ac6d7105664af368c3a0f109a311df53586795a854102e2a545a047a4f3e8a",
+            "DiffID": "sha256:d9807ec12729dfa008fbf5bb71201cf97730117713e0b46757ad1ac8631e878e"
+          },
+          "AnalyzedBy": "gobinary"
+        },
+        {
+          "ID": "github.com/prometheus/client_model@v0.6.3",
+          "Name": "github.com/prometheus/client_model",
+          "Identifier": {
+            "PURL": "pkg:golang/github.com/prometheus/client_model@v0.6.3",
+            "UID": "43ecf4a684dcd4"
+          },
+          "Version": "v0.6.3",
+          "Layer": {
+            "Digest": "sha256:c2ac6d7105664af368c3a0f109a311df53586795a854102e2a545a047a4f3e8a",
+            "DiffID": "sha256:d9807ec12729dfa008fbf5bb71201cf97730117713e0b46757ad1ac8631e878e"
+          },
+          "AnalyzedBy": "gobinary"
+        },
+        {
+          "ID": "github.com/prometheus/common@v0.72.0",
+          "Name": "github.com/prometheus/common",
+          "Identifier": {
+            "PURL": "pkg:golang/github.com/prometheus/common@v0.72.0",
+            "UID": "1feecec1da36c127"
+          },
+          "Version": "v0.72.0",
+          "Layer": {
+            "Digest": "sha256:c2ac6d7105664af368c3a0f109a311df53586795a854102e2a545a047a4f3e8a",
+            "DiffID": "sha256:d9807ec12729dfa008fbf5bb71201cf97730117713e0b46757ad1ac8631e878e"
+          },
+          "AnalyzedBy": "gobinary"
+        },
+        {
+          "ID": "github.com/prometheus/procfs@v0.22.0",
+          "Name": "github.com/prometheus/procfs",
+          "Identifier": {
+            "PURL": "pkg:golang/github.com/prometheus/procfs@v0.22.0",
+            "UID": "38f32d7e65344410"
+          },
+          "Version": "v0.22.0",
+          "Layer": {
+            "Digest": "sha256:c2ac6d7105664af368c3a0f109a311df53586795a854102e2a545a047a4f3e8a",
+            "DiffID": "sha256:d9807ec12729dfa008fbf5bb71201cf97730117713e0b46757ad1ac8631e878e"
+          },
+          "AnalyzedBy": "gobinary"
+        },
+        {
+          "ID": "github.com/sirupsen/logrus@v1.10.2",
+          "Name": "github.com/sirupsen/logrus",
+          "Identifier": {
+            "PURL": "pkg:golang/github.com/sirupsen/logrus@v1.10.2",
+            "UID": "2f29407df059529c"
+          },
+          "Version": "v1.10.2",
+          "Layer": {
+            "Digest": "sha256:c2ac6d7105664af368c3a0f109a311df53586795a854102e2a545a047a4f3e8a",
+            "DiffID": "sha256:d9807ec12729dfa008fbf5bb71201cf97730117713e0b46757ad1ac8631e878e"
+          },
+          "AnalyzedBy": "gobinary"
+        },
+        {
+          "ID": "golang.org/x/crypto@v0.59.0",
+          "Name": "golang.org/x/crypto",
+          "Identifier": {
+            "PURL": "pkg:golang/golang.org/x/crypto@v0.59.0",
+            "UID": "911cb52eadc07db"
+          },
+          "Version": "v0.59.0",
+          "Layer": {
+            "Digest": "sha256:c2ac6d7105664af368c3a0f109a311df53586795a854102e2a545a047a4f3e8a",
+            "DiffID": "sha256:d9807ec12729dfa008fbf5bb71201cf97730117713e0b46757ad1ac8631e878e"
+          },
+          "AnalyzedBy": "gobinary"
+        },
+        {
+          "ID": "golang.org/x/sys@v0.50.0",
+          "Name": "golang.org/x/sys",
+          "Identifier": {
+            "PURL": "pkg:golang/golang.org/x/sys@v0.50.0",
+            "UID": "6103270d27a2bce0"
+          },
+          "Version": "v0.50.0",
+          "Layer": {
+            "Digest": "sha256:c2ac6d7105664af368c3a0f109a311df53586795a854102e2a545a047a4f3e8a",
+            "DiffID": "sha256:d9807ec12729dfa008fbf5bb71201cf97730117713e0b46757ad1ac8631e878e"
+          },
+          "AnalyzedBy": "gobinary"
+        },
+        {
+          "ID": "google.golang.org/protobuf@v1.36.12",
+          "Name": "google.golang.org/protobuf",
+          "Identifier": {
+            "PURL": "pkg:golang/google.golang.org/protobuf@v1.36.12",
+            "UID": "72828ec1b42e74e2"
+          },
+          "Version": "v1.36.12",
+          "Layer": {
+            "Digest": "sha256:c2ac6d7105664af368c3a0f109a311df53586795a854102e2a545a047a4f3e8a",
+            "DiffID": "sha256:d9807ec12729dfa008fbf5bb71201cf97730117713e0b46757ad1ac8631e878e"
+          },
+          "AnalyzedBy": "gobinary"
+        }
+      ]
+    }
+  ]
+}
