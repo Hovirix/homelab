@@ -82,7 +82,7 @@ networks:
 
 configs:
   openclaw_start:
-    name: openclaw_start_20261201_2
+    name: openclaw_start_20261201_3
     file: ./configs/openclaw-start.sh
 
   openclaw_config:
@@ -94,7 +94,7 @@ configs:
     file: ./configs/gateway.json
 
   openclaw_plugins:
-    name: openclaw_plugins_20261201_3
+    name: openclaw_plugins_20261201_4
     file: ./configs/plugins.json
 
   openclaw_memory:
@@ -110,11 +110,11 @@ configs:
     file: ./configs/tools.json
 
   openclaw_browser:
-    name: openclaw_browser_20261129
+    name: openclaw_browser_20261201
     file: ./configs/browser.json
 
   openclaw_mcp:
-    name: openclaw_mcp_20261129
+    name: openclaw_mcp_20261201
     file: ./configs/mcp.json
 
   openclaw_logging:

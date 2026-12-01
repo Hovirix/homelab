@@ -2,9 +2,6 @@
   "enabled": true,
   "headless": true,
   "defaultProfile": "openclaw",
-  "ssrfPolicy": {
-    "dangerouslyAllowPrivateNetwork": false
-  },
   "profiles": {
     "openclaw": {
       "cdpPort": 18800

@@ -1,7 +1,7 @@
 {
   "servers": {
     "notion": {
-      "enabled": false,
+      "enabled": true,
       "url": "https://mcp.notion.com/mcp",
       "transport": "streamable-http",
       "auth": "oauth",
