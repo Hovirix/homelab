@@ -11,10 +11,40 @@ discovery.relabel "docker_logs" {
 		source_labels = ["__meta_docker_container_label_com_docker_swarm_service_name"]
 		target_label  = "service_name"
 	}
+
+	rule {
+		source_labels = ["service_name", "__meta_docker_container_name"]
+		regex         = ";/(.+)"
+		replacement   = "${1}"
+		target_label  = "service_name"
+	}
+
+	rule {
+		source_labels = ["__meta_docker_container_label_com_docker_stack_namespace"]
+		target_label  = "stack"
+	}
+
+	rule {
+		source_labels = ["__meta_docker_container_label_com_docker_swarm_task_name"]
+		regex         = ".*[.]([0-9]+)[.][^.]+$"
+		replacement   = "${1}"
+		target_label  = "replica"
+	}
+}
+
+loki.relabel "docker_stream" {
+	forward_to = []
+
+	rule {
+		source_labels = ["__meta_docker_container_log_stream"]
+		target_label  = "stream"
+	}
 }
 
 loki.source.docker "local" {
-	host       = "unix:///var/run/docker.sock"
-	targets    = discovery.relabel.docker_logs.output
-	forward_to = [loki.write.default.receiver]
+	host          = "unix:///var/run/docker.sock"
+	targets       = discovery.relabel.docker_logs.output
+	labels        = {job = "docker", node = sys.env("ALLOY_NODE")}
+	relabel_rules = loki.relabel.docker_stream.rules
+	forward_to    = [loki.write.default.receiver]
 }

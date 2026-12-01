@@ -24,8 +24,6 @@ services:
       - source: ntfy_start
         target: /etc/ntfy/start.sh
         mode: 0555
-      - source: ntfy_grafana_template
-        target: /etc/ntfy/templates/grafana.yml
 
     secrets:
       - ntfy_database_url
@@ -72,10 +70,6 @@ configs:
   ntfy_start:
     name: ntfy_start_v1
     file: ./configs/start.sh
-
-  ntfy_grafana_template:
-    name: ntfy_grafana_template_v1
-    file: ./configs/grafana.yml
 
 secrets:
   ntfy_database_url:

@@ -64,7 +64,8 @@ groups:
         execErrState: Error
         for: 0s
         annotations:
-          summary: Authentik server container has been missing for at least 3 minutes
+          summary: Authentik · container missing
+          description: Server container not seen for 3m
         labels:
           severity: critical
         isPaused: false

@@ -69,7 +69,8 @@ groups:
         execErrState: Error
         for: 10m
         annotations:
-          summary: Less than 15% disk space remains on {{ $labels.node }} {{ $labels.mountpoint }}
+          summary: '{{ $labels.node }} · disk space low'
+          description: '{{ printf "%.1f" $values.B.Value }}% free · below 15% for 10m · {{ $labels.mountpoint }}'
         labels:
           severity: warning
         isPaused: false
@@ -134,7 +135,8 @@ groups:
         execErrState: Error
         for: 2m
         annotations:
-          summary: Less than 5% disk space remains on {{ $labels.node }} {{ $labels.mountpoint }}
+          summary: '{{ $labels.node }} · disk space critical'
+          description: '{{ printf "%.1f" $values.B.Value }}% free · below 5% for 2m · {{ $labels.mountpoint }}'
         labels:
           severity: critical
         isPaused: false
@@ -193,7 +195,8 @@ groups:
         execErrState: Error
         for: 1m
         annotations:
-          summary: Filesystem is read-only on {{ $labels.node }} {{ $labels.mountpoint }}
+          summary: '{{ $labels.node }} · filesystem read-only'
+          description: 'Read-only for 1m · {{ $labels.mountpoint }}'
         labels:
           severity: critical
         isPaused: false

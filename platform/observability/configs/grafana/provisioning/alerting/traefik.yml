@@ -64,7 +64,8 @@ groups:
         execErrState: Error
         for: 0s
         annotations:
-          summary: Traefik container has been missing for at least 3 minutes
+          summary: Traefik · container missing
+          description: Container not seen for 3m
         labels:
           severity: critical
         isPaused: false
@@ -136,7 +137,8 @@ groups:
         execErrState: Error
         for: 5m
         annotations:
-          summary: Traefik 5xx responses are above 10% with at least 5 errors
+          summary: Traefik · HTTP 5xx rate high
+          description: '{{ printf "%.0f" $values.B.Value }} errors in 10m · error rate above 10% for 5m'
         labels:
           severity: warning
         isPaused: false

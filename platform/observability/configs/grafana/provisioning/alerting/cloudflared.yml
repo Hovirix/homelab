@@ -56,7 +56,8 @@ groups:
         execErrState: Error
         for: 0s
         annotations:
-          summary: No cloudflared tunnel container has been seen for at least 3 minutes
+          summary: Cloudflared · container missing
+          description: Tunnel container not seen for 3m
         labels:
           severity: critical
         isPaused: false
