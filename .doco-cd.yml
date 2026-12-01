@@ -116,6 +116,9 @@ swarm:
   secret_retention: -1
 ---
 name: openclaw
+# Preserve service-scoped seccomp until kimdre/doco-cd#2264 is supported.
+pause: true
+reconciliation: false
 working_dir: platform/applications/openclaw
 compose_files:
   - stack.yml
