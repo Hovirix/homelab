@@ -42,6 +42,10 @@ services:
     cap_drop:
       - ALL
 
+    healthcheck:
+      interval: 30s
+      start_period: 60s
+
     deploy:
       replicas: 1
 
@@ -90,7 +94,7 @@ configs:
     file: ./configs/gateway.json
 
   openclaw_plugins:
-    name: openclaw_plugins_20261201_2
+    name: openclaw_plugins_20261201_3
     file: ./configs/plugins.json
 
   openclaw_memory:

@@ -5,7 +5,9 @@
     "memory-core",
     "active-memory",
     "skill-workshop",
-    "browser"
+    "browser",
+    "notion",
+    "tokenjuice"
   ],
   "slots": {
     "memory": "memory-core"
@@ -31,6 +33,12 @@
       "enabled": true
     },
     "browser": {
+      "enabled": true
+    },
+    "notion": {
+      "enabled": true
+    },
+    "tokenjuice": {
       "enabled": true
     }
   }
