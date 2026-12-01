@@ -62,7 +62,9 @@ groups:
         execErrState: Error
         for: 0s
         annotations:
-          summary: Container OOM detected for {{ $labels.service }} on {{ $labels.node }}
+          summary: '{{ $labels.service }} · out of memory'
+          description: '{{ printf "%.0f" $values.B.Value }} OOM events in 10m · {{ $labels.node }} · replica {{ $labels.replica }}'
+          resolved_summary: '{{ $labels.service }} · no OOM events in the last 10m'
         labels:
           severity: critical
         isPaused: false

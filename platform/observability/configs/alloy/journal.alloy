@@ -23,6 +23,6 @@ loki.source.journal "system" {
 	path          = "/var/log/journal"
 	max_age       = "24h"
 	relabel_rules = loki.relabel.journal.rules
-	labels        = {job = "systemd-journal"}
+	labels        = {job = "systemd-journal", service_name = "systemd-journal", node = sys.env("ALLOY_NODE")}
 	forward_to    = [loki.write.default.receiver]
 }

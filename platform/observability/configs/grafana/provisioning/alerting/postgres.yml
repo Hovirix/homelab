@@ -65,7 +65,8 @@ groups:
         execErrState: Error
         for: 0s
         annotations:
-          summary: PostgreSQL container has been missing for at least 3 minutes
+          summary: PostgreSQL · container missing
+          description: Container not seen for 3m
         labels:
           severity: critical
         isPaused: false

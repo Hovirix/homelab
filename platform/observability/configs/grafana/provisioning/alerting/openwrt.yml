@@ -54,7 +54,8 @@ groups:
         execErrState: Error
         for: 5m
         annotations:
-          summary: OpenWrt metrics are unavailable from all collectors; check the router and collection paths
+          summary: OpenWrt · metrics unavailable
+          description: All collectors failing for 5m
         labels:
           severity: critical
         isPaused: false
@@ -73,7 +74,8 @@ groups:
         execErrState: Error
         for: 10m
         annotations:
-          summary: OpenWrt available memory has remained below 10%
+          summary: OpenWrt · memory pressure
+          description: Available memory below 10% for 10m
         labels:
           severity: warning
         isPaused: false
@@ -92,7 +94,8 @@ groups:
         execErrState: Error
         for: 5m
         annotations:
-          summary: 'OpenWrt interface {{ $labels.device }} exceeds one error per second'
+          summary: OpenWrt · interface errors
+          description: 'Above 1 error/s for 5m · {{ $labels.device }}{{ with $labels.node }} · {{ . }}{{ end }}'
         labels:
           severity: warning
         isPaused: false

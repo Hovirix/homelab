@@ -55,7 +55,9 @@ groups:
         execErrState: Error
         for: 3m
         annotations:
-          summary: '{{ $labels.service }} HTTPS probe on the {{ $labels.path }} path is failing from {{ $labels.node }}'
+          summary: '{{ $labels.service }} · unavailable'
+          description: 'HTTPS probe failed for 3m · {{ $labels.path }} path · {{ $labels.node }}'
+          resolved_summary: '{{ $labels.service }} · available again'
         labels:
           severity: critical
         isPaused: false
@@ -118,7 +120,8 @@ groups:
         execErrState: Error
         for: 3m
         annotations:
-          summary: '{{ $labels.service }} blackbox probe metrics are missing or cannot be scraped'
+          summary: '{{ if $labels.service }}{{ $labels.service }}{{ else }}Blackbox{{ end }} · probes missing'
+          description: 'Probe metrics missing or scrape failing for 3m{{ with $labels.node }} · {{ . }}{{ end }}'
         labels:
           severity: warning
         isPaused: false

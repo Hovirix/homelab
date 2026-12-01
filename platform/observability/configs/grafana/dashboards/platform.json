@@ -4,7 +4,7 @@
   "description": "Swarm nodes, resources, shared-storage I/O, workload placement and backups. Node selection filters CPU/memory history; Service selection filters the service table. Resource gauges and storage I/O cover the full Swarm. Scheduling is not application health.",
   "tags": ["platform", "swarm"],
   "schemaVersion": 39,
-  "version": 25,
+  "version": 26,
   "editable": false,
   "style": "dark",
   "timezone": "browser",
@@ -17,9 +17,9 @@
       "url": "/explore?schemaVersion=1&panes=%7B%22main%22%3A%7B%22datasource%22%3A%22metrics%22%2C%22queries%22%3A%5B%7B%22refId%22%3A%22A%22%2C%22expr%22%3A%22up%22%7D%5D%7D%7D"
     },
     {
-      "title": "Explore logs",
+      "title": "Logs Drilldown",
       "type": "link",
-      "url": "/explore?schemaVersion=1&panes=%7B%22main%22%3A%7B%22datasource%22%3A%22logs%22%2C%22queries%22%3A%5B%7B%22refId%22%3A%22A%22%2C%22expr%22%3A%22%7Bservice_name%3D~%5C%22.%2B%5C%22%7D%22%7D%5D%7D%7D"
+      "url": "/a/grafana-lokiexplore-app/explore?var-ds=logs&var-primary_label=service_name%7C%3D~%7C.%2B&var-labels=&${__url_time_range}"
     }
   ],
   "templating": {
@@ -601,7 +601,7 @@
                 "value": [
                   {
                     "title": "Service logs",
-                    "url": "/explore?schemaVersion=1&panes=%7B%22logs%22%3A%7B%22datasource%22%3A%22logs%22%2C%22queries%22%3A%5B%7B%22refId%22%3A%22A%22%2C%22expr%22%3A%22%7Bservice_name%3D%5C%22${__value.raw}%5C%22%7D%22%7D%5D%7D%7D"
+                    "url": "/a/grafana-lokiexplore-app/explore/service/${__value.raw}/logs?var-ds=logs&var-labels=service_name%7C%3D%7C${__value.raw}&${__url_time_range}"
                   },
                   {
                     "title": "Service metrics",

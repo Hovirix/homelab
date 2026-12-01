@@ -12,19 +12,88 @@ contactPoints:
         type: webhook
         disableResolveMessage: false
         settings:
-          url: https://ntfy.hovirix.dev/grafana?template=grafana
+          url: https://ntfy.hovirix.dev
           httpMethod: POST
           authorization_scheme: Bearer
           authorization_credentials: $NTFY_GRAFANA_TOKEN
-          message: |-
-            {{ range .Alerts }}{{ .Status | toUpper }}: {{ .Annotations.summary }}
-            {{ end }}
+          payload:
+            template: '{{ template "ntfy.payload" . }}'
+
+templates:
+  - orgId: 1
+    name: ntfy
+    template: |-
+      {{ define "ntfy.payload" -}}
+        {{- $active := .Alerts -}}
+        {{- if .Alerts.Firing }}{{ $active = .Alerts.Firing }}{{ end -}}
+        {{- $title := "Grafana · alert notification" -}}
+        {{- with .CommonLabels.alertname }}{{ $title = . }}{{ end -}}
+        {{- $message := "" -}}
+        {{- $url := printf "%s/alerting/list" .ExternalURL -}}
+        {{- $priority := 3 -}}
+        {{- $icon := "⚠️" -}}
+        {{- $uncertain := false -}}
+        {{- range .Alerts.Resolved -}}
+          {{- if .Annotations.grafana_state_reason }}{{ $uncertain = true }}{{ end -}}
+        {{- end -}}
+        {{- if $active -}}
+          {{- $first := index $active 0 -}}
+          {{- with .CommonAnnotations.summary }}{{ $title = . }}{{ end -}}
+          {{- if eq .Status "resolved" -}}
+            {{- $icon = "✅" -}}
+            {{- $priority = 2 -}}
+            {{- $title = printf "%s · alert cleared" $title -}}
+            {{- if and .CommonAnnotations.resolved_summary (not $uncertain) -}}
+              {{- $title = .CommonAnnotations.resolved_summary -}}
+            {{- end -}}
+          {{- else -}}
+            {{- range .Alerts.Firing -}}
+              {{- if eq .Labels.severity "critical" }}{{ $icon = "🔴" }}{{ $priority = 5 }}{{ end -}}
+            {{- end -}}
+          {{- end -}}
+          {{- with $first.GeneratorURL }}{{ $url = . }}{{ end -}}
+          {{- range .Alerts -}}
+            {{- $line := .Annotations.description -}}
+            {{- if and $line (not $.CommonAnnotations.summary) .Annotations.summary }}{{ $line = printf "%s · %s" .Annotations.summary $line }}{{ end -}}
+            {{- if not $line }}{{ $line = .Annotations.summary }}{{ end -}}
+            {{- if not $line }}{{ $line = .Labels.alertname }}{{ end -}}
+            {{- if eq .Status "resolved" -}}
+              {{- $line = .Annotations.resolved_summary -}}
+              {{- if or (not $line) .Annotations.grafana_state_reason -}}
+                {{- $summary := .Annotations.summary -}}
+                {{- if not $summary }}{{ $summary = .Labels.alertname }}{{ end -}}
+                {{- $line = printf "%s · alert cleared" $summary -}}
+              {{- end -}}
+              {{- with .Annotations.grafana_state_reason }}{{ $line = printf "%s · %s" $line . }}{{ end -}}
+              {{- if $.Alerts.Firing }}{{ $line = printf "✅ %s" $line }}{{ end -}}
+              {{- range .Labels.SortedPairs -}}
+                {{- if match "^(operation|node|datname|worker|mountpoint|instance|replica)$" .Name }}{{ $line = printf "%s · %s" $line .Value }}{{ end -}}
+              {{- end -}}
+            {{- end -}}
+            {{- if $message }}{{ $message = printf "%s\n" $message }}{{ end -}}
+            {{- $message = printf "%s%s" $message $line -}}
+          {{- end -}}
+        {{- end -}}
+        {{- if not $message }}{{ $message = "No alert instances" }}{{ end -}}
+        {{- coll.Dict
+          "topic" "grafana"
+          "title" (printf "%s %s" $icon $title)
+          "message" $message
+          "priority" $priority
+          "click" $url
+          "actions" (coll.Slice (coll.Dict "action" "view" "label" "View details" "url" $url))
+          | data.ToJSON -}}
+      {{- end }}
 
 policies:
   - orgId: 1
     receiver: ntfy
     group_by:
       - alertname
+      - service
+      - problem
+      - repository
+      - deployment
     group_wait: 30s
     group_interval: 5m
     repeat_interval: 4h

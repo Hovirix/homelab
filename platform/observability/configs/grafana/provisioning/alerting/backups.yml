@@ -53,7 +53,9 @@ groups:
         execErrState: Error
         for: 1m
         annotations:
-          summary: Backup container borgmatic reported a backup failure
+          summary: Borgmatic · backup failed
+          description: Backup failure reported in the last 15m
+          resolved_summary: Borgmatic · no backup failures in the last 15m
         labels:
           severity: critical
         isPaused: false
@@ -105,7 +107,8 @@ groups:
         execErrState: Error
         for: 1m
         annotations:
-          summary: Storage Box is at least 80% full, or capacity data is missing for 30 hours
+          summary: Storage Box · capacity alert
+          description: '{{ with $values.B }}{{ printf "%.0f" .Value }}% used · threshold 80%{{ else }}Capacity data missing for 30h{{ end }}'
         labels:
           severity: warning
         isPaused: false
@@ -156,7 +159,8 @@ groups:
         execErrState: Error
         for: 1m
         annotations:
-          summary: Backup container has not reported a successfully created backup archive in 30 hours
+          summary: Borgmatic · backup overdue
+          description: No successful archive reported in 30h
         labels:
           severity: critical
         isPaused: false
@@ -208,7 +212,9 @@ groups:
         execErrState: Error
         for: 1m
         annotations:
-          summary: PostgreSQL dump job exited with a nonzero status
+          summary: PostgreSQL · backup failed
+          description: Dump job exited with a nonzero status in the last 15m
+          resolved_summary: PostgreSQL · no backup failures in the last 15m
         labels:
           severity: critical
         isPaused: false
@@ -259,7 +265,8 @@ groups:
         execErrState: Error
         for: 1m
         annotations:
-          summary: PostgreSQL has not reported a successful logical dump in 30 hours
+          summary: PostgreSQL · backup overdue
+          description: No successful logical dump reported in 30h
         labels:
           severity: critical
         isPaused: false
@@ -311,7 +318,9 @@ groups:
         execErrState: Error
         for: 1m
         annotations:
-          summary: PostgreSQL dump validation failed; Borgmatic backup aborted
+          summary: PostgreSQL · dump validation failed
+          description: Dump validation failed · Borgmatic backup aborted
+          resolved_summary: PostgreSQL · no dump validation failures in the last 15m
         labels:
           severity: critical
         isPaused: false
