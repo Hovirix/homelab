@@ -4,7 +4,7 @@
   "description": "Swarm nodes, resources, shared-storage I/O, workload placement and backups. Node selection filters CPU/memory history; Service selection filters the service table. Resource gauges and storage I/O cover the full Swarm. Scheduling is not application health.",
   "tags": ["platform", "swarm"],
   "schemaVersion": 39,
-  "version": 26,
+  "version": 27,
   "editable": false,
   "style": "dark",
   "timezone": "browser",
@@ -53,19 +53,6 @@
     ]
   },
   "panels": [
-    {
-      "id": 71,
-      "type": "logs",
-      "title": "GitOps errors",
-      "gridPos": { "x": 0, "y": 38, "w": 24, "h": 8 },
-      "datasource": { "type": "loki", "uid": "logs" },
-      "targets": [
-        {
-          "refId": "A",
-          "expr": "{service_name=\"doco-cd_server\"} | json | level=~\"error|critical\""
-        }
-      ]
-    },
     {
       "id": 63,
       "type": "table",

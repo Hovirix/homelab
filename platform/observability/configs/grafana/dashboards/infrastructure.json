@@ -4,7 +4,7 @@
   "description": "IncusOS and router resources, ZFS and Hetzner storage, physical disk I/O, running instances and drive health.",
   "tags": ["infrastructure", "incus"],
   "schemaVersion": 39,
-  "version": 14,
+  "version": 15,
   "editable": false,
   "timezone": "browser",
   "refresh": "30s",
@@ -161,7 +161,7 @@
       "type": "table",
       "title": "Storage",
       "description": "ZFS pools, router writable /overlay and Hetzner Storage Box. Router data comes from the OpenWrt filesystem collector; Hetzner usage includes snapshots.",
-      "gridPos": { "x": 0, "y": 20, "w": 12, "h": 7 },
+      "gridPos": { "x": 0, "y": 20, "w": 7, "h": 7 },
       "datasource": { "type": "mixed", "uid": "-- Mixed --" },
       "targets": [
         {
@@ -469,7 +469,7 @@
       "type": "table",
       "title": "Instances",
       "description": "Running instances reporting metrics. Stopped instances are absent. CPU 100% is one core; memory uses Incus accounting. Instance filter applies here only.",
-      "gridPos": { "x": 0, "y": 27, "w": 24, "h": 7 },
+      "gridPos": { "x": 7, "y": 20, "w": 10, "h": 7 },
       "datasource": { "type": "prometheus", "uid": "metrics" },
       "targets": [
         {
@@ -581,7 +581,7 @@
       "type": "table",
       "title": "Drives",
       "description": "SMART health, temperature and rated life used. Full model names are shown; device identity is retained when joining measurements.",
-      "gridPos": { "x": 12, "y": 20, "w": 12, "h": 7 },
+      "gridPos": { "x": 17, "y": 20, "w": 7, "h": 7 },
       "datasource": { "type": "prometheus", "uid": "metrics" },
       "targets": [
         {
@@ -636,12 +636,15 @@
         }
       ],
       "fieldConfig": {
-        "defaults": { "noValue": "Unknown", "custom": { "align": "left" } },
+        "defaults": { "noValue": "Unknown", "custom": { "align": "left", "minWidth": 60 } },
         "overrides": [
+          {
+            "matcher": { "id": "byName", "options": "Drive" },
+            "properties": [{ "id": "custom.minWidth", "value": 230 }]
+          },
           {
             "matcher": { "id": "byName", "options": "Health" },
             "properties": [
-              { "id": "custom.width", "value": 160 },
               {
                 "id": "mappings",
                 "value": [
@@ -660,7 +663,6 @@
           {
             "matcher": { "id": "byName", "options": "Temperature" },
             "properties": [
-              { "id": "custom.width", "value": 170 },
               { "id": "unit", "value": "celsius" },
               { "id": "decimals", "value": 0 }
             ]
@@ -668,7 +670,6 @@
           {
             "matcher": { "id": "byName", "options": "Life used" },
             "properties": [
-              { "id": "custom.width", "value": 150 },
               { "id": "unit", "value": "percent" },
               { "id": "decimals", "value": 0 },
               { "id": "noValue", "value": "—" }
