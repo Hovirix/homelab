@@ -82,7 +82,7 @@ networks:
 
 configs:
   openclaw_start:
-    name: openclaw_start_20261108
+    name: openclaw_start_20261201_2
     file: ./configs/openclaw-start.sh
 
   openclaw_config:
