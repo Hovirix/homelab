@@ -4,7 +4,8 @@
     "codex",
     "memory-core",
     "active-memory",
-    "skill-workshop"
+    "skill-workshop",
+    "browser"
   ],
   "slots": {
     "memory": "memory-core"
@@ -27,6 +28,9 @@
       "enabled": true
     },
     "active-memory": {
+      "enabled": true
+    },
+    "browser": {
       "enabled": true
     }
   }
