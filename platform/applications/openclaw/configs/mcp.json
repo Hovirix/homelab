@@ -1,5 +1,14 @@
 {
   "servers": {
+    "github": {
+      "enabled": true,
+      "url": "https://api.githubcopilot.com/mcp/",
+      "transport": "streamable-http",
+      "auth": "oauth",
+      "codex": {
+        "defaultToolsApprovalMode": "prompt"
+      }
+    },
     "notion": {
       "enabled": true,
       "url": "https://mcp.notion.com/mcp",
