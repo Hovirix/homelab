@@ -13,16 +13,6 @@ tasks:
         sh: operations/scripts/swarm.sh
     cmd: docker stack deploy --detach=false --prune --resolve-image changed --compose-file platform/gitops/stack.yml doco-cd
 
-  secrets:
-    desc: Provision Swarm secrets and render stack references
-    env: *docker-env
-    cmd: operations/scripts/secrets.py
-
-  secrets:clean:
-    desc: Remove unused Swarm secrets after deployments converge
-    env: *docker-env
-    cmd: operations/scripts/secrets.py clean
-
   status:
     desc: Show service replicas and images
     env: *docker-env

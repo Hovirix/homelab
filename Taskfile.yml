@@ -27,6 +27,9 @@ includes:
   services:
     taskfile: operations/taskfiles/services.yml
 
+  secrets:
+    taskfile: operations/taskfiles/secrets.yml
+
 tasks:
   status:
     desc: Show Swarm nodes and services
