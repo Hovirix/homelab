@@ -1,11 +1,10 @@
 services:
   gateway:
-    image: ghcr.io/openclaw/openclaw:2026.12.1-browser@sha256:9a4facf23c5613ddf78cdbf8a175733a3eeac5113db3aa0dc493490c1f9ae5d3
+    image: ghcr.io/openclaw/openclaw:2026.11.13-browser@sha256:5fa2da4425749d1ee3235a371df7c879e467c0c53f5fa1a1d23225c8a4a300f3
 
     command: /etc/openclaw/openclaw-start.sh
 
     environment:
-      CODEX_HOME: /home/node/.openclaw/codex-native
       OPENCLAW_INCLUDE_ROOTS: /etc/openclaw
       OPENCLAW_NO_AUTO_UPDATE: "1"
 
@@ -37,7 +36,7 @@ services:
 
     volumes:
       - type: bind
-        source: /var/mnt/swarm/openclaw
+        source: /var/mnt/swarm/openclaw/fresh-20261202
         target: /home/node/.openclaw
 
     cap_drop:
@@ -95,7 +94,7 @@ configs:
     file: ./configs/gateway.json
 
   openclaw_plugins:
-    name: openclaw_plugins_20261202_2
+    name: openclaw_plugins_20261202_3
     file: ./configs/plugins.json
 
   openclaw_memory:

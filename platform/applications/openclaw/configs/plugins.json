@@ -22,7 +22,6 @@
       "enabled": true,
       "config": {
         "appServer": {
-          "homeScope": "user",
           "approvalPolicy": "on-request",
           "approvalsReviewer": "user",
           "sandbox": "workspace-write"
