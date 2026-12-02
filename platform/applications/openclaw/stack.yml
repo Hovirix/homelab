@@ -86,7 +86,7 @@ configs:
     file: ./configs/openclaw-start.sh
 
   openclaw_config:
-    name: openclaw_config_20261129
+    name: openclaw_config_20261202
     file: ./configs/openclaw.json
 
   openclaw_gateway:
@@ -94,7 +94,7 @@ configs:
     file: ./configs/gateway.json
 
   openclaw_plugins:
-    name: openclaw_plugins_20261201_4
+    name: openclaw_plugins_20261202
     file: ./configs/plugins.json
 
   openclaw_memory:
@@ -106,7 +106,7 @@ configs:
     file: ./configs/models.json
 
   openclaw_tools:
-    name: openclaw_tools_20261129
+    name: openclaw_tools_20261202
     file: ./configs/tools.json
 
   openclaw_browser:

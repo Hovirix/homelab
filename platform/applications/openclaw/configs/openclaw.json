@@ -1,4 +1,9 @@
 {
+  "meta": {
+    "migrations": {
+      "skillWorkshopPlugin": true
+    }
+  },
   "gateway": {
     "$include": "/etc/openclaw/gateway.json"
   },
