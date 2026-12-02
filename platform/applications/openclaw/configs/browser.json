@@ -1,6 +1,7 @@
 {
   "enabled": true,
   "headless": true,
+  "noSandbox": true,
   "defaultProfile": "openclaw",
   "profiles": {
     "openclaw": {
