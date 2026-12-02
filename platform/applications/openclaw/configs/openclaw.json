@@ -28,6 +28,14 @@
   "logging": {
     "$include": "/etc/openclaw/logging.json"
   },
+  "talk": {
+    "realtime": {
+      "provider": "openai",
+      "model": "gpt-live-1-codex",
+      "speakerVoice": "cove",
+      "transport": "webrtc"
+    }
+  },
   "telemetry": {
     "enabled": false
   },

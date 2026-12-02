@@ -86,7 +86,7 @@ configs:
     file: ./configs/openclaw-start.sh
 
   openclaw_config:
-    name: openclaw_config_20261202
+    name: openclaw_config_20261202_2
     file: ./configs/openclaw.json
 
   openclaw_gateway:
@@ -114,7 +114,7 @@ configs:
     file: ./configs/browser.json
 
   openclaw_mcp:
-    name: openclaw_mcp_20261201_2
+    name: openclaw_mcp_20261202
     file: ./configs/mcp.json
 
   openclaw_logging:
