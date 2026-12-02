@@ -6,10 +6,13 @@
     "active-memory",
     "skill-workshop",
     "browser",
-    "tokenjuice"
+    "tokenjuice",
+    "lobster",
+    "lossless-claw"
   ],
   "slots": {
-    "memory": "memory-core"
+    "memory": "memory-core",
+    "contextEngine": "lossless-claw"
   },
   "entries": {
     "openai": {
@@ -31,11 +34,28 @@
     "active-memory": {
       "enabled": true
     },
+    "skill-workshop": {
+      "enabled": true,
+      "config": {
+        "autonomous": {
+          "mode": "propose"
+        }
+      }
+    },
     "browser": {
       "enabled": true
     },
     "tokenjuice": {
       "enabled": true
+    },
+    "lobster": {
+      "enabled": true
+    },
+    "lossless-claw": {
+      "enabled": true,
+      "hooks": {
+        "allowConversationAccess": true
+      }
     }
   }
 }
