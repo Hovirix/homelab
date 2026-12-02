@@ -38,14 +38,16 @@ jobs:
       - name: Install Nix
         uses: DeterminateSystems/nix-installer-action@3138316df39ed29be04236d7ffc686fa525866aa # v23
 
-      - name: Cache Nix
-        uses: DeterminateSystems/magic-nix-cache-action@84c0677f58dcedf3b91f8223ce36a9ea5b3c84b7 # v15
+      - name: Get Trivy cache date
+        id: trivy-cache-date
+        run: echo "date=$(date -u +%F)" >> "$GITHUB_OUTPUT"
 
-      - name: Cache Trivy DBs
-        uses: actions/cache@55cc8345863c7cc4c66a329aec7e433d2d1c52a9 # v6.1.0
+      - name: Restore Trivy DBs
+        id: trivy-cache
+        uses: actions/cache/restore@55cc8345863c7cc4c66a329aec7e433d2d1c52a9 # v6.1.0
         with:
-          path: /home/runner/.cache/trivy
-          key: trivy-${{ runner.os }}-${{ hashFiles('security/trivy.yaml', 'flake.lock') }}-${{ github.run_id }}
+          path: ${{ env.TRIVY_CACHE_DIR }}
+          key: trivy-${{ runner.os }}-${{ hashFiles('security/trivy.yaml', 'flake.lock') }}-${{ steps.trivy-cache-date.outputs.date }}
           restore-keys: |
             trivy-${{ runner.os }}-${{ hashFiles('security/trivy.yaml', 'flake.lock') }}-
 
@@ -86,6 +88,7 @@ jobs:
         with:
           sarif_file: .artifacts/security/sarif/ci.sarif
           category: zizmor
+          wait-for-processing: false
 
       - name: Upload IaC findings
         if: >-
@@ -95,6 +98,7 @@ jobs:
         with:
           sarif_file: .artifacts/security/sarif/iac.sarif
           category: trivy-iac
+          wait-for-processing: false
 
       - name: Upload image findings
         if: >-
@@ -103,6 +107,7 @@ jobs:
         uses: github/codeql-action/upload-sarif@915412ff23e8b7659517e607487dbeae018f2934 # v4
         with:
           sarif_file: .artifacts/security/sarif/images
+          wait-for-processing: false
 
       - name: Upload image reports
         if: ${{ !cancelled() && steps.report.outcome != 'skipped' }}
@@ -134,6 +139,16 @@ jobs:
             .artifacts/security/json/images
           include-hidden-files: true
           retention-days: 14
+
+      - name: Save Trivy DBs
+        if: >-
+          ${{ !cancelled() && github.ref == 'refs/heads/main' &&
+              github.event_name != 'pull_request' && steps.scan.outcome == 'success' &&
+              steps.trivy-cache.outputs.cache-hit != 'true' }}
+        uses: actions/cache/save@55cc8345863c7cc4c66a329aec7e433d2d1c52a9 # v6.1.0
+        with:
+          path: ${{ env.TRIVY_CACHE_DIR }}
+          key: ${{ steps.trivy-cache.outputs.cache-primary-key }}
 
   publish:
     needs: security
