@@ -110,7 +110,7 @@ configs:
     file: ./configs/tools.json
 
   openclaw_browser:
-    name: openclaw_browser_20261201
+    name: openclaw_browser_20261202
     file: ./configs/browser.json
 
   openclaw_mcp:
