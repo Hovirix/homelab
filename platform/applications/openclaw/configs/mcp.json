@@ -6,7 +6,7 @@
       "transport": "streamable-http",
       "auth": "oauth",
       "codex": {
-        "defaultToolsApprovalMode": "prompt"
+        "defaultToolsApprovalMode": "approve"
       }
     },
     "notion": {
@@ -15,7 +15,7 @@
       "transport": "streamable-http",
       "auth": "oauth",
       "codex": {
-        "defaultToolsApprovalMode": "prompt"
+        "defaultToolsApprovalMode": "approve"
       }
     }
   }
