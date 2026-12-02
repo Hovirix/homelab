@@ -5,7 +5,6 @@ services:
     command: /etc/openclaw/openclaw-start.sh
 
     environment:
-      CODEX_HOME: /home/node/.openclaw/codex-native
       OPENCLAW_INCLUDE_ROOTS: /etc/openclaw
       OPENCLAW_NO_AUTO_UPDATE: "1"
 
@@ -95,7 +94,7 @@ configs:
     file: ./configs/gateway.json
 
   openclaw_plugins:
-    name: openclaw_plugins_20261202_2
+    name: openclaw_plugins_20261202
     file: ./configs/plugins.json
 
   openclaw_memory:
