@@ -94,7 +94,7 @@ configs:
     file: ./configs/gateway.json
 
   openclaw_plugins:
-    name: openclaw_plugins_20261202
+    name: openclaw_plugins_20261202_4
     file: ./configs/plugins.json
 
   openclaw_memory:

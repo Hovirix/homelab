@@ -8,7 +8,10 @@
     "browser",
     "tokenjuice",
     "lobster",
-    "lossless-claw"
+    "lossless-claw",
+    "openclaw-id-access",
+    "cua-computer",
+    "talk-voice"
   ],
   "slots": {
     "memory": "memory-core",
@@ -56,6 +59,15 @@
       "hooks": {
         "allowConversationAccess": true
       }
+    },
+    "openclaw-id-access": {
+      "enabled": true
+    },
+    "cua-computer": {
+      "enabled": true
+    },
+    "talk-voice": {
+      "enabled": true
     }
   }
 }
