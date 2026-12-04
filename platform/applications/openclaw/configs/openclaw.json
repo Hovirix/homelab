@@ -4,6 +4,13 @@
       "skillWorkshopPlugin": true
     }
   },
+  "agents": {
+    "defaults": {
+      "model": {
+        "primary": "openai/gpt-6.2-sol"
+      }
+    }
+  },
   "gateway": {
     "$include": "/etc/openclaw/gateway.json"
   },
