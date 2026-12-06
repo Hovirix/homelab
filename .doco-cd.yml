@@ -26,6 +26,8 @@ swarm:
   secret_retention: -1
 ---
 name: ntfy
+depends_on:
+  - postgres
 working_dir: platform/applications/ntfy
 compose_files:
   - stack.yml
@@ -56,6 +58,8 @@ swarm:
   secret_retention: -1
 ---
 name: authentik
+depends_on:
+  - postgres
 working_dir: platform/identity
 compose_files:
   - stack.yml
@@ -66,6 +70,8 @@ swarm:
   secret_retention: -1
 ---
 name: vaultwarden
+depends_on:
+  - postgres
 working_dir: platform/applications/vaultwarden
 compose_files:
   - stack.yml
@@ -76,6 +82,9 @@ swarm:
   secret_retention: -1
 ---
 name: paperless
+depends_on:
+  - postgres
+  - valkey
 working_dir: platform/applications/paperless-ngx
 compose_files:
   - stack.yml
@@ -86,6 +95,8 @@ swarm:
   secret_retention: -1
 ---
 name: miniflux
+depends_on:
+  - postgres
 working_dir: platform/applications/miniflux
 compose_files:
   - stack.yml
@@ -96,6 +107,8 @@ swarm:
   secret_retention: -1
 ---
 name: mail-archiver
+depends_on:
+  - postgres
 working_dir: platform/applications/mail-archiver
 compose_files:
   - stack.yml
@@ -106,6 +119,9 @@ swarm:
   secret_retention: -1
 ---
 name: immich
+depends_on:
+  - postgres
+  - valkey
 working_dir: platform/applications/immich
 compose_files:
   - stack.yml
@@ -126,6 +142,15 @@ swarm:
   secret_retention: -1
 ---
 name: observability
+depends_on:
+  - authentik
+  - cloudflared
+  - immich
+  - miniflux
+  - paperless
+  - postgres
+  - socket-proxy
+  - valkey
 working_dir: platform/observability
 compose_files:
   - stack.yml
@@ -136,6 +161,18 @@ swarm:
   secret_retention: -1
 ---
 name: traefik
+depends_on:
+  - authentik
+  - cloudflared
+  - immich
+  - mail-archiver
+  - miniflux
+  - ntfy
+  - observability
+  - openclaw
+  - paperless
+  - socket-proxy
+  - vaultwarden
 working_dir: platform/ingress/traefik
 compose_files:
   - stack.yml

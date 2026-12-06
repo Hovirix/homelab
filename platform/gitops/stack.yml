@@ -6,7 +6,7 @@ services:
       DATA_HOST_PATH: /var/mnt/swarm/doco-cd
       SCHEDULER_ENABLED: "false"
       SELF_UPDATE_ENABLED: "true"
-      MAX_CONCURRENT_DEPLOYMENTS: "16"
+      MAX_CONCURRENT_DEPLOYMENTS: "4"
       VERSION_CHECK_ENABLED: "false"
       POLL_CONFIG: |
         - url: https://github.com/Hovirix/homelab.git
