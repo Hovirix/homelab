@@ -54,7 +54,7 @@ The development workflow follows a [SecOps](https://www.microsoft.com/en-us/secu
 
 ## Development
 
-Git stores the desired state, and deployments are triggered manually. Infrastructure and services are provisioned through code and Task workflows. Rebuilding still requires bootstrap access, secrets, infrastructure state, and intact data or usable backups.
+Git stores the desired state. Operators apply infrastructure changes and bootstrap Swarm through Task workflows. Once bootstrapped, [Doco-CD](https://doco.cd/) polls `main` and reconciles Swarm stacks. Rebuilding still requires bootstrap access, secrets, infrastructure state, and intact data or usable backups.
 
 ## Operations
 
@@ -64,7 +64,7 @@ Run `task` to see available operations.
 
 ## Documentation
 
-Documentation is intentionally minimal. Configuration and executable workflows are the primary reference, with project rules in [AGENTS.md](AGENTS.md).
+Documentation is intentionally minimal. Configuration and executable workflows are the primary reference, with project rules in [AGENTS.md](AGENTS.md) and known platform constraints in [LIMITATIONS.md](LIMITATIONS.md).
 
 Open an [issue](https://github.com/Hovirix/homelab/issues) for questions or discussion.
 
