@@ -2,6 +2,6 @@ all:
   hosts:
     openclaw:
       ansible_connection: community.general.incus
-      ansible_incus_remote: incus
+      ansible_incus_remote: hxlab
       ansible_incus_project: homelab
       ansible_user: root

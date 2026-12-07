@@ -15,28 +15,28 @@ tasks:
 
   backup:native:
     desc: Run the native Borgmatic backup
-    cmd: incus exec --project homelab incus:backup-native -- systemctl start borgmatic.service
+    cmd: incus exec --project homelab hxlab:backup-native -- systemctl start borgmatic.service
 
   backup:
     desc: Run an off-site backup now
-    cmd: incus exec incus:backup -- systemctl start borgmatic.service
+    cmd: incus exec hxlab:backup -- systemctl start borgmatic.service
 
   restore:
     desc: Restore application files from a Borg archive
     interactive: true
     prompt: Stop all writers for the selected data. If restoring raw PostgreSQL files, stop PostgreSQL too. Have you done this?
     cmds:
-      - incus exec incus:backup -- systemctl stop borgmatic.timer borgmatic.service
-      - defer: incus exec incus:backup -- systemctl start borgmatic.timer
-      - incus exec incus:backup -- /usr/local/sbin/restore
+      - incus exec hxlab:backup -- systemctl stop borgmatic.timer borgmatic.service
+      - defer: incus exec hxlab:backup -- systemctl start borgmatic.timer
+      - incus exec hxlab:backup -- /usr/local/sbin/restore
 
   restore:local:
     desc: Restore an application directory from a Swarm snapshot
     interactive: true
     prompt: Stop all writers for the selected data. If restoring raw PostgreSQL files, stop PostgreSQL too. Have you done this?
     cmds:
-      - incus exec incus:backup -- systemctl stop borgmatic.timer borgmatic.service
-      - defer: incus exec incus:backup -- systemctl start borgmatic.timer
+      - incus exec hxlab:backup -- systemctl stop borgmatic.timer borgmatic.service
+      - defer: incus exec hxlab:backup -- systemctl start borgmatic.timer
       - operations/scripts/restore-local.sh
 
   restore:postgres:

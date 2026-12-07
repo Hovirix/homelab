@@ -161,7 +161,7 @@
                 yaml-language-server
               ]);
             # Small Fix for rootless docker and always target homelab incus api
-            shellHook = "unset DOCKER_HOST && INCUS_REMOTE=incus";
+            shellHook = "unset DOCKER_HOST && INCUS_REMOTE=hxlab";
           };
         }
       );

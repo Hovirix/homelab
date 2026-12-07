@@ -1,4 +1,3 @@
----
 - name: Start the staged native workloads
   hosts: localhost
   connection: local
@@ -7,17 +6,16 @@
     staged_workloads: [valkey, miniflux, traefik]
     running_instances: >-
       {{ platform_instances.stdout | from_json | selectattr('status', 'equalto', 'Running') | map(attribute='name') | list }}
-
   tasks:
     - name: Read current instance status
       ansible.builtin.command:
-        argv: [incus, list, "incus:", --project, homelab, --format, json]
+        argv: [incus, list, "hxlab:", --project, homelab, --format, json]
       register: platform_instances
       changed_when: false
 
     - name: Start PostgreSQL
       ansible.builtin.command:
-        argv: [incus, start, --project, homelab, "incus:postgres"]
+        argv: [incus, start, --project, homelab, "hxlab:postgres"]
       when: "'postgres' not in running_instances"
 
     - name: Reconcile PostgreSQL roles and databases
@@ -27,7 +25,7 @@
           - exec
           - --project
           - homelab
-          - "incus:postgres"
+          - "hxlab:postgres"
           - "--"
           - bash
           - /etc/postgresql/postgres-reconcile.sh
@@ -35,13 +33,13 @@
 
     - name: Start staging workloads
       ansible.builtin.command:
-        argv: [incus, start, --project, homelab, "incus:{{ item }}"]
+        argv: [incus, start, --project, homelab, "hxlab:{{ item }}"]
       loop: "{{ staged_workloads }}"
       when: item not in running_instances
 
     - name: Wait for Miniflux
       ansible.builtin.command:
-        argv: [incus, exec, --project, homelab, "incus:miniflux", "--", /usr/bin/miniflux, -healthcheck, auto]
+        argv: [incus, exec, --project, homelab, "hxlab:miniflux", "--", /usr/bin/miniflux, -healthcheck, auto]
       register: miniflux_health
       until: miniflux_health.rc == 0
       retries: 20

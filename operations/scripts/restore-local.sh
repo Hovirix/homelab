@@ -6,9 +6,9 @@ if [[ ! -t 0 ]]; then
   exit 1
 fi
 
-incus exec incus:backup -- rsync --version >/dev/null
+incus exec hxlab:backup -- rsync --version >/dev/null
 
-listing=$(incus storage volume snapshot list incus:data swarm --format=json)
+listing=$(incus storage volume snapshot list hxlab:data swarm --format=json)
 snapshots_json=$(jq -r 'sort_by(.created_at) | reverse | .[].name' <<<"$listing")
 
 if [[ -z "$snapshots_json" ]]; then
@@ -52,14 +52,14 @@ cleanup() {
   trap - EXIT
 
   if [[ "$attached" == true ]]; then
-    if ! incus config device remove incus:backup "$temporary" >/dev/null; then
+    if ! incus config device remove hxlab:backup "$temporary" >/dev/null; then
       printf 'Cleanup failed: detach device %s before deleting its temporary volume.\n' "$temporary" >&2
       exit 1
     fi
   fi
 
   if [[ "$copied" == true ]]; then
-    if ! incus storage volume delete incus:data "$temporary" >/dev/null; then
+    if ! incus storage volume delete hxlab:data "$temporary" >/dev/null; then
       printf 'Cleanup failed: temporary volume data/%s remains.\n' "$temporary" >&2
       result=1
     else
@@ -74,13 +74,13 @@ trap cleanup EXIT
 trap 'exit 130' INT
 trap 'exit 143' TERM
 
-incus storage volume copy "incus:data/swarm/$snapshot" "incus:data/$temporary" --quiet >/dev/null
+incus storage volume copy "hxlab:data/swarm/$snapshot" "hxlab:data/$temporary" --quiet >/dev/null
 copied=true
 
-incus config device add incus:backup "$temporary" disk pool=data source="$temporary" path="$source" readonly=true >/dev/null
+incus config device add hxlab:backup "$temporary" disk pool=data source="$temporary" path="$source" readonly=true >/dev/null
 attached=true
 
-listing=$(incus exec incus:backup -- find "$source" -mindepth 1 -maxdepth 1 -type d -printf '%f\n')
+listing=$(incus exec hxlab:backup -- find "$source" -mindepth 1 -maxdepth 1 -type d -printf '%f\n')
 
 if [[ -z "$listing" ]]; then
   printf 'No application directories in this snapshot.\n' >&2
@@ -124,7 +124,7 @@ if [[ "$confirmation" != RESTORE ]]; then
 fi
 
 # shellcheck disable=SC2016
-incus exec incus:backup -- bash -euo pipefail -c '
+  incus exec hxlab:backup -- bash -euo pipefail -c '
     source=$1
     app=$2
 

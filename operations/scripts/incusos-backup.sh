@@ -33,9 +33,9 @@ trap 'exit 130' INT
 trap 'exit 143' TERM
 
 if [[ "$1" == backup ]]; then
-  incus admin os system backup incus: "$temporary/export"
+  incus admin os system backup hxlab: "$temporary/export"
 else
-  incus admin os system security show incus: --format=yaml >"$temporary/export"
+  incus admin os system security show hxlab: --format=yaml >"$temporary/export"
 fi
 test -s "$temporary/export"
 
@@ -45,6 +45,6 @@ sops --encrypt --config .sops.yaml --filename-override "$destination" \
   "$temporary/export" >"$encrypted"
 mv -- "$encrypted" "$destination"
 if [[ "$1" == keys ]]; then
-  incus admin os system security retrieved incus:
+  incus admin os system security retrieved hxlab:
 fi
 printf 'Saved %s\n' "$destination"
