@@ -7,7 +7,6 @@ resource "incus_instance" "mail_archiver" {
   image    = "docker:s1t5/mailarchiver:2611.3@sha256:5d1e1a2b210f92186aade29bfecbac9001733ae9f51ea7a8375c9d23df24caaa"
 
   config = {
-    "oci.entrypoint"                                   = ""
     "environment.ConnectionStrings__DefaultConnection" = "Host=postgres;Database=mail_archiver;Username=mail_archiver;Password=${var.postgres_mail_archiver_password}"
     "environment.Authentication__Username"             = var.mail_archiver_admin_user
     "environment.Authentication__Password"             = var.mail_archiver_admin_password

@@ -25,9 +25,6 @@ resource "incus_instance" "ntfy" {
     "environment.NTFY_DATABASE_URL"           = var.ntfy_database_url
     "environment.NTFY_AUTH_USERS"             = "reader:${var.ntfy_reader_hash}:user,grafana:${var.ntfy_grafana_hash}:user,authentik:${var.ntfy_authentik_hash}:user"
     "environment.NTFY_AUTH_TOKENS"            = "grafana:${var.ntfy_grafana_token},authentik:${var.ntfy_authentik_token}"
-    "environment.NTFY_READER_PASSWORD"        = ""
-    "environment.NTFY_GRAFANA_TOKEN"          = ""
-    "environment.NTFY_AUTHENTIK_TOKEN"        = ""
     "environment.NTFY_WEB_PUSH_PUBLIC_KEY"    = yamldecode(var.ntfy_web_push_keys)["web-push-public-key"]
     "environment.NTFY_WEB_PUSH_PRIVATE_KEY"   = yamldecode(var.ntfy_web_push_keys)["web-push-private-key"]
   }

@@ -8,7 +8,6 @@ resource "incus_instance" "vaultwarden" {
 
   config = {
     "environment.DATABASE_URL"              = var.vaultwarden_database_url
-    "environment.DATABASE_URL_FILE"         = ""
     "environment.DOMAIN"                    = "https://vaultwarden.hovirix.dev"
     "environment.SIGNUPS_ALLOWED"           = "false"
     "environment.INVITATIONS_ALLOWED"       = "false"
@@ -18,8 +17,6 @@ resource "incus_instance" "vaultwarden" {
     "environment.SSO_AUTHORITY"             = "https://authentik.hovirix.dev/application/o/vaultwarden/"
     "environment.SSO_CLIENT_ID"             = var.vaultwarden_client_id
     "environment.SSO_CLIENT_SECRET"         = var.vaultwarden_client_secret
-    "environment.SSO_CLIENT_ID_FILE"        = ""
-    "environment.SSO_CLIENT_SECRET_FILE"    = ""
   }
 
   device {

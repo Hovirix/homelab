@@ -7,7 +7,6 @@ resource "incus_instance" "grafana" {
   image    = "docker:grafana/grafana:13.3.2@sha256:81556409ba48b2b922e0adb69a2511337d8ba7578f11962eefa6149a2d815101"
 
   config = {
-    "oci.entrypoint"                                               = ""
     "environment.NTFY_GRAFANA_TOKEN"                               = var.ntfy_grafana_token
     "environment.HETZNER_STORAGE_METRICS_TOKEN"                    = var.hetzner_storage_metrics_token
     "environment.GF_PATHS_PROVISIONING"                            = "/etc/homelab/provisioning"
@@ -16,20 +15,16 @@ resource "incus_instance" "grafana" {
     "environment.GF_DATABASE_NAME"                                 = "grafana"
     "environment.GF_DATABASE_USER"                                 = "grafana"
     "environment.GF_DATABASE_PASSWORD"                             = var.postgres_grafana_password
-    "environment.GF_DATABASE_PASSWORD__FILE"                       = ""
     "environment.GF_SERVER_ROOT_URL"                               = "https://grafana.hovirix.dev"
     "environment.GF_DASHBOARDS_DEFAULT_HOME_DASHBOARD_PATH"        = "/etc/homelab/dashboards/platform.json"
     "environment.GF_PLUGINS_PREINSTALL_SYNC"                       = "yesoreyeram-infinity-datasource@4.1.6"
     "environment.GF_SECURITY_ADMIN_PASSWORD"                       = var.grafana_admin_password
-    "environment.GF_SECURITY_ADMIN_PASSWORD__FILE"                 = ""
     "environment.GF_AUTH_DISABLE_LOGIN_FORM"                       = "true"
     "environment.GF_AUTH_OAUTH_AUTO_LOGIN"                         = "true"
     "environment.GF_AUTH_GENERIC_OAUTH_ENABLED"                    = "true"
     "environment.GF_AUTH_GENERIC_OAUTH_NAME"                       = "authentik"
     "environment.GF_AUTH_GENERIC_OAUTH_CLIENT_ID"                  = var.grafana_client_id
     "environment.GF_AUTH_GENERIC_OAUTH_CLIENT_SECRET"              = var.grafana_client_secret
-    "environment.GF_AUTH_GENERIC_OAUTH_CLIENT_ID__FILE"            = ""
-    "environment.GF_AUTH_GENERIC_OAUTH_CLIENT_SECRET__FILE"        = ""
     "environment.GF_AUTH_GENERIC_OAUTH_AUTH_URL"                   = "https://authentik.hovirix.dev/application/o/authorize/"
     "environment.GF_AUTH_GENERIC_OAUTH_TOKEN_URL"                  = "https://authentik.hovirix.dev/application/o/token/"
     "environment.GF_AUTH_GENERIC_OAUTH_API_URL"                    = "https://authentik.hovirix.dev/application/o/userinfo/"

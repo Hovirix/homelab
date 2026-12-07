@@ -8,7 +8,6 @@ resource "incus_instance" "postgres" {
 
   config = {
     "environment.PGDATA"                          = "/var/lib/postgresql/data/pgdata"
-    "environment.POSTGRES_PASSWORD_FILE"          = ""
     "environment.POSTGRES_PASSWORD"               = var.postgres_superuser_password
     "environment.POSTGRES_AUTHENTIK_PASSWORD"     = var.postgres_authentik_password
     "environment.POSTGRES_GRAFANA_PASSWORD"       = var.postgres_grafana_password
