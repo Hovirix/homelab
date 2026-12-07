@@ -434,130 +434,130 @@ networks:
 configs:
   grafana_dashboard_infrastructure:
     name: observability_grafana_dashboard_infrastructure_v16
-    file: ./configs/grafana/dashboards/infrastructure.json
+    file: ./grafana/configs/dashboards/infrastructure.json
 
   alloy_incus:
     name: observability_alloy_incus_v2
-    file: ./configs/alloy/incus.alloy
+    file: ./alloy/configs/incus.alloy
   grafana_ntfy_start:
     name: observability_grafana_ntfy_start_v4
-    file: ./configs/grafana/ntfy-start.sh
+    file: ./grafana/configs/ntfy-start.sh
 
   grafana_datasources:
     name: observability_grafana_datasources_v6
-    file: ./configs/grafana/provisioning/datasources.yml
+    file: ./grafana/configs/provisioning/datasources.yml
 
   grafana_dashboards:
     name: observability_grafana_dashboards_v2
-    file: ./configs/grafana/provisioning/dashboards/dashboards.yml
+    file: ./grafana/configs/provisioning/dashboards/dashboards.yml
 
   grafana_dashboard_platform:
     name: observability_grafana_dashboard_platform_v29
-    file: ./configs/grafana/dashboards/platform.json
+    file: ./grafana/configs/dashboards/platform.json
 
   grafana_dashboard_networking:
     name: observability_grafana_dashboard_networking_v21
-    file: ./configs/grafana/dashboards/networking.json
+    file: ./grafana/configs/dashboards/networking.json
 
   grafana_dashboard_security:
     name: observability_grafana_dashboard_security_v2
-    file: ./configs/grafana/dashboards/security.json
+    file: ./grafana/configs/dashboards/security.json
 
   grafana_alerting_openwrt:
     name: observability_grafana_alerting_openwrt_v4
-    file: ./configs/grafana/provisioning/alerting/openwrt.yml
+    file: ./grafana/configs/provisioning/alerting/openwrt.yml
 
   grafana_alerting_notifications:
     name: observability_grafana_alerting_notifications_v4
-    file: ./configs/grafana/provisioning/alerting/notifications.yml
+    file: ./grafana/configs/provisioning/alerting/notifications.yml
 
   grafana_alerting_nodes:
     name: observability_grafana_alerting_nodes_v3
-    file: ./configs/grafana/provisioning/alerting/nodes.yml
+    file: ./grafana/configs/provisioning/alerting/nodes.yml
 
   grafana_alerting_storage:
     name: observability_grafana_alerting_storage_v4
-    file: ./configs/grafana/provisioning/alerting/storage.yml
+    file: ./grafana/configs/provisioning/alerting/storage.yml
 
   grafana_alerting_containers:
     name: observability_grafana_alerting_containers_v3
-    file: ./configs/grafana/provisioning/alerting/containers.yml
+    file: ./grafana/configs/provisioning/alerting/containers.yml
 
   grafana_alerting_postgres:
     name: observability_grafana_alerting_postgres_v3
-    file: ./configs/grafana/provisioning/alerting/postgres.yml
+    file: ./grafana/configs/provisioning/alerting/postgres.yml
 
   grafana_alerting_traefik:
     name: observability_grafana_alerting_traefik_v3
-    file: ./configs/grafana/provisioning/alerting/traefik.yml
+    file: ./grafana/configs/provisioning/alerting/traefik.yml
 
   grafana_alerting_authentik:
     name: observability_grafana_alerting_authentik_v3
-    file: ./configs/grafana/provisioning/alerting/authentik.yml
+    file: ./grafana/configs/provisioning/alerting/authentik.yml
 
   grafana_alerting_blackbox:
     name: observability_grafana_alerting_blackbox_v11
-    file: ./configs/grafana/provisioning/alerting/blackbox.yml
+    file: ./grafana/configs/provisioning/alerting/blackbox.yml
 
   grafana_alerting_backups:
     name: observability_grafana_alerting_backups_v9
-    file: ./configs/grafana/provisioning/alerting/backups.yml
+    file: ./grafana/configs/provisioning/alerting/backups.yml
 
   grafana_alerting_cloudflared:
     name: observability_grafana_alerting_cloudflared_v3
-    file: ./configs/grafana/provisioning/alerting/cloudflared.yml
+    file: ./grafana/configs/provisioning/alerting/cloudflared.yml
 
   grafana_alerting_metrics:
     name: observability_grafana_alerting_metrics_v5
-    file: ./configs/grafana/provisioning/alerting/metrics.yml
+    file: ./grafana/configs/provisioning/alerting/metrics.yml
 
   loki_config:
     name: observability_loki_config_v3
-    file: ./configs/loki/config.yml
+    file: ./loki/configs/config.yml
 
   alloy_outputs:
     name: observability_alloy_outputs_v2
-    file: ./configs/alloy/outputs.alloy
+    file: ./alloy/configs/outputs.alloy
 
   alloy_openwrt:
     name: observability_alloy_openwrt_v6
-    file: ./configs/alloy/openwrt.alloy
+    file: ./alloy/configs/openwrt.alloy
 
   alloy_docker:
     name: observability_alloy_docker_v3
-    file: ./configs/alloy/docker.alloy
+    file: ./alloy/configs/docker.alloy
 
   alloy_journal:
     name: observability_alloy_journal_v5
-    file: ./configs/alloy/journal.alloy
+    file: ./alloy/configs/journal.alloy
 
   alloy_host:
     name: observability_alloy_host_v2
-    file: ./configs/alloy/host.alloy
+    file: ./alloy/configs/host.alloy
 
   alloy_containers:
     name: observability_alloy_containers_v4
-    file: ./configs/alloy/containers.alloy
+    file: ./alloy/configs/containers.alloy
 
   alloy_traefik:
     name: observability_alloy_traefik_v3
-    file: ./configs/alloy/traefik.alloy
+    file: ./alloy/configs/traefik.alloy
 
   alloy_swarm:
     name: observability_alloy_swarm_v4
-    file: ./configs/alloy/swarm.alloy
+    file: ./alloy/configs/swarm.alloy
 
   alloy_services:
     name: observability_alloy_services_v4
-    file: ./configs/alloy/services.alloy
+    file: ./alloy/configs/services.alloy
 
   alloy_blackbox:
     name: observability_alloy_blackbox_v12
-    file: ./configs/alloy/blackbox.alloy
+    file: ./alloy/configs/blackbox.alloy
 
   alloy_blackbox_modules:
     name: observability_alloy_blackbox_modules_v6
-    file: ./configs/alloy/blackbox.yml
+    file: ./alloy/configs/blackbox.yml
 
 secrets:
   hetzner_storage_metrics_token:

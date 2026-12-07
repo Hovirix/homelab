@@ -143,39 +143,39 @@ networks:
 configs:
   authentik_notifications:
     name: identity_authentik_notifications_v2
-    file: ./blueprints/notifications.yaml
+    file: ./authentik/blueprints/notifications.yaml
 
   authentik_stages:
     name: identity_authentik_stages_20261121
-    file: ./blueprints/stages.yaml
+    file: ./authentik/blueprints/stages.yaml
 
   authentik_provider_grafana:
     name: identity_authentik_provider_grafana_20261022
-    file: ./blueprints/provider_grafana.yaml
+    file: ./authentik/blueprints/provider_grafana.yaml
 
   authentik_provider_paperless:
     name: identity_authentik_provider_paperless_20261115
-    file: ./blueprints/provider_paperless.yaml
+    file: ./authentik/blueprints/provider_paperless.yaml
 
   authentik_provider_miniflux:
     name: identity_authentik_provider_miniflux_20261109_2
-    file: ./blueprints/provider_miniflux.yaml
+    file: ./authentik/blueprints/provider_miniflux.yaml
 
   authentik_provider_vaultwarden:
     name: identity_authentik_provider_vaultwarden_20261005
-    file: ./blueprints/provider_vaultwarden.yaml
+    file: ./authentik/blueprints/provider_vaultwarden.yaml
 
   authentik_memberships:
     name: identity_authentik_memberships_20261129
-    file: ./blueprints/memberships.yaml
+    file: ./authentik/blueprints/memberships.yaml
 
   authentik_provider_immich:
     name: identity_authentik_provider_immich_20261109
-    file: ./blueprints/provider_immich.yaml
+    file: ./authentik/blueprints/provider_immich.yaml
 
   authentik_provider_mail_archiver:
     name: identity_authentik_provider_mail_archiver_20261124
-    file: ./blueprints/provider_mail_archiver.yaml
+    file: ./authentik/blueprints/provider_mail_archiver.yaml
 
 secrets:
   mail_archiver_client_id:
