@@ -11,8 +11,8 @@ prometheus.scrape "incus" {
 	forward_to   = [prometheus.remote_write.native.receiver]
 
 	tls_config {
-		cert_pem = encoding.from_base64(sys.env("INCUS_METRICS_CERT_B64"))
-		key_pem  = encoding.from_base64(sys.env("INCUS_METRICS_KEY_B64"))
+		cert_file = "/run/secrets/incus_metrics_cert"
+		key_file  = "/run/secrets/incus_metrics_key"
 	}
 }
 

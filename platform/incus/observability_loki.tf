@@ -41,6 +41,8 @@ resource "incus_storage_volume" "loki" {
   pool    = local.pool
 
   config = {
+    "initial.uid"        = "10001"
+    "initial.gid"        = "10001"
     "snapshots.schedule" = "@hourly"
     "snapshots.expiry"   = "7d"
   }
