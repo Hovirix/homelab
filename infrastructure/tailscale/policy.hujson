@@ -1,0 +1,12 @@
+{
+  "tagOwners": {
+    "tag:incusos": ["autogroup:owner", "autogroup:admin"]
+  },
+  "grants": [
+    {
+      "src": ["autogroup:owner", "autogroup:admin"],
+      "dst": ["tag:incusos"],
+      "ip": ["tcp:8443"]
+    }
+  ]
+}

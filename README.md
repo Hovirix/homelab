@@ -62,6 +62,19 @@ Operational workflows use [Task](https://taskfile.dev/) to orchestrate Bash and 
 
 Run `task` to see available operations.
 
+For Incus management over Tailscale, set `TAILSCALE_OAUTH_CLIENT_ID` and
+`TAILSCALE_OAUTH_CLIENT_SECRET` in `secrets/production.sops.env` using a Tailscale
+OAuth client with the `policy_file` scope. Back up the current tailnet policy and
+merge any rules you still need into `infrastructure/tailscale/policy.hujson`.
+Narrow broad grants that would also match `tag:incusos`. Run
+`task infra:tailscale:import`, review `task infra:tailscale:plan`, then run
+`task infra:tailscale:apply`. This policy applies to the whole tailnet.
+
+After applying the policy, create a non-reusable, non-ephemeral auth key for
+`tag:incusos`, set `TAILSCALE_AUTH_KEY`, and run `task infra:tailscale:enroll` via
+the existing Incus LAN remote. Verify TCP 8443 from an admin device over
+Tailscale with the existing `incus.home.hovirix.dev` hostname and credentials.
+
 ## Documentation
 
 Documentation is intentionally minimal. Configuration and executable workflows are the primary reference, with project rules in [AGENTS.md](AGENTS.md) and known platform constraints in [LIMITATIONS.md](LIMITATIONS.md).

@@ -46,10 +46,10 @@ tasks:
     internal: true
     cmds:
       - task: infra:fcos:render
-      - for: [cloudflare, hetzner, incus]
+      - for: [infrastructure/cloudflare, infrastructure/hetzner, infrastructure/incus, infrastructure/tailscale]
         cmd: |
-          export TF_DATA_DIR=".artifacts/tofu/{{.ITEM}}"
-          cd infrastructure/{{.ITEM}}
+          export TF_DATA_DIR=".artifacts/tofu/{{base .ITEM}}"
+          cd {{.ITEM}}
           tflint
           tofu init -backend=false -input=false -lockfile=readonly -no-color > /dev/null
           tofu validate -no-color > /dev/null

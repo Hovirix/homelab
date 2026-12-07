@@ -17,6 +17,34 @@ tasks:
     desc: Build IncusOS USB image
     cmd: secretspec run -P production -S incusos -- operations/scripts/incusos-image.sh
 
+  tailscale:import:
+    desc: Import the existing tailnet policy into OpenTofu
+    dir: infrastructure/tailscale
+    cmds:
+      - secretspec run -P production -S tailscale -- tofu init -input=false -lockfile=readonly
+      - secretspec run -P production -S tailscale -- tofu import -input=false tailscale_acl.tailnet acl
+
+  tailscale:plan:
+    desc: Save a Tailscale policy plan
+    dir: infrastructure/tailscale
+    cmds:
+      - rm -f -- tailscale.tfplan
+      - secretspec run -P production -S tailscale -- tofu init -input=false -lockfile=readonly
+      - secretspec run -P production -S tailscale -- tofu plan -input=false -out=tailscale.tfplan
+
+  tailscale:apply:
+    desc: Apply the saved Tailscale policy plan
+    dir: infrastructure/tailscale
+    preconditions:
+      - sh: test -f tailscale.tfplan
+        msg: Run task infra:tailscale:plan first
+    prompt: Apply the saved tailnet-wide policy plan?
+    cmd: secretspec run -P production -S tailscale -- tofu apply -input=false tailscale.tfplan
+
+  tailscale:enroll:
+    desc: Enroll IncusOS in Tailscale for management
+    cmd: secretspec run -P production -S tailscale_enrollment -- operations/scripts/incusos-tailscale-enroll.sh
+
   fcos:render:
     internal: true
     dir: infrastructure/incus
