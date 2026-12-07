@@ -40,3 +40,9 @@ module "ingress" {
   platform = local.platform
   network  = local.network
 }
+
+module "identity" {
+  source   = "./identity"
+  platform = local.platform
+  network  = local.network
+}

@@ -22,3 +22,9 @@ module "traefik" {
   platform = var.platform
   network  = var.network
 }
+
+module "cloudflared" {
+  source   = "./cloudflared"
+  platform = var.platform
+  network  = var.network
+}
