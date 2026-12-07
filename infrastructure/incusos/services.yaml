@@ -4,3 +4,4 @@ tailscale:
   auth_key: "" # added on image build or apply
   accept_dns: false
   accept_routes: false
+  advertised_routes: ["10.100.0.12/32"]

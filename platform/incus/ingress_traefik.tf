@@ -71,6 +71,7 @@ resource "incus_network_acl" "traefik" {
   ingress = [
     for rule in [
       { peer = local.addresses.cloudflared, port = "443" },
+      { peer = "10.100.0.1", port = "443" },
       { peer = local.addresses.alloy, port = "8082" },
       ] : {
       action           = "allow"

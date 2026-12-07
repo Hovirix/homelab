@@ -4,11 +4,22 @@ resource "tailscale_acl" "tailnet" {
       "tag:incusos" = ["autogroup:owner", "autogroup:admin"]
     }
 
+    autoApprovers = {
+      routes = {
+        "10.100.0.12/32" = ["tag:incusos"]
+      }
+    }
+
     grants = [
       {
         src = ["autogroup:owner", "autogroup:admin"]
         dst = ["tag:incusos"]
         ip  = ["tcp:8443"]
+      },
+      {
+        src = ["autogroup:owner", "autogroup:admin"]
+        dst = ["10.100.0.12/32"]
+        ip  = ["tcp:443"]
       },
     ]
   })
