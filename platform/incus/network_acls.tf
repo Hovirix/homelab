@@ -20,6 +20,7 @@ locals {
     { from = "authentik", to = "postgres", port = "5432" },
     { from = "authentik-worker", to = "postgres", port = "5432" },
     { from = "authentik-worker", to = "internet", port = "443" },
+    { from = "authentik-worker", to = "traefik", port = "443" },
 
     # Backup
     { from = "borgmatic", to = "postgres", port = "5432" },
