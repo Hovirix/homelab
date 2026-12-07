@@ -48,7 +48,7 @@ tasks:
       - task: infra:fcos:render
       - for: [infrastructure/cloudflare, infrastructure/hetzner, infrastructure/incus, infrastructure/tailscale, platform]
         cmd: |
-          export TF_DATA_DIR=".artifacts/tofu/{{base .ITEM}}"
+          export TF_DATA_DIR={{printf "%s/.artifacts/tofu/validate/%s" .ROOT_DIR (base .ITEM) | shellQuote}}
           cd {{.ITEM}}
           tflint
           tofu init -backend=false -input=false -lockfile=readonly -no-color > /dev/null

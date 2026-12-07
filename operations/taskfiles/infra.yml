@@ -43,6 +43,8 @@ tasks:
   tailscale:import:
     desc: Import the existing tailnet policy into OpenTofu
     dir: infrastructure/tailscale
+    env:
+      TF_DATA_DIR: "{{.ROOT_DIR}}/.artifacts/tofu/tailscale"
     cmds:
       - secretspec run -P production -S tailscale -- tofu init -input=false -lockfile=readonly
       - secretspec run -P production -S tailscale -- tofu import -input=false tailscale_acl.tailnet acl
@@ -50,19 +52,24 @@ tasks:
   tailscale:plan:
     desc: Save a Tailscale plan
     dir: infrastructure/tailscale
+    env:
+      TF_DATA_DIR: "{{.ROOT_DIR}}/.artifacts/tofu/tailscale"
     cmds:
-      - rm -f -- tailscale.tfplan
+      - mkdir -p -- {{.ROOT_DIR | shellQuote}}/.artifacts/tofu
+      - rm -f -- {{.ROOT_DIR | shellQuote}}/.artifacts/tofu/tailscale.tfplan
       - secretspec run -P production -S tailscale -- tofu init -input=false -lockfile=readonly
-      - secretspec run -P production -S tailscale -- tofu plan -input=false -out=tailscale.tfplan
+      - secretspec run -P production -S tailscale -- tofu plan -input=false -out={{.ROOT_DIR | shellQuote}}/.artifacts/tofu/tailscale.tfplan
 
   tailscale:apply:
     desc: Apply the saved Tailscale plan
     dir: infrastructure/tailscale
+    env:
+      TF_DATA_DIR: "{{.ROOT_DIR}}/.artifacts/tofu/tailscale"
     preconditions:
-      - sh: test -f tailscale.tfplan
+      - sh: test -f {{.ROOT_DIR | shellQuote}}/.artifacts/tofu/tailscale.tfplan
         msg: Run task infra:tailscale:plan first
     prompt: Apply the saved tailnet-wide plan?
-    cmd: secretspec run -P production -S tailscale -- tofu apply -input=false tailscale.tfplan
+    cmd: secretspec run -P production -S tailscale -- tofu apply -input=false {{.ROOT_DIR | shellQuote}}/.artifacts/tofu/tailscale.tfplan
 
   fcos:render:
     internal: true
