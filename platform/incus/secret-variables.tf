@@ -3,6 +3,11 @@ variable "authentik_secret_key" {
   sensitive = true
 }
 
+variable "borg_passphrase" {
+  type      = string
+  sensitive = true
+}
+
 variable "cloudflared_tunnel_token" {
   type      = string
   sensitive = true
@@ -24,6 +29,11 @@ variable "grafana_client_secret" {
 }
 
 variable "hetzner_storage_metrics_token" {
+  type      = string
+  sensitive = true
+}
+
+variable "hetzner_storage_box_password" {
   type      = string
   sensitive = true
 }

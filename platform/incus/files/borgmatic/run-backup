@@ -1,0 +1,2 @@
+#!/bin/sh
+exec flock -n /run/borgmatic.lock borgmatic-start --config /etc/borgmatic.d/config.yaml --stats -v 0

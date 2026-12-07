@@ -1,0 +1,7 @@
+Host u683062.your-storagebox.de
+    Port 23
+    User u683062-sub1
+    PreferredAuthentications password
+    NumberOfPasswordPrompts 1
+    StrictHostKeyChecking yes
+    UserKnownHostsFile /etc/borgmatic.d/known_hosts

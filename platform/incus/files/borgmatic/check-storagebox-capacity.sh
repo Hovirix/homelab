@@ -1,14 +1,11 @@
 #!/usr/bin/env bash
 set -euo pipefail
 
-PASSWORD_FILE="/etc/borgmatic/storagebox-password"
-STORAGE_BOX="u683062-sub1@u683062.your-storagebox.de"
+STORAGE_BOX="u683062.your-storagebox.de"
 WARNING_THRESHOLD=80
 
 if ! usage=$(
-  sshpass -f "$PASSWORD_FILE" ssh \
-    -p 23 \
-    -o StrictHostKeyChecking=accept-new \
+  /etc/borgmatic.d/storagebox-ssh \
     -o ConnectTimeout=10 \
     -o ServerAliveInterval=10 \
     -o ServerAliveCountMax=3 \

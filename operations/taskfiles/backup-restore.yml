@@ -5,10 +5,6 @@ vars:
   MENU_ORDER: 7
 
 tasks:
-  backup:native:configure:
-    desc: Configure Borgmatic in the native backup container
-    cmd: secretspec run -P production -S native_backup -- ansible-playbook -i platform/ansible/inventory.yml platform/ansible/configure-backup.yml
-
   backup:native:
     desc: Run the native Borgmatic backup
-    cmd: incus exec --project homelab hxlab:backup-native -- systemctl start borgmatic.service
+    cmd: incus exec --project homelab hxlab:backup-native -- /etc/borgmatic.d/run-backup

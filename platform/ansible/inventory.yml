@@ -1,11 +1,5 @@
 all:
   hosts:
-    backup:
-      ansible_host: backup-native
-      ansible_connection: community.general.incus
-      ansible_incus_remote: hxlab
-      ansible_incus_project: homelab
-      ansible_user: root
     openclaw:
       ansible_connection: community.general.incus
       ansible_incus_remote: hxlab

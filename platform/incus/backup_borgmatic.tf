@@ -1,19 +1,57 @@
 resource "incus_instance" "borgmatic" {
+  running  = true
   type     = "container"
   name     = "backup-native"
   project  = local.project
   profiles = [incus_profile.homelab.name]
-  image    = "images:debian/13/cloud"
+  image    = "ghcr:borgmatic-collective/borgmatic:latest@sha256:4f04551ea29ab2d5c2c1e5f97e9566e77dcf5396ddd81451ab673a0795a2d39b"
 
   config = {
-    "limits.cpu"    = "1"
-    "limits.memory" = "1GiB"
+    "limits.cpu"                 = "1"
+    "limits.memory"              = "1GiB"
+    "environment.TZ"             = "UTC"
+    "environment.CRON"           = "0 0 * * *"
+    "environment.CRON_COMMAND"   = "/etc/borgmatic.d/run-backup 2>&1"
+    "environment.BORG_BASE_DIR"  = "/var/lib/borgmatic"
+    "environment.XDG_STATE_HOME" = "/var/lib/borgmatic/state"
   }
 
   device {
     name       = "eth0"
     type       = "nic"
     properties = local.nics["backup-native"]
+  }
+
+  device {
+    name = "config"
+    type = "disk"
+    properties = {
+      pool     = local.pool
+      source   = incus_storage_volume.borgmatic_config.name
+      path     = "/etc/borgmatic.d"
+      readonly = "true"
+    }
+  }
+
+  device {
+    name = "secrets"
+    type = "disk"
+    properties = {
+      pool     = local.pool
+      source   = incus_storage_volume.borgmatic_secrets.name
+      path     = "/run/secrets"
+      readonly = "true"
+    }
+  }
+
+  device {
+    name = "state"
+    type = "disk"
+    properties = {
+      pool   = local.pool
+      source = incus_storage_volume.borgmatic_state.name
+      path   = "/var/lib/borgmatic"
+    }
   }
 
   dynamic "device" {
@@ -36,4 +74,57 @@ resource "incus_instance" "borgmatic" {
       }
     }
   }
+}
+
+resource "incus_storage_volume" "borgmatic_config" {
+  name    = "borgmatic-config"
+  project = local.project
+  pool    = local.pool
+
+  dynamic "file" {
+    for_each = {
+      "config.yaml"                  = "0644"
+      "ssh_config"                   = "0644"
+      "known_hosts"                  = "0644"
+      "run-backup"                   = "0755"
+      "check-storagebox-capacity.sh" = "0755"
+      "storagebox-ssh"               = "0755"
+      "storagebox-askpass"           = "0755"
+    }
+    content {
+      target_path = "/${file.key}"
+      content     = file("${path.module}/files/borgmatic/${file.key}")
+      mode        = file.value
+    }
+  }
+}
+
+resource "incus_storage_volume" "borgmatic_secrets" {
+  name    = "borgmatic-secrets"
+  project = local.project
+  pool    = local.pool
+
+  file {
+    target_path = "/storagebox-password"
+    content     = var.hetzner_storage_box_password
+    mode        = "0600"
+  }
+
+  file {
+    target_path = "/borg_passphrase"
+    content     = var.borg_passphrase
+    mode        = "0600"
+  }
+
+  file {
+    target_path = "/postgres_password"
+    content     = var.postgres_superuser_password
+    mode        = "0600"
+  }
+}
+
+resource "incus_storage_volume" "borgmatic_state" {
+  name    = "borgmatic-state"
+  project = local.project
+  pool    = local.pool
 }

@@ -6,9 +6,8 @@ repositories:
 
 remote_path: borg-1.4
 numeric_ids: true
-ssh_command: >-
-  sshpass -f /etc/borgmatic/storagebox-password ssh -o StrictHostKeyChecking=accept-new
-encryption_passcommand: cat /etc/borgmatic/passphrase
+ssh_command: /etc/borgmatic.d/storagebox-ssh
+encryption_passphrase: "{credential container borg_passphrase}"
 
 keep_daily: 7
 keep_weekly: 4
@@ -18,8 +17,15 @@ postgresql_databases:
   - name: all
     hostname: postgres.homelab.internal
     username: postgres
+    password: "{credential container postgres_password}"
 
-before_backup:
-  - /usr/local/sbin/check-storagebox-capacity
-after_backup:
-  - echo borgmatic_archive_created
+commands:
+  - before: action
+    when: [create]
+    run:
+      - /etc/borgmatic.d/check-storagebox-capacity.sh
+  - after: action
+    when: [create]
+    states: [finish]
+    run:
+      - echo borgmatic_archive_created
