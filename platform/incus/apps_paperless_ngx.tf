@@ -28,18 +28,9 @@ resource "incus_instance" "paperless" {
   }
 
   device {
-    name = "eth0"
-    type = "nic"
-    properties = {
-      network                                = "homelab"
-      name                                   = "eth0"
-      "ipv4.address"                         = local.addresses["paperless"]
-      "security.ipv4_filtering"              = "true"
-      "security.ipv6_filtering"              = "true"
-      "security.acls"                        = incus_network_acl.paperless.name
-      "security.acls.default.ingress.action" = "drop"
-      "security.acls.default.egress.action"  = "drop"
-    }
+    name       = "eth0"
+    type       = "nic"
+    properties = local.nics.paperless
   }
 
   device {
@@ -81,35 +72,6 @@ resource "incus_instance" "paperless" {
     # Ansible starts workloads after provisioning secret volumes.
     ignore_changes = [running]
   }
-}
-
-resource "incus_network_acl" "paperless" {
-  project = "default"
-  name    = "homelab-paperless"
-
-  ingress = [
-    for rule in [{ peer = local.addresses.traefik, port = "8000" }] : {
-      action           = "allow"
-      state            = "enabled"
-      source           = rule.peer
-      protocol         = "tcp"
-      destination_port = rule.port
-    }
-  ]
-
-  egress = [
-    for rule in [
-      { peer = local.addresses.postgres, port = "5432", protocol = "tcp" },
-      { peer = local.addresses.valkey, port = "6379", protocol = "tcp" },
-      { peer = local.internet, port = "443", protocol = "tcp" },
-      ] : {
-      action           = "allow"
-      state            = "enabled"
-      destination      = rule.peer
-      protocol         = rule.protocol
-      destination_port = rule.port
-    }
-  ]
 }
 
 resource "incus_storage_volume" "paperless" {

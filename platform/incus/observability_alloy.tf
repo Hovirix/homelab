@@ -8,18 +8,9 @@ resource "incus_instance" "alloy" {
   config   = { "oci.entrypoint" = "/bin/alloy run --server.http.listen-addr=0.0.0.0:12345 --storage.path=/var/lib/alloy /etc/alloy/config.alloy" }
 
   device {
-    name = "eth0"
-    type = "nic"
-    properties = {
-      network                                = "homelab"
-      name                                   = "eth0"
-      "ipv4.address"                         = local.addresses["alloy"]
-      "security.ipv4_filtering"              = "true"
-      "security.ipv6_filtering"              = "true"
-      "security.acls"                        = incus_network_acl.alloy.name
-      "security.acls.default.ingress.action" = "drop"
-      "security.acls.default.egress.action"  = "drop"
-    }
+    name       = "eth0"
+    type       = "nic"
+    properties = local.nics.alloy
   }
 
   device {
@@ -48,30 +39,6 @@ resource "incus_instance" "alloy" {
     # Ansible starts workloads after provisioning secret volumes.
     ignore_changes = [running]
   }
-}
-
-resource "incus_network_acl" "alloy" {
-  project = "default"
-  name    = "homelab-alloy"
-
-  egress = [
-    for rule in [
-      { peer = "10.20.0.11", port = "8443", protocol = "tcp" },
-      { peer = local.addresses.victoriametrics, port = "8428", protocol = "tcp" },
-      { peer = local.addresses.loki, port = "3100", protocol = "tcp" },
-      { peer = local.addresses.miniflux, port = "8080", protocol = "tcp" },
-      { peer = local.addresses.traefik, port = "8082", protocol = "tcp" },
-      { peer = local.addresses.grafana, port = "3000", protocol = "tcp" },
-      { peer = local.addresses["postgres-exporter"], port = "9187", protocol = "tcp" },
-      { peer = local.addresses["valkey-exporter"], port = "9121", protocol = "tcp" },
-      ] : {
-      action           = "allow"
-      state            = "enabled"
-      destination      = rule.peer
-      protocol         = rule.protocol
-      destination_port = rule.port
-    }
-  ]
 }
 
 resource "incus_storage_volume" "alloy_config" {

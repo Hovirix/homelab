@@ -367,3 +367,109 @@ moved {
   from = module.observability.module.victoriametrics.module.victoriametrics.incus_instance.this
   to   = incus_instance.victoriametrics
 }
+
+
+moved {
+  from = incus_network_acl.immich
+  to   = incus_network_acl.service["immich"]
+}
+
+moved {
+  from = incus_network_acl.immich_machine_learning
+  to   = incus_network_acl.service["immich-machine-learning"]
+}
+
+moved {
+  from = incus_network_acl.mail_archiver
+  to   = incus_network_acl.service["mail-archiver"]
+}
+
+moved {
+  from = incus_network_acl.miniflux
+  to   = incus_network_acl.service["miniflux"]
+}
+
+moved {
+  from = incus_network_acl.ntfy
+  to   = incus_network_acl.service["ntfy"]
+}
+
+moved {
+  from = incus_network_acl.openclaw
+  to   = incus_network_acl.service["openclaw"]
+}
+
+moved {
+  from = incus_network_acl.paperless
+  to   = incus_network_acl.service["paperless"]
+}
+
+moved {
+  from = incus_network_acl.vaultwarden
+  to   = incus_network_acl.service["vaultwarden"]
+}
+
+moved {
+  from = incus_network_acl.backup_native
+  to   = incus_network_acl.service["backup-native"]
+}
+
+moved {
+  from = incus_network_acl.postgres
+  to   = incus_network_acl.service["postgres"]
+}
+
+moved {
+  from = incus_network_acl.valkey
+  to   = incus_network_acl.service["valkey"]
+}
+
+moved {
+  from = incus_network_acl.authentik
+  to   = incus_network_acl.service["authentik"]
+}
+
+moved {
+  from = incus_network_acl.authentik_worker
+  to   = incus_network_acl.service["authentik-worker"]
+}
+
+moved {
+  from = incus_network_acl.cloudflared
+  to   = incus_network_acl.service["cloudflared"]
+}
+
+moved {
+  from = incus_network_acl.traefik
+  to   = incus_network_acl.service["traefik"]
+}
+
+moved {
+  from = incus_network_acl.alloy
+  to   = incus_network_acl.service["alloy"]
+}
+
+moved {
+  from = incus_network_acl.grafana
+  to   = incus_network_acl.service["grafana"]
+}
+
+moved {
+  from = incus_network_acl.loki
+  to   = incus_network_acl.service["loki"]
+}
+
+moved {
+  from = incus_network_acl.postgres_exporter
+  to   = incus_network_acl.service["postgres-exporter"]
+}
+
+moved {
+  from = incus_network_acl.valkey_exporter
+  to   = incus_network_acl.service["valkey-exporter"]
+}
+
+moved {
+  from = incus_network_acl.victoriametrics
+  to   = incus_network_acl.service["victoriametrics"]
+}

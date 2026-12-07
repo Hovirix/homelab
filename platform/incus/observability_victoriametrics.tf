@@ -8,18 +8,9 @@ resource "incus_instance" "victoriametrics" {
   config   = { "oci.entrypoint" = "/victoria-metrics-prod -storageDataPath=/victoria-metrics-data -retentionPeriod=90d" }
 
   device {
-    name = "eth0"
-    type = "nic"
-    properties = {
-      network                                = "homelab"
-      name                                   = "eth0"
-      "ipv4.address"                         = local.addresses["victoriametrics"]
-      "security.ipv4_filtering"              = "true"
-      "security.ipv6_filtering"              = "true"
-      "security.acls"                        = incus_network_acl.victoriametrics.name
-      "security.acls.default.ingress.action" = "drop"
-      "security.acls.default.egress.action"  = "drop"
-    }
+    name       = "eth0"
+    type       = "nic"
+    properties = local.nics.victoriametrics
   }
 
   device {
@@ -36,21 +27,6 @@ resource "incus_instance" "victoriametrics" {
     # Ansible starts workloads after provisioning secret volumes.
     ignore_changes = [running]
   }
-}
-
-resource "incus_network_acl" "victoriametrics" {
-  project = "default"
-  name    = "homelab-victoriametrics"
-
-  ingress = [
-    for rule in [{ peer = join(",", [local.addresses.alloy, local.addresses.grafana]), port = "8428" }] : {
-      action           = "allow"
-      state            = "enabled"
-      source           = rule.peer
-      protocol         = "tcp"
-      destination_port = rule.port
-    }
-  ]
 }
 
 resource "incus_storage_volume" "victoriametrics" {

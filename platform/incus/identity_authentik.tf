@@ -26,18 +26,9 @@ resource "incus_instance" "authentik" {
   })
 
   device {
-    name = "eth0"
-    type = "nic"
-    properties = {
-      network                                = "homelab"
-      name                                   = "eth0"
-      "ipv4.address"                         = local.addresses["authentik"]
-      "security.ipv4_filtering"              = "true"
-      "security.ipv6_filtering"              = "true"
-      "security.acls"                        = incus_network_acl.authentik.name
-      "security.acls.default.ingress.action" = "drop"
-      "security.acls.default.egress.action"  = "drop"
-    }
+    name       = "eth0"
+    type       = "nic"
+    properties = local.nics.authentik
   }
 
   device {
@@ -55,33 +46,6 @@ resource "incus_instance" "authentik" {
     # Ansible starts workloads after provisioning secret volumes.
     ignore_changes = [running]
   }
-}
-
-resource "incus_network_acl" "authentik" {
-  project = "default"
-  name    = "homelab-authentik"
-
-  ingress = [
-    for rule in [{ peer = local.addresses.traefik, port = "9000" }] : {
-      action           = "allow"
-      state            = "enabled"
-      source           = rule.peer
-      protocol         = "tcp"
-      destination_port = rule.port
-    }
-  ]
-
-  egress = [
-    for rule in [
-      { peer = local.addresses.postgres, port = "5432", protocol = "tcp" },
-      ] : {
-      action           = "allow"
-      state            = "enabled"
-      destination      = rule.peer
-      protocol         = rule.protocol
-      destination_port = rule.port
-    }
-  ]
 }
 
 resource "incus_storage_volume" "secrets" {
@@ -119,18 +83,9 @@ resource "incus_instance" "authentik_worker" {
   })
 
   device {
-    name = "eth0"
-    type = "nic"
-    properties = {
-      network                                = "homelab"
-      name                                   = "eth0"
-      "ipv4.address"                         = local.addresses["authentik-worker"]
-      "security.ipv4_filtering"              = "true"
-      "security.ipv6_filtering"              = "true"
-      "security.acls"                        = incus_network_acl.authentik_worker.name
-      "security.acls.default.ingress.action" = "drop"
-      "security.acls.default.egress.action"  = "drop"
-    }
+    name       = "eth0"
+    type       = "nic"
+    properties = local.nics["authentik-worker"]
   }
 
   device {
@@ -159,22 +114,4 @@ resource "incus_instance" "authentik_worker" {
     # Ansible starts workloads after provisioning secret volumes.
     ignore_changes = [running]
   }
-}
-
-resource "incus_network_acl" "authentik_worker" {
-  project = "default"
-  name    = "homelab-authentik-worker"
-
-  egress = [
-    for rule in [
-      { peer = local.addresses.postgres, port = "5432", protocol = "tcp" },
-      { peer = local.internet, port = "443", protocol = "tcp" },
-      ] : {
-      action           = "allow"
-      state            = "enabled"
-      destination      = rule.peer
-      protocol         = rule.protocol
-      destination_port = rule.port
-    }
-  ]
 }

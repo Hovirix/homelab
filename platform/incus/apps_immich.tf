@@ -20,18 +20,9 @@ resource "incus_instance" "immich" {
   }
 
   device {
-    name = "eth0"
-    type = "nic"
-    properties = {
-      network                                = "homelab"
-      name                                   = "eth0"
-      "ipv4.address"                         = local.addresses["immich"]
-      "security.ipv4_filtering"              = "true"
-      "security.ipv6_filtering"              = "true"
-      "security.acls"                        = incus_network_acl.immich.name
-      "security.acls.default.ingress.action" = "drop"
-      "security.acls.default.egress.action"  = "drop"
-    }
+    name       = "eth0"
+    type       = "nic"
+    properties = local.nics.immich
   }
 
   device {
@@ -61,36 +52,6 @@ resource "incus_instance" "immich" {
   }
 }
 
-resource "incus_network_acl" "immich" {
-  project = "default"
-  name    = "homelab-immich"
-
-  ingress = [
-    for rule in [{ peer = local.addresses.traefik, port = "2283" }] : {
-      action           = "allow"
-      state            = "enabled"
-      source           = rule.peer
-      protocol         = "tcp"
-      destination_port = rule.port
-    }
-  ]
-
-  egress = [
-    for rule in [
-      { peer = local.addresses.postgres, port = "5432", protocol = "tcp" },
-      { peer = local.addresses.valkey, port = "6379", protocol = "tcp" },
-      { peer = local.addresses["immich-machine-learning"], port = "3003", protocol = "tcp" },
-      { peer = local.internet, port = "443", protocol = "tcp" },
-      ] : {
-      action           = "allow"
-      state            = "enabled"
-      destination      = rule.peer
-      protocol         = rule.protocol
-      destination_port = rule.port
-    }
-  ]
-}
-
 resource "incus_instance" "immich_machine_learning" {
   running  = false
   type     = "container"
@@ -101,18 +62,9 @@ resource "incus_instance" "immich_machine_learning" {
   config   = { "environment.MACHINE_LEARNING_MODEL_REVISION" = "v2" }
 
   device {
-    name = "eth0"
-    type = "nic"
-    properties = {
-      network                                = "homelab"
-      name                                   = "eth0"
-      "ipv4.address"                         = local.addresses["immich-machine-learning"]
-      "security.ipv4_filtering"              = "true"
-      "security.ipv6_filtering"              = "true"
-      "security.acls"                        = incus_network_acl.immich_machine_learning.name
-      "security.acls.default.ingress.action" = "drop"
-      "security.acls.default.egress.action"  = "drop"
-    }
+    name       = "eth0"
+    type       = "nic"
+    properties = local.nics["immich-machine-learning"]
   }
 
   device {
@@ -129,31 +81,6 @@ resource "incus_instance" "immich_machine_learning" {
     # Ansible starts workloads after provisioning secret volumes.
     ignore_changes = [running]
   }
-}
-
-resource "incus_network_acl" "immich_machine_learning" {
-  project = "default"
-  name    = "homelab-immich-machine-learning"
-
-  ingress = [
-    for rule in [{ peer = local.addresses.immich, port = "3003" }] : {
-      action           = "allow"
-      state            = "enabled"
-      source           = rule.peer
-      protocol         = "tcp"
-      destination_port = rule.port
-    }
-  ]
-
-  egress = [
-    for rule in [{ peer = local.internet, port = "443", protocol = "tcp" }] : {
-      action           = "allow"
-      state            = "enabled"
-      destination      = rule.peer
-      protocol         = rule.protocol
-      destination_port = rule.port
-    }
-  ]
 }
 
 resource "incus_storage_volume" "immich" {

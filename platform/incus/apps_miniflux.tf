@@ -10,7 +10,7 @@ resource "incus_instance" "miniflux" {
     "environment.BASE_URL"                       = "https://miniflux.hovirix.dev"
     "environment.LISTEN_ADDR"                    = "0.0.0.0:8080"
     "environment.METRICS_COLLECTOR"              = "1"
-    "environment.METRICS_ALLOWED_NETWORKS"       = "10.100.0.0/24"
+    "environment.METRICS_ALLOWED_NETWORKS"       = local.subnet
     "environment.HTTPS"                          = "true"
     "environment.RUN_MIGRATIONS"                 = "1"
     "environment.DATABASE_URL_FILE"              = "/run/secrets/miniflux_database_url"
@@ -27,18 +27,9 @@ resource "incus_instance" "miniflux" {
   }
 
   device {
-    name = "eth0"
-    type = "nic"
-    properties = {
-      network                                = "homelab"
-      name                                   = "eth0"
-      "ipv4.address"                         = local.addresses["miniflux"]
-      "security.ipv4_filtering"              = "true"
-      "security.ipv6_filtering"              = "true"
-      "security.acls"                        = incus_network_acl.miniflux.name
-      "security.acls.default.ingress.action" = "drop"
-      "security.acls.default.egress.action"  = "drop"
-    }
+    name       = "eth0"
+    type       = "nic"
+    properties = local.nics.miniflux
   }
 
   device {
@@ -56,34 +47,6 @@ resource "incus_instance" "miniflux" {
     # Ansible starts workloads after provisioning secret volumes.
     ignore_changes = [running]
   }
-}
-
-resource "incus_network_acl" "miniflux" {
-  project = "default"
-  name    = "homelab-miniflux"
-
-  ingress = [
-    for rule in [{ peer = join(",", [local.addresses.traefik, local.addresses.alloy]), port = "8080" }] : {
-      action           = "allow"
-      state            = "enabled"
-      source           = rule.peer
-      protocol         = "tcp"
-      destination_port = rule.port
-    }
-  ]
-
-  egress = [
-    for rule in [
-      { peer = local.addresses.postgres, port = "5432", protocol = "tcp" },
-      { peer = local.internet, port = "80,443", protocol = "tcp" },
-      ] : {
-      action           = "allow"
-      state            = "enabled"
-      destination      = rule.peer
-      protocol         = rule.protocol
-      destination_port = rule.port
-    }
-  ]
 }
 
 resource "incus_storage_volume" "miniflux_secrets" {

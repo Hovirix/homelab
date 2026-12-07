@@ -11,18 +11,9 @@ resource "incus_instance" "cloudflared" {
   }
 
   device {
-    name = "eth0"
-    type = "nic"
-    properties = {
-      network                                = "homelab"
-      name                                   = "eth0"
-      "ipv4.address"                         = local.addresses["cloudflared"]
-      "security.ipv4_filtering"              = "true"
-      "security.ipv6_filtering"              = "true"
-      "security.acls"                        = incus_network_acl.cloudflared.name
-      "security.acls.default.ingress.action" = "drop"
-      "security.acls.default.egress.action"  = "drop"
-    }
+    name       = "eth0"
+    type       = "nic"
+    properties = local.nics.cloudflared
   }
 
   device {
@@ -40,25 +31,6 @@ resource "incus_instance" "cloudflared" {
     # Ansible starts workloads after provisioning secret volumes.
     ignore_changes = [running]
   }
-}
-
-resource "incus_network_acl" "cloudflared" {
-  project = "default"
-  name    = "homelab-cloudflared"
-
-  egress = [
-    for rule in [
-      { peer = local.addresses.traefik, port = "443", protocol = "tcp" },
-      { peer = local.internet, port = "443,7844", protocol = "tcp" },
-      { peer = local.internet, port = "7844", protocol = "udp" },
-      ] : {
-      action           = "allow"
-      state            = "enabled"
-      destination      = rule.peer
-      protocol         = rule.protocol
-      destination_port = rule.port
-    }
-  ]
 }
 
 resource "incus_storage_volume" "cloudflared_secrets" {

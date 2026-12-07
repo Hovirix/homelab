@@ -36,18 +36,9 @@ resource "incus_instance" "grafana" {
   }
 
   device {
-    name = "eth0"
-    type = "nic"
-    properties = {
-      network                                = "homelab"
-      name                                   = "eth0"
-      "ipv4.address"                         = local.addresses["grafana"]
-      "security.ipv4_filtering"              = "true"
-      "security.ipv6_filtering"              = "true"
-      "security.acls"                        = incus_network_acl.grafana.name
-      "security.acls.default.ingress.action" = "drop"
-      "security.acls.default.egress.action"  = "drop"
-    }
+    name       = "eth0"
+    type       = "nic"
+    properties = local.nics.grafana
   }
 
   device {
@@ -86,37 +77,6 @@ resource "incus_instance" "grafana" {
     # Ansible starts workloads after provisioning secret volumes.
     ignore_changes = [running]
   }
-}
-
-resource "incus_network_acl" "grafana" {
-  project = "default"
-  name    = "homelab-grafana"
-
-  ingress = [
-    for rule in [{ peer = join(",", [local.addresses.traefik, local.addresses.alloy]), port = "3000" }] : {
-      action           = "allow"
-      state            = "enabled"
-      source           = rule.peer
-      protocol         = "tcp"
-      destination_port = rule.port
-    }
-  ]
-
-  egress = [
-    for rule in [
-      { peer = local.addresses.postgres, port = "5432", protocol = "tcp" },
-      { peer = local.addresses.victoriametrics, port = "8428", protocol = "tcp" },
-      { peer = local.addresses.loki, port = "3100", protocol = "tcp" },
-      { peer = local.addresses.ntfy, port = "8080", protocol = "tcp" },
-      { peer = local.internet, port = "443", protocol = "tcp" },
-      ] : {
-      action           = "allow"
-      state            = "enabled"
-      destination      = rule.peer
-      protocol         = rule.protocol
-      destination_port = rule.port
-    }
-  ]
 }
 
 resource "incus_storage_volume" "grafana" {

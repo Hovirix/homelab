@@ -8,18 +8,9 @@ resource "incus_instance" "valkey" {
   config   = { "oci.entrypoint" = "docker-entrypoint.sh valkey-server --appendonly yes" }
 
   device {
-    name = "eth0"
-    type = "nic"
-    properties = {
-      network                                = "homelab"
-      name                                   = "eth0"
-      "ipv4.address"                         = local.addresses["valkey"]
-      "security.ipv4_filtering"              = "true"
-      "security.ipv6_filtering"              = "true"
-      "security.acls"                        = incus_network_acl.valkey.name
-      "security.acls.default.ingress.action" = "drop"
-      "security.acls.default.egress.action"  = "drop"
-    }
+    name       = "eth0"
+    type       = "nic"
+    properties = local.nics.valkey
   }
 
   device {
@@ -36,21 +27,6 @@ resource "incus_instance" "valkey" {
     # Ansible starts workloads after provisioning secret volumes.
     ignore_changes = [running]
   }
-}
-
-resource "incus_network_acl" "valkey" {
-  project = "default"
-  name    = "homelab-valkey"
-
-  ingress = [
-    for rule in [{ peer = join(",", [local.addresses.immich, local.addresses.paperless, local.addresses["valkey-exporter"]]), port = "6379" }] : {
-      action           = "allow"
-      state            = "enabled"
-      source           = rule.peer
-      protocol         = "tcp"
-      destination_port = rule.port
-    }
-  ]
 }
 
 resource "incus_storage_volume" "valkey" {

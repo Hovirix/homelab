@@ -8,18 +8,9 @@ resource "incus_instance" "loki" {
   config   = { "oci.entrypoint" = "/usr/bin/loki -config.file=/etc/loki/loki.yml" }
 
   device {
-    name = "eth0"
-    type = "nic"
-    properties = {
-      network                                = "homelab"
-      name                                   = "eth0"
-      "ipv4.address"                         = local.addresses["loki"]
-      "security.ipv4_filtering"              = "true"
-      "security.ipv6_filtering"              = "true"
-      "security.acls"                        = incus_network_acl.loki.name
-      "security.acls.default.ingress.action" = "drop"
-      "security.acls.default.egress.action"  = "drop"
-    }
+    name       = "eth0"
+    type       = "nic"
+    properties = local.nics.loki
   }
 
   device {
@@ -47,24 +38,6 @@ resource "incus_instance" "loki" {
     # Ansible starts workloads after provisioning secret volumes.
     ignore_changes = [running]
   }
-}
-
-resource "incus_network_acl" "loki" {
-  project = "default"
-  name    = "homelab-loki"
-
-  ingress = [
-    for rule in [{
-      peer = join(",", ["10.100.0.1", local.addresses.alloy, local.addresses.grafana, local.addresses.traefik])
-      port = "3100"
-      }] : {
-      action           = "allow"
-      state            = "enabled"
-      source           = rule.peer
-      protocol         = "tcp"
-      destination_port = rule.port
-    }
-  ]
 }
 
 resource "incus_storage_volume" "loki" {
