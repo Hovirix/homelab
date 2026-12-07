@@ -46,3 +46,9 @@ module "identity" {
   platform = local.platform
   network  = local.network
 }
+
+module "observability" {
+  source   = "./observability"
+  platform = local.platform
+  network  = local.network
+}

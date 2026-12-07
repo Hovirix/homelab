@@ -1,0 +1,99 @@
+module "grafana" {
+  source   = "../../modules/oci"
+  name     = "grafana"
+  project  = var.platform.project
+  profiles = var.platform.profiles
+  image    = "docker:grafana/grafana:13.3.2@sha256:81556409ba48b2b922e0adb69a2511337d8ba7578f11962eefa6149a2d815101"
+
+  config = {
+    "oci.entrypoint"                                               = "/bin/sh /etc/homelab/ntfy-start.sh"
+    "environment.GF_PATHS_PROVISIONING"                            = "/etc/homelab/provisioning"
+    "environment.GF_DATABASE_TYPE"                                 = "postgres"
+    "environment.GF_DATABASE_HOST"                                 = "postgres.homelab.internal:5432"
+    "environment.GF_DATABASE_NAME"                                 = "grafana"
+    "environment.GF_DATABASE_USER"                                 = "grafana"
+    "environment.GF_DATABASE_PASSWORD__FILE"                       = "/run/secrets/postgres_grafana_password"
+    "environment.GF_SERVER_ROOT_URL"                               = "https://grafana.hovirix.dev"
+    "environment.GF_DASHBOARDS_DEFAULT_HOME_DASHBOARD_PATH"        = "/etc/homelab/dashboards/platform.json"
+    "environment.GF_PLUGINS_PREINSTALL_SYNC"                       = "yesoreyeram-infinity-datasource@4.1.6"
+    "environment.GF_SECURITY_ADMIN_PASSWORD__FILE"                 = "/run/secrets/grafana_admin_password"
+    "environment.GF_AUTH_DISABLE_LOGIN_FORM"                       = "true"
+    "environment.GF_AUTH_OAUTH_AUTO_LOGIN"                         = "true"
+    "environment.GF_AUTH_GENERIC_OAUTH_ENABLED"                    = "true"
+    "environment.GF_AUTH_GENERIC_OAUTH_NAME"                       = "authentik"
+    "environment.GF_AUTH_GENERIC_OAUTH_CLIENT_ID__FILE"            = "/run/secrets/grafana_client_id"
+    "environment.GF_AUTH_GENERIC_OAUTH_CLIENT_SECRET__FILE"        = "/run/secrets/grafana_client_secret"
+    "environment.GF_AUTH_GENERIC_OAUTH_AUTH_URL"                   = "https://authentik.hovirix.dev/application/o/authorize/"
+    "environment.GF_AUTH_GENERIC_OAUTH_TOKEN_URL"                  = "https://authentik.hovirix.dev/application/o/token/"
+    "environment.GF_AUTH_GENERIC_OAUTH_API_URL"                    = "https://authentik.hovirix.dev/application/o/userinfo/"
+    "environment.GF_AUTH_GENERIC_OAUTH_SCOPES"                     = "openid profile email entitlements"
+    "environment.GF_AUTH_SIGNOUT_REDIRECT_URL"                     = "https://authentik.hovirix.dev/application/o/grafana/end-session/"
+    "environment.GF_AUTH_GENERIC_OAUTH_USE_PKCE"                   = "true"
+    "environment.GF_AUTH_GENERIC_OAUTH_ROLE_ATTRIBUTE_PATH"        = "contains(groups[*], 'grafana-admins') && 'GrafanaAdmin' || 'Viewer'"
+    "environment.GF_AUTH_GENERIC_OAUTH_ALLOW_ASSIGN_GRAFANA_ADMIN" = "true"
+    "environment.GF_SMTP_ENABLED"                                  = "false"
+  }
+
+  devices = {
+    eth0 = var.network.nics.grafana
+    data = {
+      type = "disk"
+      properties = {
+        pool   = var.platform.pool
+        source = incus_storage_volume.grafana.name
+        path   = "/var/lib/grafana"
+      }
+    }
+    config = {
+      type = "disk"
+      properties = {
+        pool     = var.platform.pool
+        source   = incus_storage_volume.grafana_config.name
+        path     = "/etc/homelab"
+        readonly = "true"
+      }
+    }
+    secrets = {
+      type = "disk"
+      properties = {
+        pool     = var.platform.pool
+        source   = incus_storage_volume.grafana_secrets.name
+        path     = "/run/secrets"
+        readonly = "true"
+      }
+    }
+  }
+
+  depends_on = [incus_network_acl.grafana]
+}
+
+resource "incus_network_acl" "grafana" {
+  project = "default"
+  name    = var.network.nics.grafana.properties["security.acls"]
+
+  ingress = [
+    for rule in [{ peer = join(",", [var.network.addresses.traefik, var.network.addresses.alloy]), port = "3000" }] : {
+      action           = "allow"
+      state            = "enabled"
+      source           = rule.peer
+      protocol         = "tcp"
+      destination_port = rule.port
+    }
+  ]
+
+  egress = [
+    for rule in [
+      { peer = var.network.addresses.postgres, port = "5432", protocol = "tcp" },
+      { peer = var.network.addresses.victoriametrics, port = "8428", protocol = "tcp" },
+      { peer = var.network.addresses.loki, port = "3100", protocol = "tcp" },
+      { peer = var.network.addresses.ntfy, port = "8080", protocol = "tcp" },
+      { peer = var.network.internet, port = "443", protocol = "tcp" },
+      ] : {
+      action           = "allow"
+      state            = "enabled"
+      destination      = rule.peer
+      protocol         = rule.protocol
+      destination_port = rule.port
+    }
+  ]
+}
