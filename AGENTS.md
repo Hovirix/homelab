@@ -8,15 +8,14 @@ HX Lab is a desired-state homelab repository treated as production.
 - `infrastructure/incusos/` contains IncusOS installation seeds.
 - `platform/incus/` manages native Incus workloads and their files.
 - `platform/ansible/` configures and starts native workloads.
-- `platform/swarm/` contains the legacy Docker Swarm manifests retained through cutover.
 - `operations/` contains Task workflows and worker scripts.
 - `secrets/` contains encrypted production secrets.
 
 - Infra = IncusOS, Fedora CoreOS, Cloudflare, Hetzner (backups)
-- Platform = native Incus in the `homelab` project; Docker Swarm remains live until cutover
+- Platform = native Incus in the `homelab` project
 - Operations = Taskfile
 
-The native platform uses independent ZFS volumes in the `data` pool. Swarm retains its shared VirtioFS volume until the data migration is verified.
+The native platform uses independent ZFS volumes in the `data` pool. The legacy shared Swarm volume is retained for recovery.
 Networking is managed separately at `https://github.com/hovirix/netlab`.
 
 ## Philosophy

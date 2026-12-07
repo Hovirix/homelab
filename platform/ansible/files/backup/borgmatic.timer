@@ -1,5 +1,5 @@
 [Unit]
-Description=Back up after midnight UTC PostgreSQL dumps
+Description=Run the daily off-site backup
 
 [Timer]
 OnCalendar=*-*-* 02:00:00 UTC

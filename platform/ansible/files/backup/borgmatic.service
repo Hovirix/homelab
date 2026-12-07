@@ -2,7 +2,7 @@
 Description=Off-site application and PostgreSQL dump backup
 Wants=network-online.target
 After=network-online.target
-RequiresMountsFor=/mnt/swarm /backups
+RequiresMountsFor=/mnt/applications
 ConditionPathExists=/etc/borgmatic/ready
 
 [Service]

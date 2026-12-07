@@ -41,28 +41,6 @@ tasks:
     desc: Apply IncusOS Tailscale configuration
     cmd: operations/scripts/incusos-apply.sh
 
-  fcos:render:
-    internal: true
-    dir: infrastructure/incus
-    method: none
-    sources:
-      - fcos/*.bu
-    cmds:
-      - mkdir -p build
-      - for: sources
-        cmd: butane --strict --files-dir fcos {{.ITEM | shellQuote}} > build/{{.ITEM | base | trimSuffix ".bu" | shellQuote}}.ign
-
-  fcos:build:
-    internal: true
-    deps:
-      - fcos:render
-    sources:
-      - operations/scripts/fcos-image.sh
-    generates:
-      - infrastructure/incus/build/fcos-proxmoxve.qcow2
-      - infrastructure/incus/build/metadata.tar
-    cmd: operations/scripts/fcos-image.sh
-
   tofu:
     internal: true
     dir: infrastructure/{{.STACK}}
@@ -78,7 +56,6 @@ tasks:
   plan:
     desc: Preview infrastructure changes
     cmds:
-      - task: fcos:build
       - for:
           var: STACKS
         task: tofu
@@ -91,7 +68,6 @@ tasks:
     desc: Apply infrastructure changes
     prompt: Apply infrastructure changes?
     cmds:
-      - task: fcos:build
       - for:
           var: STACKS
         task: tofu

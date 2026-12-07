@@ -17,8 +17,6 @@ tasks:
       - lint:shellcheck
       - lint:ansible
       - lint:tofu
-      - lint:butane
-      - lint:docker
       - lint:alloy
       - lint:treefmt
 
@@ -45,7 +43,6 @@ tasks:
   lint:tofu:
     internal: true
     cmds:
-      - task: infra:fcos:render
       - for: [infrastructure/cloudflare, infrastructure/hetzner, infrastructure/incus, infrastructure/tailscale, platform/incus]
         cmd: |
           export TF_DATA_DIR={{printf "%s/.artifacts/tofu/validate/%s" .ROOT_DIR .ITEM | shellQuote}}
@@ -54,29 +51,9 @@ tasks:
           tofu init -backend=false -input=false -lockfile=readonly -no-color > /dev/null
           tofu validate -no-color > /dev/null
 
-  lint:butane:
-    internal: true
-    dir: infrastructure/incus
-    method: none
-    sources:
-      - fcos/swarm-*.bu
-    cmds:
-      - for: sources
-        cmd: butane --strict --files-dir fcos {{.ITEM}} > /dev/null
-
-  lint:docker:
-    internal: true
-    method: none
-    sources:
-      - platform/**/stack.yml
-    cmds:
-      - for: sources
-        cmd: docker stack config -c {{.ITEM}} > /dev/null
-
   lint:alloy:
     internal: true
     cmds:
-      - alloy validate platform/swarm/observability/alloy
       - alloy validate platform/incus/files/alloy/config.alloy
 
   lint:treefmt:
@@ -93,7 +70,6 @@ tasks:
     desc: Scan configuration, policies, and secrets
     deps:
       - security:ci
-      - security:policies
       - security:iac
       - security:secrets
 
@@ -111,12 +87,6 @@ tasks:
     env:
       TF_VAR_opentofu_state_encryption_passphrase: trivy-placeholder
     cmd: trivy config --exit-code 1 --format sarif --output .artifacts/security/sarif/iac.sarif .
-
-  security:policies:
-    shopt: [globstar]
-    cmds:
-      - conftest verify --quiet --policy security/policy
-      - conftest test --quiet --policy security/policy platform/**/stack.yml
 
   security:secrets:
     deps: ['security:prepare']

@@ -34,7 +34,6 @@
         url: https://www.postgresql.org/media/keys/ACCC4CF8.asc
         dest: /usr/share/keyrings/postgresql.asc
         mode: "0644"
-      when: native_backup | default(false) | bool
 
     - name: Enable the upstream PostgreSQL repository
       ansible.builtin.copy:
@@ -46,14 +45,12 @@
           Suites: trixie-pgdg
           Components: main
           Signed-By: /usr/share/keyrings/postgresql.asc
-      when: native_backup | default(false) | bool
 
     - name: Install the native PostgreSQL client
       ansible.builtin.apt:
         name: postgresql-client-18
         update_cache: true
         state: present
-      when: native_backup | default(false) | bool
 
     - name: Create private configuration and restore directories
       ansible.builtin.file:
@@ -69,7 +66,7 @@
 
     - name: Install Borgmatic configuration
       ansible.builtin.copy:
-        src: "{{ 'backup/borgmatic-native.yaml' if native_backup | default(false) | bool else 'backup/borgmatic.yaml' }}"
+        src: ../incus/files/borgmatic/config.yaml
         dest: /etc/borgmatic/config.yaml
         owner: root
         group: root
@@ -83,7 +80,6 @@
         owner: root
         group: root
         mode: "0600"
-      when: native_backup | default(false) | bool
       no_log: true
       diff: false
       vars:
@@ -96,23 +92,6 @@
         owner: root
         group: root
         mode: "0750"
-
-    - name: Install PostgreSQL dump validation
-      ansible.builtin.copy:
-        src: backup/check-postgres-dump.sh
-        dest: /usr/local/sbin/check-postgres-dump
-        owner: root
-        group: root
-        mode: "0755"
-
-    - name: Install interactive application restore
-      ansible.builtin.copy:
-        src: backup/restore.sh
-        dest: /usr/local/sbin/restore
-        owner: root
-        group: root
-        mode: "0750"
-      when: not (native_backup | default(false) | bool)
 
     - name: Install Borgmatic systemd units
       ansible.builtin.copy:
@@ -164,7 +143,6 @@
         name: borgmatic.timer
         enabled: true
         state: started
-      when: not (native_backup | default(false) | bool)
 
   handlers:
     - name: Reload systemd
