@@ -1,4 +1,6 @@
 resource "incus_instance" "immich" {
+  depends_on = [incus_instance.postgres]
+
   running  = true
   type     = "container"
   name     = "immich"

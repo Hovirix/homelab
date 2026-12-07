@@ -48,6 +48,17 @@ resource "incus_instance" "postgres" {
     }
   }
 
+  device {
+    name = "initdb"
+    type = "disk"
+    properties = {
+      pool     = local.pool
+      source   = "${incus_storage_volume.postgres_config.name}/initdb"
+      path     = "/docker-entrypoint-initdb.d"
+      readonly = "true"
+    }
+  }
+
 }
 
 resource "incus_storage_volume" "postgres" {
@@ -69,11 +80,25 @@ resource "incus_storage_volume" "postgres_config" {
   pool    = local.pool
 
   dynamic "file" {
-    for_each = toset(["postgresql.conf", "pg_hba.conf", "postgres-reconcile.sh"])
+    for_each = toset(["postgresql.conf", "pg_hba.conf"])
     content {
       target_path = "/${file.value}"
       content     = file("${path.module}/files/postgres/${file.value}")
       mode        = "0644"
     }
+  }
+
+  file {
+    target_path = "/postgres-reconcile.sh"
+    content     = file("${path.module}/files/postgres/initdb/postgres-reconcile.sh")
+    mode        = "0644"
+  }
+
+  file {
+    target_path        = "/initdb/initialize.sh"
+    content            = file("${path.module}/files/postgres/initdb/initialize.sh")
+    mode               = "0755"
+    create_directories = true
+    directory_mode     = "0755"
   }
 }

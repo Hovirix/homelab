@@ -1,4 +1,6 @@
 resource "incus_instance" "mail_archiver" {
+  depends_on = [incus_instance.postgres]
+
   running  = true
   type     = "container"
   name     = "mail-archiver"

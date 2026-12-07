@@ -3,6 +3,8 @@ locals {
 }
 
 resource "incus_instance" "paperless" {
+  depends_on = [incus_instance.postgres]
+
   running  = true
   type     = "container"
   name     = "paperless"

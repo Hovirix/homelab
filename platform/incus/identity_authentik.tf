@@ -14,6 +14,8 @@ locals {
 }
 
 resource "incus_instance" "authentik" {
+  depends_on = [incus_instance.postgres]
+
   running  = true
   type     = "container"
   name     = "authentik"
@@ -51,6 +53,8 @@ resource "incus_storage_volume" "blueprints" {
 }
 
 resource "incus_instance" "authentik_worker" {
+  depends_on = [incus_instance.postgres]
+
   running  = true
   type     = "container"
   name     = "authentik-worker"
