@@ -34,7 +34,6 @@ resource "incus_instance" "loki" {
   }
 
   lifecycle {
-    # Ansible starts workloads after provisioning secret volumes.
     ignore_changes = [running]
   }
 }

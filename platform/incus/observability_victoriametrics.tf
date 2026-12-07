@@ -24,7 +24,6 @@ resource "incus_instance" "victoriametrics" {
   }
 
   lifecycle {
-    # Ansible starts workloads after provisioning secret volumes.
     ignore_changes = [running]
   }
 }

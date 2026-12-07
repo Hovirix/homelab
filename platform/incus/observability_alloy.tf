@@ -29,7 +29,6 @@ resource "incus_instance" "alloy" {
   }
 
   lifecycle {
-    # Ansible starts workloads after provisioning secret volumes.
     ignore_changes = [running]
   }
 }
@@ -46,8 +45,3 @@ resource "incus_storage_volume" "alloy_config" {
   }
 }
 
-resource "incus_storage_volume" "alloy_secrets" {
-  name    = "alloy-secrets"
-  project = local.project
-  pool    = local.pool
-}

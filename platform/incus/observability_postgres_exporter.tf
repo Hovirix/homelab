@@ -20,13 +20,7 @@ resource "incus_instance" "postgres_exporter" {
   }
 
   lifecycle {
-    # Ansible starts workloads after provisioning secret volumes.
     ignore_changes = [running]
   }
 }
 
-resource "incus_storage_volume" "postgres_exporter_secrets" {
-  name    = "postgres-exporter-secrets"
-  project = local.project
-  pool    = local.pool
-}

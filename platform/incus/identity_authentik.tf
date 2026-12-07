@@ -32,16 +32,8 @@ resource "incus_instance" "authentik" {
   }
 
   lifecycle {
-    # Ansible starts workloads after provisioning secret volumes.
     ignore_changes = [running]
   }
-}
-
-resource "incus_storage_volume" "secrets" {
-  for_each = toset(["authentik", "authentik-worker"])
-  name     = "${each.key}-secrets"
-  project  = local.project
-  pool     = local.pool
 }
 
 resource "incus_storage_volume" "blueprints" {
@@ -104,7 +96,6 @@ resource "incus_instance" "authentik_worker" {
   }
 
   lifecycle {
-    # Ansible starts workloads after provisioning secret volumes.
     ignore_changes = [running]
   }
 }

@@ -18,13 +18,7 @@ resource "incus_instance" "cloudflared" {
   }
 
   lifecycle {
-    # Ansible starts workloads after provisioning secret volumes.
     ignore_changes = [running]
   }
 }
 
-resource "incus_storage_volume" "cloudflared_secrets" {
-  name    = "cloudflared-secrets"
-  project = local.project
-  pool    = local.pool
-}

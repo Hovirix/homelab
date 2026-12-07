@@ -36,7 +36,6 @@ resource "incus_instance" "ntfy" {
   }
 
   lifecycle {
-    # Ansible starts workloads after provisioning secret volumes.
     ignore_changes = [running]
   }
 }
@@ -48,8 +47,3 @@ resource "incus_storage_volume" "ntfy_config" {
 
 }
 
-resource "incus_storage_volume" "ntfy_secrets" {
-  name    = "ntfy-secrets"
-  project = local.project
-  pool    = local.pool
-}

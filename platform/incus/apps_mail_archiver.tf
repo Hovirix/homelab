@@ -54,7 +54,6 @@ resource "incus_instance" "mail_archiver" {
   }
 
   lifecycle {
-    # Ansible starts workloads after provisioning secret volumes.
     ignore_changes = [running]
   }
 }
@@ -71,11 +70,6 @@ resource "incus_storage_volume" "mail_archiver" {
 
 }
 
-resource "incus_storage_volume" "mail_archiver_secrets" {
-  name    = "mail-archiver-secrets"
-  project = local.project
-  pool    = local.pool
-}
 
 resource "incus_storage_volume" "mail_archiver_config" {
   name    = "mail-archiver-config"

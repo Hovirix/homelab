@@ -64,7 +64,6 @@ resource "incus_instance" "grafana" {
   }
 
   lifecycle {
-    # Ansible starts workloads after provisioning secret volumes.
     ignore_changes = [running]
   }
 }
@@ -103,8 +102,3 @@ resource "incus_storage_volume" "grafana_config" {
   }
 }
 
-resource "incus_storage_volume" "grafana_secrets" {
-  name    = "grafana-secrets"
-  project = local.project
-  pool    = local.pool
-}

@@ -39,7 +39,6 @@ resource "incus_instance" "traefik" {
   }
 
   lifecycle {
-    # Ansible starts workloads after provisioning secret volumes.
     ignore_changes = [running]
   }
 }
@@ -71,8 +70,3 @@ resource "incus_storage_volume" "traefik_config" {
   }
 }
 
-resource "incus_storage_volume" "traefik_secrets" {
-  name    = "traefik-secrets"
-  project = local.project
-  pool    = local.pool
-}

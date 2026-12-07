@@ -33,13 +33,7 @@ resource "incus_instance" "miniflux" {
   }
 
   lifecycle {
-    # Ansible starts workloads after provisioning secret volumes.
     ignore_changes = [running]
   }
 }
 
-resource "incus_storage_volume" "miniflux_secrets" {
-  name    = "miniflux-secrets"
-  project = local.project
-  pool    = local.pool
-}

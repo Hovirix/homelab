@@ -49,7 +49,6 @@ resource "incus_instance" "postgres" {
   }
 
   lifecycle {
-    # Ansible starts workloads after provisioning secret volumes.
     ignore_changes = [running]
   }
 }
@@ -66,11 +65,6 @@ resource "incus_storage_volume" "postgres" {
 
 }
 
-resource "incus_storage_volume" "postgres_secrets" {
-  name    = "postgres-secrets"
-  project = local.project
-  pool    = local.pool
-}
 
 resource "incus_storage_volume" "postgres_config" {
   name    = "postgres-config"

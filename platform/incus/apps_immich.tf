@@ -47,7 +47,6 @@ resource "incus_instance" "immich" {
   }
 
   lifecycle {
-    # Ansible starts workloads after provisioning secret volumes.
     ignore_changes = [running]
   }
 }
@@ -78,7 +77,6 @@ resource "incus_instance" "immich_machine_learning" {
   }
 
   lifecycle {
-    # Ansible starts workloads after provisioning secret volumes.
     ignore_changes = [running]
   }
 }
@@ -96,11 +94,6 @@ resource "incus_storage_volume" "immich" {
 
 }
 
-resource "incus_storage_volume" "immich_secrets" {
-  name    = "immich-secrets"
-  project = local.project
-  pool    = local.pool
-}
 
 resource "incus_storage_volume" "immich_config" {
   name    = "immich-config"

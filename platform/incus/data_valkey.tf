@@ -24,7 +24,6 @@ resource "incus_instance" "valkey" {
   }
 
   lifecycle {
-    # Ansible starts workloads after provisioning secret volumes.
     ignore_changes = [running]
   }
 }

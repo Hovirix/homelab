@@ -36,7 +36,6 @@ resource "incus_instance" "vaultwarden" {
   }
 
   lifecycle {
-    # Ansible starts workloads after provisioning secret volumes.
     ignore_changes = [running]
   }
 }
@@ -53,8 +52,3 @@ resource "incus_storage_volume" "vaultwarden" {
 
 }
 
-resource "incus_storage_volume" "vaultwarden_secrets" {
-  name    = "vaultwarden-secrets"
-  project = local.project
-  pool    = local.pool
-}
