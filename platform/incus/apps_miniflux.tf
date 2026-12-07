@@ -13,14 +13,17 @@ resource "incus_instance" "miniflux" {
     "environment.METRICS_ALLOWED_NETWORKS"       = local.subnet
     "environment.HTTPS"                          = "true"
     "environment.RUN_MIGRATIONS"                 = "1"
-    "environment.DATABASE_URL_FILE"              = "/run/secrets/miniflux_database_url"
+    "environment.DATABASE_URL"                   = var.miniflux_database_url
+    "environment.DATABASE_URL_FILE"              = ""
     "environment.DISABLE_LOCAL_AUTH"             = "true"
     "environment.OAUTH2_PROVIDER"                = "oidc"
     "environment.OAUTH2_OIDC_PROVIDER_NAME"      = "Authentik"
     "environment.OAUTH2_OIDC_DISCOVERY_ENDPOINT" = "https://authentik.hovirix.dev/application/o/miniflux/"
     "environment.OAUTH2_REDIRECT_URL"            = "https://miniflux.hovirix.dev/oauth2/oidc/callback"
-    "environment.OAUTH2_CLIENT_ID_FILE"          = "/run/secrets/miniflux_client_id"
-    "environment.OAUTH2_CLIENT_SECRET_FILE"      = "/run/secrets/miniflux_client_secret"
+    "environment.OAUTH2_CLIENT_ID"               = var.miniflux_client_id
+    "environment.OAUTH2_CLIENT_SECRET"           = var.miniflux_client_secret
+    "environment.OAUTH2_CLIENT_ID_FILE"          = ""
+    "environment.OAUTH2_CLIENT_SECRET_FILE"      = ""
     "environment.OAUTH2_USER_CREATION"           = "1"
     "environment.OAUTH2_GROUP_CLAIM"             = "groups"
     "environment.OAUTH2_ADMIN_GROUP"             = "miniflux-admins"
@@ -30,17 +33,6 @@ resource "incus_instance" "miniflux" {
     name       = "eth0"
     type       = "nic"
     properties = local.nics.miniflux
-  }
-
-  device {
-    name = "secrets"
-    type = "disk"
-    properties = {
-      pool     = local.pool
-      source   = incus_storage_volume.miniflux_secrets.name
-      path     = "/run/secrets"
-      readonly = "true"
-    }
   }
 
   lifecycle {

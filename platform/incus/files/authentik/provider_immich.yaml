@@ -20,8 +20,8 @@ entries:
     identifiers:
       name: Immich
     attrs:
-      client_id: !File /run/secrets/immich_client_id
-      client_secret: !File /run/secrets/immich_client_secret
+      client_id: !Env IMMICH_CLIENT_ID
+      client_secret: !Env IMMICH_CLIENT_SECRET
       client_type: confidential
       signing_key: !Find [authentik_crypto.certificatekeypair, [name, authentik Self-signed Certificate]]
       grant_types:

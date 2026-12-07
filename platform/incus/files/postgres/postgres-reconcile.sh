@@ -4,18 +4,7 @@ set -euo pipefail
 
 export PGHOST="${PGHOST:-postgres}" PGUSER="${PGUSER:-postgres}" PGDATABASE=postgres
 
-export PGPASSWORD
-PGPASSWORD="$(</run/secrets/postgres_superuser_password)"
-
-authentik_password="$(</run/secrets/postgres_authentik_password)"
-grafana_password="$(</run/secrets/postgres_grafana_password)"
-immich_password="$(</run/secrets/postgres_immich_password)"
-miniflux_password="$(</run/secrets/postgres_miniflux_password)"
-ntfy_password="$(</run/secrets/postgres_ntfy_password)"
-mail_archiver_password="$(</run/secrets/postgres_mail_archiver_password)"
-paperless_password="$(</run/secrets/postgres_paperless_password)"
-vaultwarden_password="$(</run/secrets/postgres_vaultwarden_password)"
-exporter_password="$(</run/secrets/postgres_exporter_password)"
+export PGPASSWORD="${POSTGRES_PASSWORD:?}"
 
 if ! timeout 300 bash -c 'until pg_isready >/dev/null 2>&1; do sleep 2; done'; then
   printf 'PostgreSQL did not become ready within five minutes.\n' >&2
@@ -25,15 +14,15 @@ fi
 psql -X \
   --set=ON_ERROR_STOP=1 \
   --set=superuser_password="$PGPASSWORD" \
-  --set=authentik_password="$authentik_password" \
-  --set=grafana_password="$grafana_password" \
-  --set=immich_password="$immich_password" \
-  --set=miniflux_password="$miniflux_password" \
-  --set=ntfy_password="$ntfy_password" \
-  --set=mail_archiver_password="$mail_archiver_password" \
-  --set=paperless_password="$paperless_password" \
-  --set=vaultwarden_password="$vaultwarden_password" \
-  --set=exporter_password="$exporter_password" <<'SQL'
+  --set=authentik_password="${POSTGRES_AUTHENTIK_PASSWORD:?}" \
+  --set=grafana_password="${POSTGRES_GRAFANA_PASSWORD:?}" \
+  --set=immich_password="${POSTGRES_IMMICH_PASSWORD:?}" \
+  --set=miniflux_password="${POSTGRES_MINIFLUX_PASSWORD:?}" \
+  --set=ntfy_password="${POSTGRES_NTFY_PASSWORD:?}" \
+  --set=mail_archiver_password="${POSTGRES_MAIL_ARCHIVER_PASSWORD:?}" \
+  --set=paperless_password="${POSTGRES_PAPERLESS_PASSWORD:?}" \
+  --set=vaultwarden_password="${POSTGRES_VAULTWARDEN_PASSWORD:?}" \
+  --set=exporter_password="${POSTGRES_EXPORTER_PASSWORD:?}" <<'SQL'
 
 ALTER ROLE postgres PASSWORD :'superuser_password';
 

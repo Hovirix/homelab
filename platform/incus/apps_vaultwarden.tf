@@ -7,7 +7,8 @@ resource "incus_instance" "vaultwarden" {
   image    = "docker:vaultwarden/server:1.37.5@sha256:4fe17f415f90087377d37c755e0ea3cf189dcc6794e49cdd2a9adbb4937d9e1f"
 
   config = {
-    "environment.DATABASE_URL_FILE"         = "/run/secrets/vaultwarden_database_url"
+    "environment.DATABASE_URL"              = var.vaultwarden_database_url
+    "environment.DATABASE_URL_FILE"         = ""
     "environment.DOMAIN"                    = "https://vaultwarden.hovirix.dev"
     "environment.SIGNUPS_ALLOWED"           = "false"
     "environment.INVITATIONS_ALLOWED"       = "false"
@@ -15,8 +16,10 @@ resource "incus_instance" "vaultwarden" {
     "environment.SSO_ONLY"                  = "true"
     "environment.SSO_AUTH_ONLY_NOT_SESSION" = "true"
     "environment.SSO_AUTHORITY"             = "https://authentik.hovirix.dev/application/o/vaultwarden/"
-    "environment.SSO_CLIENT_ID_FILE"        = "/run/secrets/vaultwarden_client_id"
-    "environment.SSO_CLIENT_SECRET_FILE"    = "/run/secrets/vaultwarden_client_secret"
+    "environment.SSO_CLIENT_ID"             = var.vaultwarden_client_id
+    "environment.SSO_CLIENT_SECRET"         = var.vaultwarden_client_secret
+    "environment.SSO_CLIENT_ID_FILE"        = ""
+    "environment.SSO_CLIENT_SECRET_FILE"    = ""
   }
 
   device {
@@ -32,17 +35,6 @@ resource "incus_instance" "vaultwarden" {
       pool   = local.pool
       source = incus_storage_volume.vaultwarden.name
       path   = "/data"
-    }
-  }
-
-  device {
-    name = "secrets"
-    type = "disk"
-    properties = {
-      pool     = local.pool
-      source   = incus_storage_volume.vaultwarden_secrets.name
-      path     = "/run/secrets"
-      readonly = "true"
     }
   }
 

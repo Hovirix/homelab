@@ -19,8 +19,8 @@ entries:
     identifiers:
       name: Vaultwarden
     attrs:
-      client_id: !File /run/secrets/vaultwarden_client_id
-      client_secret: !File /run/secrets/vaultwarden_client_secret
+      client_id: !Env VAULTWARDEN_CLIENT_ID
+      client_secret: !Env VAULTWARDEN_CLIENT_SECRET
       grant_types:
         - authorization_code
         - refresh_token

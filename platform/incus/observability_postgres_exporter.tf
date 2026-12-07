@@ -10,24 +10,14 @@ resource "incus_instance" "postgres_exporter" {
     "oci.entrypoint"                    = "/bin/postgres_exporter --collector.stat_statements --collector.stat_checkpointer"
     "environment.DATA_SOURCE_URI"       = "postgres.homelab.internal:5432/postgres?sslmode=disable"
     "environment.DATA_SOURCE_USER"      = "postgres_exporter"
-    "environment.DATA_SOURCE_PASS_FILE" = "/run/secrets/postgres_exporter_password"
+    "environment.DATA_SOURCE_PASS"      = var.postgres_exporter_password
+    "environment.DATA_SOURCE_PASS_FILE" = ""
   }
 
   device {
     name       = "eth0"
     type       = "nic"
     properties = local.nics["postgres-exporter"]
-  }
-
-  device {
-    name = "secrets"
-    type = "disk"
-    properties = {
-      pool     = local.pool
-      source   = incus_storage_volume.postgres_exporter_secrets.name
-      path     = "/run/secrets"
-      readonly = "true"
-    }
   }
 
   lifecycle {

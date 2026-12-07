@@ -7,9 +7,19 @@ resource "incus_instance" "postgres" {
   image    = "ghcr:hovirix/postgres:18.7@sha256:1e27e239b6897e50bbb62a7bcae667e01f51e894dccb207cdbffae16d826d06f"
 
   config = {
-    "environment.PGDATA"                 = "/var/lib/postgresql/data/pgdata"
-    "environment.POSTGRES_PASSWORD_FILE" = "/run/secrets/postgres_superuser_password"
-    "oci.entrypoint"                     = "docker-entrypoint.sh postgres -c config_file=/etc/postgresql/postgresql.conf"
+    "environment.PGDATA"                          = "/var/lib/postgresql/data/pgdata"
+    "environment.POSTGRES_PASSWORD_FILE"          = ""
+    "environment.POSTGRES_PASSWORD"               = var.postgres_superuser_password
+    "environment.POSTGRES_AUTHENTIK_PASSWORD"     = var.postgres_authentik_password
+    "environment.POSTGRES_GRAFANA_PASSWORD"       = var.postgres_grafana_password
+    "environment.POSTGRES_IMMICH_PASSWORD"        = var.postgres_immich_password
+    "environment.POSTGRES_MINIFLUX_PASSWORD"      = var.postgres_miniflux_password
+    "environment.POSTGRES_NTFY_PASSWORD"          = var.postgres_ntfy_password
+    "environment.POSTGRES_MAIL_ARCHIVER_PASSWORD" = var.postgres_mail_archiver_password
+    "environment.POSTGRES_PAPERLESS_PASSWORD"     = var.paperless_db_password
+    "environment.POSTGRES_VAULTWARDEN_PASSWORD"   = var.postgres_vaultwarden_password
+    "environment.POSTGRES_EXPORTER_PASSWORD"      = var.postgres_exporter_password
+    "oci.entrypoint"                              = "docker-entrypoint.sh postgres -c config_file=/etc/postgresql/postgresql.conf"
   }
 
   device {
@@ -35,17 +45,6 @@ resource "incus_instance" "postgres" {
       pool     = local.pool
       source   = incus_storage_volume.postgres_config.name
       path     = "/etc/postgresql"
-      readonly = "true"
-    }
-  }
-
-  device {
-    name = "secrets"
-    type = "disk"
-    properties = {
-      pool     = local.pool
-      source   = incus_storage_volume.postgres_secrets.name
-      path     = "/run/secrets"
       readonly = "true"
     }
   }

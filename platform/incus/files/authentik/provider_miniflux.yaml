@@ -11,8 +11,8 @@ entries:
     identifiers:
       name: Miniflux
     attrs:
-      client_id: !File /run/secrets/miniflux_client_id
-      client_secret: !File /run/secrets/miniflux_client_secret
+      client_id: !Env MINIFLUX_CLIENT_ID
+      client_secret: !Env MINIFLUX_CLIENT_SECRET
       signing_key: !Find [authentik_crypto.certificatekeypair, [name, authentik Self-signed Certificate]]
       grant_types:
         - authorization_code

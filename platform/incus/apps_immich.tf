@@ -7,14 +7,18 @@ resource "incus_instance" "immich" {
   image    = "ghcr:immich-app/immich-server:v3.3.6@sha256:e1981983b1c13f6024b57d72e7ecae3342eed1581201ab09fb248932d86c593a"
 
   config = {
+    "oci.entrypoint"                       = ""
     "environment.DB_HOSTNAME"              = "postgres.homelab.internal"
     "environment.DB_USERNAME"              = "immich"
     "environment.DB_DATABASE_NAME"         = "immich"
-    "environment.DB_PASSWORD_FILE"         = "/run/secrets/postgres_immich_password"
+    "environment.DB_PASSWORD_FILE"         = ""
+    "environment.DB_PASSWORD"              = var.postgres_immich_password
     "environment.DB_VECTOR_EXTENSION"      = "vectorchord"
     "environment.REDIS_HOSTNAME"           = "valkey.homelab.internal"
     "environment.REDIS_DBINDEX"            = "1"
-    "environment.IMMICH_CONFIG_FILE"       = "/run/secrets/immich_config"
+    "environment.IMMICH_CONFIG_FILE"       = "/etc/immich/config.json"
+    "environment.IMMICH_CLIENT_ID"         = ""
+    "environment.IMMICH_CLIENT_SECRET"     = ""
     "environment.IMMICH_ALLOW_SETUP"       = "false"
     "environment.IMMICH_TELEMETRY_INCLUDE" = "all"
   }
@@ -36,12 +40,12 @@ resource "incus_instance" "immich" {
   }
 
   device {
-    name = "secrets"
+    name = "config"
     type = "disk"
     properties = {
       pool     = local.pool
-      source   = incus_storage_volume.immich_secrets.name
-      path     = "/run/secrets"
+      source   = incus_storage_volume.immich_config.name
+      path     = "/etc/immich"
       readonly = "true"
     }
   }
@@ -100,4 +104,32 @@ resource "incus_storage_volume" "immich_secrets" {
   name    = "immich-secrets"
   project = local.project
   pool    = local.pool
+}
+
+resource "incus_storage_volume" "immich_config" {
+  name    = "immich-config"
+  project = local.project
+  pool    = local.pool
+
+  file {
+    target_path = "/config.json"
+    content = jsonencode({
+      oauth = {
+        enabled      = true
+        autoLaunch   = true
+        autoRegister = true
+        issuerUrl    = "https://authentik.hovirix.dev/application/o/immich/"
+        clientId     = var.immich_client_id
+        clientSecret = var.immich_client_secret
+        scope        = "openid email profile immich"
+        roleClaim    = "immich_role"
+        buttonText   = "Login with Authentik"
+      }
+      passwordLogin   = { enabled = false }
+      backup          = { database = { enabled = false } }
+      server          = { externalDomain = "https://immich.hovirix.dev" }
+      machineLearning = { urls = ["http://immich-machine-learning.homelab.internal:3003"] }
+    })
+    mode = "0400"
+  }
 }

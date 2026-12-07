@@ -7,7 +7,8 @@ resource "incus_instance" "traefik" {
   image    = "docker:library/traefik:v3.8@sha256:00c9734983e74ae35a1fc18eaee9e9da13f3dde95c4e45b3b8c3b60e0dbd2d17"
 
   config = {
-    "environment.CF_DNS_API_TOKEN_FILE" = "/run/secrets/traefik_cf_dns_api_token"
+    "environment.CF_DNS_API_TOKEN"      = var.traefik_cf_dns_api_token
+    "environment.CF_DNS_API_TOKEN_FILE" = ""
     "oci.gid"                           = "984"
   }
 
@@ -35,17 +36,6 @@ resource "incus_instance" "traefik" {
       pool   = local.pool
       source = incus_storage_volume.traefik.name
       path   = "/letsencrypt"
-    }
-  }
-
-  device {
-    name = "secrets"
-    type = "disk"
-    properties = {
-      pool     = local.pool
-      source   = incus_storage_volume.traefik_secrets.name
-      path     = "/run/secrets"
-      readonly = "true"
     }
   }
 

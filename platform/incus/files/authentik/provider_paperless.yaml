@@ -12,8 +12,8 @@ entries:
       name: Paperless
     attrs:
       client_type: public
-      client_id: !File /run/secrets/paperless_client_id
-      client_secret: !File /run/secrets/paperless_client_secret
+      client_id: !Env PAPERLESS_CLIENT_ID
+      client_secret: !Env PAPERLESS_CLIENT_SECRET
       signing_key: !Find [authentik_crypto.certificatekeypair, [name, authentik Self-signed Certificate]]
       grant_types:
         - authorization_code

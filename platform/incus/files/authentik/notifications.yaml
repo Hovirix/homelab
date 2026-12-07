@@ -50,7 +50,7 @@ entries:
     attrs:
       expression: !Format
         - 'return {"Authorization": "Bearer %s"}'
-        - !File /run/secrets/ntfy_authentik_token
+        - !Env NTFY_AUTHENTIK_TOKEN
 
   - model: authentik_events.notificationtransport
     id: ntfy

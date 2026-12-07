@@ -7,23 +7,29 @@ resource "incus_instance" "grafana" {
   image    = "docker:grafana/grafana:13.3.2@sha256:81556409ba48b2b922e0adb69a2511337d8ba7578f11962eefa6149a2d815101"
 
   config = {
-    "oci.entrypoint"                                               = "/bin/sh /etc/homelab/ntfy-start.sh"
+    "oci.entrypoint"                                               = ""
+    "environment.NTFY_GRAFANA_TOKEN"                               = var.ntfy_grafana_token
+    "environment.HETZNER_STORAGE_METRICS_TOKEN"                    = var.hetzner_storage_metrics_token
     "environment.GF_PATHS_PROVISIONING"                            = "/etc/homelab/provisioning"
     "environment.GF_DATABASE_TYPE"                                 = "postgres"
     "environment.GF_DATABASE_HOST"                                 = "postgres.homelab.internal:5432"
     "environment.GF_DATABASE_NAME"                                 = "grafana"
     "environment.GF_DATABASE_USER"                                 = "grafana"
-    "environment.GF_DATABASE_PASSWORD__FILE"                       = "/run/secrets/postgres_grafana_password"
+    "environment.GF_DATABASE_PASSWORD"                             = var.postgres_grafana_password
+    "environment.GF_DATABASE_PASSWORD__FILE"                       = ""
     "environment.GF_SERVER_ROOT_URL"                               = "https://grafana.hovirix.dev"
     "environment.GF_DASHBOARDS_DEFAULT_HOME_DASHBOARD_PATH"        = "/etc/homelab/dashboards/platform.json"
     "environment.GF_PLUGINS_PREINSTALL_SYNC"                       = "yesoreyeram-infinity-datasource@4.1.6"
-    "environment.GF_SECURITY_ADMIN_PASSWORD__FILE"                 = "/run/secrets/grafana_admin_password"
+    "environment.GF_SECURITY_ADMIN_PASSWORD"                       = var.grafana_admin_password
+    "environment.GF_SECURITY_ADMIN_PASSWORD__FILE"                 = ""
     "environment.GF_AUTH_DISABLE_LOGIN_FORM"                       = "true"
     "environment.GF_AUTH_OAUTH_AUTO_LOGIN"                         = "true"
     "environment.GF_AUTH_GENERIC_OAUTH_ENABLED"                    = "true"
     "environment.GF_AUTH_GENERIC_OAUTH_NAME"                       = "authentik"
-    "environment.GF_AUTH_GENERIC_OAUTH_CLIENT_ID__FILE"            = "/run/secrets/grafana_client_id"
-    "environment.GF_AUTH_GENERIC_OAUTH_CLIENT_SECRET__FILE"        = "/run/secrets/grafana_client_secret"
+    "environment.GF_AUTH_GENERIC_OAUTH_CLIENT_ID"                  = var.grafana_client_id
+    "environment.GF_AUTH_GENERIC_OAUTH_CLIENT_SECRET"              = var.grafana_client_secret
+    "environment.GF_AUTH_GENERIC_OAUTH_CLIENT_ID__FILE"            = ""
+    "environment.GF_AUTH_GENERIC_OAUTH_CLIENT_SECRET__FILE"        = ""
     "environment.GF_AUTH_GENERIC_OAUTH_AUTH_URL"                   = "https://authentik.hovirix.dev/application/o/authorize/"
     "environment.GF_AUTH_GENERIC_OAUTH_TOKEN_URL"                  = "https://authentik.hovirix.dev/application/o/token/"
     "environment.GF_AUTH_GENERIC_OAUTH_API_URL"                    = "https://authentik.hovirix.dev/application/o/userinfo/"
@@ -62,17 +68,6 @@ resource "incus_instance" "grafana" {
     }
   }
 
-  device {
-    name = "secrets"
-    type = "disk"
-    properties = {
-      pool     = local.pool
-      source   = incus_storage_volume.grafana_secrets.name
-      path     = "/run/secrets"
-      readonly = "true"
-    }
-  }
-
   lifecycle {
     # Ansible starts workloads after provisioning secret volumes.
     ignore_changes = [running]
@@ -97,7 +92,7 @@ resource "incus_storage_volume" "grafana_config" {
   pool    = local.pool
 
   dynamic "file" {
-    for_each = fileset("${path.module}/files/grafana", "{dashboards/*,provisioning/datasources.yml,provisioning/dashboards/*,ntfy-start.sh}")
+    for_each = fileset("${path.module}/files/grafana", "{dashboards/*,provisioning/datasources.yml,provisioning/dashboards/*}")
     content {
       target_path = "/${file.value}"
       content = replace(
@@ -107,7 +102,7 @@ resource "incus_storage_volume" "grafana_config" {
         ),
         "http://victoriametrics:8428", "http://victoriametrics.homelab.internal:8428"
       )
-      mode               = file.value == "ntfy-start.sh" ? "0555" : "0644"
+      mode               = "0644"
       create_directories = true
     }
   }

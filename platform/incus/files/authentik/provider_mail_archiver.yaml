@@ -11,8 +11,8 @@ entries:
     identifiers:
       name: Mail-Archiver
     attrs:
-      client_id: !File /run/secrets/mail_archiver_client_id
-      client_secret: !File /run/secrets/mail_archiver_client_secret
+      client_id: !Env MAIL_ARCHIVER_CLIENT_ID
+      client_secret: !Env MAIL_ARCHIVER_CLIENT_SECRET
       signing_key: !Find [authentik_crypto.certificatekeypair, [name, authentik Self-signed Certificate]]
       grant_types:
         - authorization_code

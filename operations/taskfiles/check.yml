@@ -40,7 +40,7 @@ tasks:
 
   lint:ansible:
     internal: true
-    cmd: ansible-lint -q platform/ansible/configure-backup.yml platform/ansible/configure-openclaw.yml platform/ansible/provision-secrets.yml platform/ansible/start-workloads.yml
+    cmd: ansible-lint -q platform/ansible/configure-backup.yml platform/ansible/configure-openclaw.yml platform/ansible/start-workloads.yml
 
   lint:tofu:
     internal: true

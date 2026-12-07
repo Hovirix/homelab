@@ -11,8 +11,8 @@ entries:
     identifiers:
       name: Grafana
     attrs:
-      client_id: !File /run/secrets/grafana_client_id
-      client_secret: !File /run/secrets/grafana_client_secret
+      client_id: !Env GRAFANA_CLIENT_ID
+      client_secret: !Env GRAFANA_CLIENT_SECRET
       grant_types:
         - authorization_code
         - refresh_token

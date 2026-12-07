@@ -11,15 +11,34 @@ resource "incus_instance" "paperless" {
   image    = "ghcr:paperless-ngx/paperless-ngx:3.5.1@sha256:8508853b8a0f8394074260957d0be186c8c64f346973b24a7583de4580f306b9"
 
   config = {
-    "oci.entrypoint"                                            = "/etc/paperless/paperless-start.sh"
-    "environment.PAPERLESS_URL"                                 = "https://paperless.hovirix.dev"
-    "environment.PAPERLESS_ENABLE_FLOWER"                       = "1"
-    "environment.PAPERLESS_SECRET_KEY_FILE"                     = "/run/secrets/paperless_secret_key"
-    "environment.PAPERLESS_REDIS"                               = "redis://valkey.homelab.internal:6379"
-    "environment.PAPERLESS_DBENGINE"                            = "postgresql"
-    "environment.PAPERLESS_DBHOST"                              = "postgres.homelab.internal"
-    "environment.PAPERLESS_DBPASS_FILE"                         = "/run/secrets/postgres_paperless_password"
-    "environment.PAPERLESS_APPS"                                = "allauth.socialaccount.providers.openid_connect"
+    "oci.entrypoint"                        = ""
+    "environment.PAPERLESS_SECRET_KEY_FILE" = ""
+    "environment.PAPERLESS_DBPASS_FILE"     = ""
+    "environment.PAPERLESS_URL"             = "https://paperless.hovirix.dev"
+    "environment.PAPERLESS_ENABLE_FLOWER"   = "1"
+    "environment.PAPERLESS_ADMIN_USER"      = var.paperless_admin_user
+    "environment.PAPERLESS_ADMIN_MAIL"      = var.paperless_admin_email
+    "environment.PAPERLESS_ADMIN_PASSWORD"  = var.paperless_admin_password
+    "environment.PAPERLESS_SECRET_KEY"      = var.paperless_secret_key
+    "environment.PAPERLESS_REDIS"           = "redis://valkey.homelab.internal:6379"
+    "environment.PAPERLESS_DBENGINE"        = "postgresql"
+    "environment.PAPERLESS_DBHOST"          = "postgres.homelab.internal"
+    "environment.PAPERLESS_DBPASS"          = var.paperless_db_password
+    "environment.PAPERLESS_APPS"            = "allauth.socialaccount.providers.openid_connect"
+    "environment.PAPERLESS_SOCIALACCOUNT_PROVIDERS" = jsonencode({
+      openid_connect = {
+        APPS = [{
+          provider_id = "authentik"
+          name        = "authentik"
+          client_id   = var.paperless_client_id
+          secret      = var.paperless_client_secret
+          settings = {
+            oauth_pkce_enabled = true
+            server_url         = "https://authentik.hovirix.dev/application/o/paperless/.well-known/openid-configuration"
+          }
+        }]
+      }
+    })
     "environment.PAPERLESS_SOCIAL_AUTO_SIGNUP"                  = "true"
     "environment.PAPERLESS_SOCIAL_ACCOUNT_SYNC_GROUPS"          = "true"
     "environment.PAPERLESS_SOCIAL_ACCOUNT_SYNC_SUPERUSER_GROUP" = "paperless-admins"
@@ -31,28 +50,6 @@ resource "incus_instance" "paperless" {
     name       = "eth0"
     type       = "nic"
     properties = local.nics.paperless
-  }
-
-  device {
-    name = "config"
-    type = "disk"
-    properties = {
-      pool     = local.pool
-      source   = incus_storage_volume.paperless_config.name
-      path     = "/etc/paperless"
-      readonly = "true"
-    }
-  }
-
-  device {
-    name = "secrets"
-    type = "disk"
-    properties = {
-      pool     = local.pool
-      source   = incus_storage_volume.paperless_secrets.name
-      path     = "/run/secrets"
-      readonly = "true"
-    }
   }
 
   dynamic "device" {

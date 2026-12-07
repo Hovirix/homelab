@@ -39,10 +39,9 @@ tasks:
         ARGS: -auto-approve
 
   configure:
-    desc: Provision secrets and start platform services
+    desc: Start platform services
     dir: platform/ansible
     cmds:
-      - secretspec run -P production -S platform -- ansible-playbook -i localhost, provision-secrets.yml
       - ansible-playbook -i localhost, start-workloads.yml
 
   status:

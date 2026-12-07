@@ -5,7 +5,11 @@ resource "incus_instance" "alloy" {
   project  = local.project
   profiles = [incus_profile.homelab.name]
   image    = "docker:grafana/alloy:v1.22.0@sha256:9acc2529bc1edb7f5b2bd801dd8334ebc80c158e3a9e5526ecd7c9a273d43189"
-  config   = { "oci.entrypoint" = "/bin/alloy run --server.http.listen-addr=0.0.0.0:12345 --storage.path=/var/lib/alloy /etc/alloy/config.alloy" }
+  config = {
+    "oci.entrypoint"                     = "/bin/alloy run --server.http.listen-addr=0.0.0.0:12345 --storage.path=/var/lib/alloy /etc/alloy/config.alloy"
+    "environment.INCUS_METRICS_CERT_B64" = base64encode(var.incus_metrics_cert)
+    "environment.INCUS_METRICS_KEY_B64"  = base64encode(var.incus_metrics_key)
+  }
 
   device {
     name       = "eth0"
@@ -20,17 +24,6 @@ resource "incus_instance" "alloy" {
       pool     = local.pool
       source   = incus_storage_volume.alloy_config.name
       path     = "/etc/alloy"
-      readonly = "true"
-    }
-  }
-
-  device {
-    name = "secrets"
-    type = "disk"
-    properties = {
-      pool     = local.pool
-      source   = incus_storage_volume.alloy_secrets.name
-      path     = "/run/secrets"
       readonly = "true"
     }
   }
