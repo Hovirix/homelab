@@ -1,5 +1,5 @@
 resource "incus_instance" "loki" {
-  running  = false
+  running  = true
   type     = "container"
   name     = "loki"
   project  = local.project
@@ -33,9 +33,6 @@ resource "incus_instance" "loki" {
     }
   }
 
-  lifecycle {
-    ignore_changes = [running]
-  }
 }
 
 resource "incus_storage_volume" "loki" {

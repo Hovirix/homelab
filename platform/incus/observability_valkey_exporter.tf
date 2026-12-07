@@ -1,5 +1,5 @@
 resource "incus_instance" "valkey_exporter" {
-  running  = false
+  running  = true
   type     = "container"
   name     = "valkey-exporter"
   project  = local.project
@@ -13,7 +13,4 @@ resource "incus_instance" "valkey_exporter" {
     properties = local.nics["valkey-exporter"]
   }
 
-  lifecycle {
-    ignore_changes = [running]
-  }
 }

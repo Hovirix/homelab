@@ -1,5 +1,5 @@
 resource "incus_instance" "cloudflared" {
-  running  = false
+  running  = true
   type     = "container"
   name     = "cloudflared"
   project  = local.project
@@ -17,8 +17,5 @@ resource "incus_instance" "cloudflared" {
     properties = local.nics.cloudflared
   }
 
-  lifecycle {
-    ignore_changes = [running]
-  }
 }
 

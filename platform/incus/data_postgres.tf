@@ -1,5 +1,5 @@
 resource "incus_instance" "postgres" {
-  running  = false
+  running  = true
   type     = "container"
   name     = "postgres"
   project  = local.project
@@ -48,9 +48,6 @@ resource "incus_instance" "postgres" {
     }
   }
 
-  lifecycle {
-    ignore_changes = [running]
-  }
 }
 
 resource "incus_storage_volume" "postgres" {

@@ -1,5 +1,5 @@
 resource "incus_instance" "traefik" {
-  running  = false
+  running  = true
   type     = "container"
   name     = "traefik"
   project  = local.project
@@ -38,9 +38,6 @@ resource "incus_instance" "traefik" {
     }
   }
 
-  lifecycle {
-    ignore_changes = [running]
-  }
 }
 
 resource "incus_storage_volume" "traefik" {

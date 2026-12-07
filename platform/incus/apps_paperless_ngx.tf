@@ -3,7 +3,7 @@ locals {
 }
 
 resource "incus_instance" "paperless" {
-  running  = false
+  running  = true
   type     = "container"
   name     = "paperless"
   project  = local.project
@@ -62,9 +62,6 @@ resource "incus_instance" "paperless" {
     }
   }
 
-  lifecycle {
-    ignore_changes = [running]
-  }
 }
 
 resource "incus_storage_volume" "paperless" {

@@ -1,5 +1,5 @@
 resource "incus_instance" "alloy" {
-  running  = false
+  running  = true
   type     = "container"
   name     = "alloy"
   project  = local.project
@@ -28,9 +28,6 @@ resource "incus_instance" "alloy" {
     }
   }
 
-  lifecycle {
-    ignore_changes = [running]
-  }
 }
 
 resource "incus_storage_volume" "alloy_config" {

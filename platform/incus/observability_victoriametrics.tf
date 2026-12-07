@@ -1,5 +1,5 @@
 resource "incus_instance" "victoriametrics" {
-  running  = false
+  running  = true
   type     = "container"
   name     = "victoriametrics"
   project  = local.project
@@ -23,9 +23,6 @@ resource "incus_instance" "victoriametrics" {
     }
   }
 
-  lifecycle {
-    ignore_changes = [running]
-  }
 }
 
 resource "incus_storage_volume" "victoriametrics" {

@@ -1,5 +1,5 @@
 resource "incus_instance" "vaultwarden" {
-  running  = false
+  running  = true
   type     = "container"
   name     = "vaultwarden"
   project  = local.project
@@ -35,9 +35,6 @@ resource "incus_instance" "vaultwarden" {
     }
   }
 
-  lifecycle {
-    ignore_changes = [running]
-  }
 }
 
 resource "incus_storage_volume" "vaultwarden" {

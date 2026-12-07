@@ -1,5 +1,5 @@
 resource "incus_instance" "immich" {
-  running  = false
+  running  = true
   type     = "container"
   name     = "immich"
   project  = local.project
@@ -46,13 +46,10 @@ resource "incus_instance" "immich" {
     }
   }
 
-  lifecycle {
-    ignore_changes = [running]
-  }
 }
 
 resource "incus_instance" "immich_machine_learning" {
-  running  = false
+  running  = true
   type     = "container"
   name     = "immich-machine-learning"
   project  = local.project
@@ -76,9 +73,6 @@ resource "incus_instance" "immich_machine_learning" {
     }
   }
 
-  lifecycle {
-    ignore_changes = [running]
-  }
 }
 
 resource "incus_storage_volume" "immich" {

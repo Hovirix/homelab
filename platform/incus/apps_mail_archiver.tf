@@ -1,5 +1,5 @@
 resource "incus_instance" "mail_archiver" {
-  running  = false
+  running  = true
   type     = "container"
   name     = "mail-archiver"
   project  = local.project
@@ -53,9 +53,6 @@ resource "incus_instance" "mail_archiver" {
     }
   }
 
-  lifecycle {
-    ignore_changes = [running]
-  }
 }
 
 resource "incus_storage_volume" "mail_archiver" {

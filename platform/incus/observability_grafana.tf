@@ -1,5 +1,5 @@
 resource "incus_instance" "grafana" {
-  running  = false
+  running  = true
   type     = "container"
   name     = "grafana"
   project  = local.project
@@ -63,9 +63,6 @@ resource "incus_instance" "grafana" {
     }
   }
 
-  lifecycle {
-    ignore_changes = [running]
-  }
 }
 
 resource "incus_storage_volume" "grafana" {

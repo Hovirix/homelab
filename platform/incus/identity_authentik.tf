@@ -14,7 +14,7 @@ locals {
 }
 
 resource "incus_instance" "authentik" {
-  running  = false
+  running  = true
   type     = "container"
   name     = "authentik"
   project  = local.project
@@ -31,9 +31,6 @@ resource "incus_instance" "authentik" {
     properties = local.nics.authentik
   }
 
-  lifecycle {
-    ignore_changes = [running]
-  }
 }
 
 resource "incus_storage_volume" "blueprints" {
@@ -54,7 +51,7 @@ resource "incus_storage_volume" "blueprints" {
 }
 
 resource "incus_instance" "authentik_worker" {
-  running  = false
+  running  = true
   type     = "container"
   name     = "authentik-worker"
   project  = local.project
@@ -95,7 +92,4 @@ resource "incus_instance" "authentik_worker" {
     }
   }
 
-  lifecycle {
-    ignore_changes = [running]
-  }
 }

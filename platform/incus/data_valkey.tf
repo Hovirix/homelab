@@ -1,5 +1,5 @@
 resource "incus_instance" "valkey" {
-  running  = false
+  running  = true
   type     = "container"
   name     = "valkey"
   project  = local.project
@@ -23,9 +23,6 @@ resource "incus_instance" "valkey" {
     }
   }
 
-  lifecycle {
-    ignore_changes = [running]
-  }
 }
 
 resource "incus_storage_volume" "valkey" {

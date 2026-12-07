@@ -1,5 +1,5 @@
 resource "incus_instance" "postgres_exporter" {
-  running  = false
+  running  = true
   type     = "container"
   name     = "postgres-exporter"
   project  = local.project
@@ -19,8 +19,5 @@ resource "incus_instance" "postgres_exporter" {
     properties = local.nics["postgres-exporter"]
   }
 
-  lifecycle {
-    ignore_changes = [running]
-  }
 }
 

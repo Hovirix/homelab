@@ -1,5 +1,5 @@
 resource "incus_instance" "miniflux" {
-  running  = false
+  running  = true
   type     = "container"
   name     = "miniflux"
   project  = local.project
@@ -32,8 +32,5 @@ resource "incus_instance" "miniflux" {
     properties = local.nics.miniflux
   }
 
-  lifecycle {
-    ignore_changes = [running]
-  }
 }
 
