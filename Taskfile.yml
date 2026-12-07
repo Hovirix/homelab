@@ -35,17 +35,14 @@ includes:
 
 tasks:
   status:
-    desc: Show Swarm nodes and services
-    cmds:
-      - printf "\n"
-      - task: swarm:status
-      - printf "\n"
-      - task: services:status
+    desc: Show Incus platform instances
+    cmd:
+      task: platform:status
 
   deploy:
-    desc: Bootstrap doco-cd deployment
-    cmds:
-      - task: services:bootstrap
+    desc: Apply the saved Incus platform plan
+    cmd:
+      task: platform:apply
 
   default:
     cmd: |

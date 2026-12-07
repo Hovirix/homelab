@@ -22,6 +22,14 @@ tasks:
       - secretspec run -P production -S opentofu -- tofu -chdir=platform apply -input=false platform.tfplan
       - task: configure
 
+  destroy:
+    desc: Destroy managed Incus platform resources
+    prompt: Destroy managed Incus platform resources?
+    cmds:
+      - rm -f -- platform/platform.tfplan
+      - secretspec run -P production -S opentofu -- tofu -chdir=platform init -input=false -lockfile=readonly -reconfigure
+      - secretspec run -P production -S opentofu -- tofu -chdir=platform destroy -input=false -auto-approve
+
   configure:
     desc: Provision secrets and start the staged Incus services
     cmds:
@@ -30,7 +38,7 @@ tasks:
 
   status:
     desc: Show instances in the homelab project
-    cmd: 'incus list incus: --project homelab'
+    cmd: 'incus list hxlab: --project homelab'
 
   logs:
     desc: Show an instance console log
@@ -38,4 +46,4 @@ tasks:
     preconditions:
       - sh: test -n {{.CLI_ARGS | shellQuote}}
         msg: 'Usage: task platform:logs -- INSTANCE'
-    cmd: incus console --project homelab --show-log -- {{printf "incus:%s" .CLI_ARGS | shellQuote}}
+    cmd: incus console --project homelab --show-log -- {{printf "hxlab:%s" .CLI_ARGS | shellQuote}}
