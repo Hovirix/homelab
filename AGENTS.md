@@ -31,12 +31,17 @@ Networking is managed separately at `https://github.com/hovirix/netlab`.
 - Strictly minimal code
 - Repetition and clarity > abstraction
 - Upstream implementations > custom glue code
-- Taskfiles call the script directly no need for bash python prefix before or path fidings in worker scripts.
+- Taskfiles call executable workers directly, without a `bash` or `python` prefix.
+- Set working directories with Task's `dir` and register cleanup with `defer`. Workers should not locate the repository, change directories, or install cleanup traps.
 - Task should orchestrate workers; workers should not call each other.
 
 ## Operator UX
 
 - Keep operator wording concise and consistent with existing Task descriptions, prompts, and script output.
+
+## Rules
+
+- Never edit the Readme
 
 ## Git
 
