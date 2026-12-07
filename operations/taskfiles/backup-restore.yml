@@ -5,10 +5,6 @@ vars:
   MENU_ORDER: 7
 
 tasks:
-  backup:deploy:
-    desc: Deploy backup container configuration
-    cmd: secretspec run -P production -S backup -- ansible-playbook -i platform/backup/inventory.yml platform/backup/playbook.yml
-
   backup:native:configure:
     desc: Configure Borgmatic in the native backup container
     cmd: secretspec run -P production -S native_backup -- ansible-playbook -i platform/backup/inventory-native.yml platform/backup/playbook.yml
@@ -16,34 +12,3 @@ tasks:
   backup:native:
     desc: Run the native Borgmatic backup
     cmd: incus exec --project homelab hxlab:backup-native -- systemctl start borgmatic.service
-
-  backup:
-    desc: Run an off-site backup now
-    cmd: incus exec hxlab:backup -- systemctl start borgmatic.service
-
-  restore:
-    desc: Restore application files from a Borg archive
-    interactive: true
-    prompt: Stop all writers for the selected data. If restoring raw PostgreSQL files, stop PostgreSQL too. Have you done this?
-    cmds:
-      - incus exec hxlab:backup -- systemctl stop borgmatic.timer borgmatic.service
-      - defer: incus exec hxlab:backup -- systemctl start borgmatic.timer
-      - incus exec hxlab:backup -- /usr/local/sbin/restore
-
-  restore:local:
-    desc: Restore an application directory from a Swarm snapshot
-    interactive: true
-    prompt: Stop all writers for the selected data. If restoring raw PostgreSQL files, stop PostgreSQL too. Have you done this?
-    cmds:
-      - incus exec hxlab:backup -- systemctl stop borgmatic.timer borgmatic.service
-      - defer: incus exec hxlab:backup -- systemctl start borgmatic.timer
-      - operations/scripts/restore-local.sh
-
-  restore:postgres:
-    desc: Restore PostgreSQL databases and roles from a SQL dump
-    interactive: true
-    prompt: Stop all database clients and suspend SQL dump scheduling. Keep PostgreSQL and its backup container running. Have you done this?
-    env:
-      DOCKER_HOST:
-        sh: operations/scripts/swarm.sh
-    cmd: operations/scripts/restore-postgres.sh
