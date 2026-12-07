@@ -7,7 +7,7 @@ vars:
 tasks:
   tofu:
     internal: true
-    dir: platform/incus
+    dir: platform
     cmds:
       - secretspec run -P production -S opentofu -- tofu init -input=false -lockfile=readonly -reconfigure
       - secretspec run -P production -S opentofu -- tofu {{.ACTION}} -input=false {{.ARGS | default ""}}
@@ -40,9 +40,7 @@ tasks:
 
   configure:
     desc: Start platform services
-    dir: platform/ansible
-    cmds:
-      - ansible-playbook -i localhost, start-workloads.yml
+    cmd: operations/scripts/platform-start.sh
 
   status:
     desc: Show platform instances

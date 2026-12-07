@@ -38,12 +38,12 @@ tasks:
 
   lint:ansible:
     internal: true
-    cmd: ansible-lint -q platform/ansible/configure-openclaw.yml platform/ansible/start-workloads.yml
+    cmd: ansible-lint -q platform/ansible/configure-openclaw.yml
 
   lint:tofu:
     internal: true
     cmds:
-      - for: [infrastructure/cloudflare, infrastructure/hetzner, infrastructure/incus, infrastructure/tailscale, platform/incus]
+      - for: [infrastructure/cloudflare, infrastructure/hetzner, infrastructure/incus, infrastructure/tailscale, platform]
         cmd: |
           export TF_DATA_DIR={{printf "%s/.artifacts/tofu/validate/%s" .ROOT_DIR .ITEM | shellQuote}}
           cd {{.ITEM}}
@@ -54,7 +54,7 @@ tasks:
   lint:alloy:
     internal: true
     cmds:
-      - alloy validate platform/incus/files/alloy/config.alloy
+      - alloy validate platform/files/alloy/config.alloy
 
   lint:treefmt:
     internal: true

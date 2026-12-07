@@ -22,15 +22,17 @@ def write_json(path, data):
 
 
 def inventory(revision=None):
+    roots = ("platform",)
     if revision:
         paths = subprocess.check_output(
-            ["git", "ls-tree", "-r", "--name-only", revision, "--", "platform"],
+            ["git", "ls-tree", "-r", "--name-only", revision, "--", *roots],
             text=True,
         ).splitlines()
     else:
         paths = [
             str(path)
-            for path in Path("platform").rglob("*")
+            for root in roots
+            for path in Path(root).rglob("*")
             if (path.name == "stack.yml" or path.suffix in (".tf", ".container"))
             and path.is_file()
             and not path.is_symlink()
@@ -75,7 +77,12 @@ def inventory(revision=None):
         registries = {"ghcr": "ghcr.io", "docker": "docker.io"}
         for registry, ref in images:
             repository = ref.split(":", 1)[0].split("@", 1)[0]
-            target = f"{Path(path).with_suffix('')}/{repository.replace('/', '-')}"
+            target_path = path.removeprefix("platform/incus/")
+            if target_path != path:
+                target_path = f"platform/{target_path}"
+            target = (
+                f"{Path(target_path).with_suffix('')}/{repository.replace('/', '-')}"
+            )
             deployments[target] = {
                 "target": target,
                 "image": f"{registries[registry]}/{ref}",
