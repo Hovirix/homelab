@@ -22,8 +22,8 @@ locals {
     { from = "authentik-worker", to = "internet", port = "443" },
 
     # Backup
-    { from = "backup-native", to = "postgres", port = "5432" },
-    { from = "backup-native", to = "internet", port = "23,80,443" },
+    { from = "borgmatic", to = "postgres", port = "5432" },
+    { from = "borgmatic", to = "internet", port = "23,80,443" },
 
     # Cloudflared
     { from = "cloudflared", to = "traefik", port = "443" },

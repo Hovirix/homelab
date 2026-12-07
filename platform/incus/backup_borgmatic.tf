@@ -1,7 +1,7 @@
 resource "incus_instance" "borgmatic" {
   running  = true
   type     = "container"
-  name     = "backup-native"
+  name     = "borgmatic"
   project  = local.project
   profiles = [incus_profile.homelab.name]
   image    = "ghcr:borgmatic-collective/borgmatic:latest@sha256:4f04551ea29ab2d5c2c1e5f97e9566e77dcf5396ddd81451ab673a0795a2d39b"
@@ -19,7 +19,7 @@ resource "incus_instance" "borgmatic" {
   device {
     name       = "eth0"
     type       = "nic"
-    properties = local.nics["backup-native"]
+    properties = local.nics.borgmatic
   }
 
   device {

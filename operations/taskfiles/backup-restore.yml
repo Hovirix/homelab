@@ -5,6 +5,6 @@ vars:
   MENU_ORDER: 7
 
 tasks:
-  backup:native:
-    desc: Run the native Borgmatic backup
-    cmd: incus exec --project homelab hxlab:backup-native -- /etc/borgmatic.d/run-backup
+  backup:
+    desc: Run Borgmatic backup
+    cmd: incus exec --project homelab hxlab:borgmatic -- /etc/borgmatic.d/run-backup

@@ -16,7 +16,7 @@ locals {
     paperless                 = 21
     "mail-archiver"           = 22
     openclaw                  = 23
-    "backup-native"           = 24
+    borgmatic                 = 24
     victoriametrics           = 25
     loki                      = 26
     alloy                     = 27

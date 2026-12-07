@@ -415,6 +415,11 @@ moved {
 }
 
 moved {
+  from = incus_network_acl.service["backup-native"]
+  to   = incus_network_acl.service["borgmatic"]
+}
+
+moved {
   from = incus_network_acl.postgres
   to   = incus_network_acl.service["postgres"]
 }
