@@ -9,7 +9,7 @@ groups:
     rules:
 
       # TRAEFIK MISSING
-      # Critical when cAdvisor has not seen traefik_proxy for 3 minutes.
+      # Critical when Incus metrics have not reported traefik for 3 minutes.
       - uid: traefik-missing
         title: "Traefik: container missing"
         condition: C

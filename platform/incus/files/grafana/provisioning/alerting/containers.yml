@@ -9,7 +9,7 @@ groups:
     rules:
 
       # CONTAINER OOM
-      # Critical when cAdvisor records one or more container OOM events.
+      # Critical when Incus records one or more container OOM kills.
       # The 10-minute window prevents very short-lived OOM events being missed.
       - uid: container-oom
         title: "Workloads: OOM kill detected"

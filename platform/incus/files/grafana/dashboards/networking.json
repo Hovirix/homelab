@@ -56,7 +56,7 @@
       "type": "state-timeline",
       "title": "Internet & DNS checks",
       "gridPos": { "x": 0, "y": 0, "w": 24, "h": 6 },
-      "description": "Individual latest outcomes, every 30s, per required target; any fresh collector succeeds = OK, none succeed = FAIL, missing/stale = UNKNOWN. Expected targets are explicitly enumerated from Alloy configuration so vanished targets remain visible. Swarm-origin, not Wi-Fi clients. Nulls are not connected. DNS tests check expected answers, not just reachability.",
+      "description": "Individual latest outcomes, every 30s, per required target; any fresh collector succeeds = OK, none succeed = FAIL, missing/stale = UNKNOWN. Expected targets are explicitly enumerated from Alloy configuration so vanished targets remain visible. Probes run from Alloy on Incus. Nulls are not connected. DNS tests check expected answers, not just reachability.",
       "datasource": { "type": "prometheus", "uid": "${datasource}" },
       "targets": [
         {
@@ -487,7 +487,7 @@
       "type": "timeseries",
       "title": "Internet latency",
       "gridPos": { "x": 0, "y": 6, "w": 24, "h": 7 },
-      "description": "ICMP round-trip time to each target, averaged across successful fresh Swarm probes. Failures are gaps, not zero; this does not measure client latency.",
+      "description": "ICMP round-trip time to each target, averaged across successful fresh Alloy probes. Failures are gaps, not zero; this does not measure client latency.",
       "datasource": { "type": "prometheus", "uid": "${datasource}" },
       "targets": [
         {

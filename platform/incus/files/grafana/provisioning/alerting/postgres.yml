@@ -9,7 +9,7 @@ groups:
     rules:
 
       # POSTGRESQL MISSING
-      # Critical when cAdvisor has not seen postgres_server for 3 minutes.
+      # Critical when Incus metrics have not reported postgres for 3 minutes.
       # This checks container presence, not whether PostgreSQL accepts queries.
       - uid: postgres-missing
         title: "Postgres: container missing"

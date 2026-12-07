@@ -1,16 +1,8 @@
-resource "incus_storage_volume" "swarm" {
-  name         = "swarm"
-  pool         = incus_storage_pool.data.name
-  content_type = "filesystem"
-
-  config = {
-    "security.shifted"   = "true"
-    "snapshots.schedule" = "@hourly"
-    "snapshots.expiry"   = "1d"
-  }
+removed {
+  from = incus_storage_volume.swarm
 
   lifecycle {
-    prevent_destroy = true
+    destroy = false
   }
 }
 

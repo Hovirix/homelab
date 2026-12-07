@@ -1,11 +1,3 @@
-removed {
-  from = incus_project.migration
-
-  lifecycle {
-    destroy = false
-  }
-}
-
 resource "incus_project" "homelab" {
   name        = "homelab"
   description = "Native Incus platform"
