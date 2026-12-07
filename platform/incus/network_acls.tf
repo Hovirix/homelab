@@ -35,17 +35,20 @@ locals {
     { from = "grafana", to = "victoriametrics", port = "8428" },
     { from = "grafana", to = "loki", port = "3100" },
     { from = "grafana", to = "ntfy", port = "8080", ingress = false },
+    { from = "grafana", to = "traefik", port = "443" },
     { from = "grafana", to = "internet", port = "443" },
 
     # Immich
     { from = "immich", to = "postgres", port = "5432" },
     { from = "immich", to = "valkey", port = "6379" },
     { from = "immich", to = "immich-machine-learning", port = "3003" },
+    { from = "immich", to = "traefik", port = "443" },
     { from = "immich", to = "internet", port = "443" },
     { from = "immich-machine-learning", to = "internet", port = "443" },
 
     # Mail Archiver
     { from = "mail-archiver", to = "postgres", port = "5432" },
+    { from = "mail-archiver", to = "traefik", port = "443" },
     { from = "mail-archiver", to = "internet", port = "443,993" },
 
     # Miniflux
@@ -64,6 +67,7 @@ locals {
     # Paperless
     { from = "paperless", to = "postgres", port = "5432" },
     { from = "paperless", to = "valkey", port = "6379" },
+    { from = "paperless", to = "traefik", port = "443" },
     { from = "paperless", to = "internet", port = "443" },
 
     # Exporters
@@ -88,6 +92,7 @@ locals {
 
     # Vaultwarden
     { from = "vaultwarden", to = "postgres", port = "5432" },
+    { from = "vaultwarden", to = "traefik", port = "443" },
     { from = "vaultwarden", to = "internet", port = "443" },
 
     # Host
