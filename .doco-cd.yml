@@ -4,16 +4,6 @@ destroy:
   remove_volumes: false
   remove_images: false
 ---
-name: socket-proxy
-working_dir: platform/security/socket-proxy
-compose_files:
-  - stack.yml
-prune_images: false
-remove_orphans: true
-swarm:
-  config_retention: -1
-  secret_retention: -1
----
 name: postgres
 working_dir: platform/data/postgres
 compose_files:
@@ -149,7 +139,6 @@ depends_on:
   - miniflux
   - paperless
   - postgres
-  - socket-proxy
   - valkey
 working_dir: platform/observability
 compose_files:
@@ -171,19 +160,8 @@ depends_on:
   - observability
   - openclaw
   - paperless
-  - socket-proxy
   - vaultwarden
 working_dir: platform/ingress/traefik
-compose_files:
-  - stack.yml
-prune_images: false
-remove_orphans: true
-swarm:
-  config_retention: -1
-  secret_retention: -1
----
-name: doco-cd
-working_dir: platform/gitops
 compose_files:
   - stack.yml
 prune_images: false

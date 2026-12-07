@@ -6,16 +6,11 @@ vars:
 
 tasks:
 
-  bootstrap:
-    internal: true
+  status:
+    desc: Show service replicas and images
     env: &docker-env
       DOCKER_HOST:
         sh: operations/scripts/swarm.sh
-    cmd: docker stack deploy --detach=false --prune --resolve-image changed --compose-file platform/gitops/stack.yml doco-cd
-
-  status:
-    desc: Show service replicas and images
-    env: *docker-env
     cmds:
       - docker service ls --format 'table {{"{{"}}.Name{{"}}"}}\t{{"{{"}}.Replicas{{"}}"}}\t{{"{{"}}.Image{{"}}"}}'
 
