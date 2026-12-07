@@ -63,9 +63,11 @@ resource "incus_storage_volume" "blueprints" {
   dynamic "file" {
     for_each = fileset("${path.module}/files/authentik", "*.yaml")
     content {
-      target_path = "/${file.value}"
-      content     = file("${path.module}/files/authentik/${file.value}")
-      mode        = "0644"
+      target_path        = "/custom/${file.value}"
+      content            = file("${path.module}/files/authentik/${file.value}")
+      mode               = "0644"
+      create_directories = true
+      directory_mode     = "0755"
     }
   }
 }
@@ -104,8 +106,8 @@ resource "incus_instance" "authentik_worker" {
     type = "disk"
     properties = {
       pool     = local.pool
-      source   = incus_storage_volume.blueprints.name
-      path     = "/blueprints"
+      source   = "${incus_storage_volume.blueprints.name}/custom"
+      path     = "/blueprints/custom"
       readonly = "true"
     }
   }
