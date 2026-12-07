@@ -28,7 +28,7 @@ resource "cloudflare_zero_trust_tunnel_cloudflared_config" "homelab" {
     ingress = concat([
       for hostname in local.hostnames : {
         hostname = hostname
-        service  = "https://traefik_proxy:443"
+        service  = "https://traefik.homelab.internal:443"
         origin_request = {
           origin_server_name = local.domain
         }
