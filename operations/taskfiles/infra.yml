@@ -66,22 +66,22 @@ tasks:
       - operations/scripts/fcos-image.sh
 
   incus:plan:
-    internal: true
-    desc: Preview Incus infrastructure changes
-    deps: ['fcos:build']
+    desc: Save an Incus infrastructure plan
     dir: infrastructure/incus
     cmds:
-      - secretspec run -P production -S opentofu -- tofu init >/dev/null
-      - secretspec run -P production -S opentofu -- tofu plan
+      - rm -f -- incus.tfplan
+      - task: fcos:build
+      - secretspec run -P production -S opentofu -- tofu init -input=false -lockfile=readonly >/dev/null
+      - secretspec run -P production -S opentofu -- tofu plan -input=false -out=incus.tfplan
 
   incus:apply:
-    internal: true
-    desc: Apply Incus infrastructure changes
-    deps: ['fcos:build']
+    desc: Apply the saved Incus infrastructure plan
     dir: infrastructure/incus
-    cmds:
-      - secretspec run -P production -S opentofu -- tofu init >/dev/null
-      - secretspec run -P production -S opentofu -- tofu apply -auto-approve
+    preconditions:
+      - sh: test -f incus.tfplan
+        msg: Run task infra:incus:plan first
+    prompt: Apply the saved Incus infrastructure plan?
+    cmd: secretspec run -P production -S opentofu -- tofu apply -input=false incus.tfplan
 
   plan:
     desc: Preview infrastructure changes
