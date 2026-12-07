@@ -22,7 +22,7 @@ groups:
                 uid: logs
               editorMode: code
               expr: |
-                sum(count_over_time({service_name="borgmatic"} |~ `^failure$` [15m])) or vector(0)
+                sum(count_over_time({service_name="borgmatic"} |~ `^(failure|Failed backup)$` [15m])) or vector(0)
               instant: true
               queryType: instant
               refId: A
@@ -66,33 +66,27 @@ groups:
         condition: C
         data:
           - refId: A
-            datasourceUid: logs
+            datasourceUid: hetzner-storage
             relativeTimeRange:
-              from: 108000
+              from: 600
               to: 0
             model:
               datasource:
-                type: loki
-                uid: logs
-              editorMode: code
-              expr: |
-                max(last_over_time({service_name="borgmatic"} |= "capacity " | regexp "used_percent=(?P<used_percent>[0-9]+)" | unwrap used_percent | __error__="" [30h]))
-              instant: true
-              queryType: instant
+                type: yesoreyeram-infinity-datasource
+                uid: hetzner-storage
+              type: json
+              source: url
+              parser: backend
+              format: table
+              url: https://api.hetzner.com/v1/storage_boxes?name=backups
+              root_selector: "$map(storage_boxes[name='backups' and storage_box_type.size > 0], function($b) {{'used_percent': $b.stats.size / $b.storage_box_type.size * 100}})"
+              columns:
+                - selector: used_percent
+                  text: used_percent
+                  type: number
+              url_options:
+                method: GET
               refId: A
-
-          - refId: B
-            datasourceUid: __expr__
-            model:
-              datasource:
-                type: __expr__
-                uid: __expr__
-              expression: A
-              reducer: last
-              refId: B
-              settings:
-                mode: dropNN
-              type: reduce
 
           - refId: C
             datasourceUid: __expr__
@@ -100,16 +94,16 @@ groups:
               datasource:
                 type: __expr__
                 uid: __expr__
-              expression: $B >= 80
+              expression: $A >= 80
               refId: C
               type: math
 
-        noDataState: Alerting
+        noDataState: NoData
         execErrState: Error
         for: 1m
         annotations:
           summary: Storage Box · capacity alert
-          description: '{{ with $values.B }}{{ printf "%.0f" .Value }}% used · threshold 80%{{ else }}Capacity data missing for 30h{{ end }}'
+          description: '{{ with $values.A }}{{ printf "%.0f" .Value }}% used · threshold 80%{{ else }}Capacity data unavailable{{ end }}'
         labels:
           severity: warning
         isPaused: false

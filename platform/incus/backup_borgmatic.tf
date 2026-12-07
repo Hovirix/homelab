@@ -83,14 +83,13 @@ resource "incus_storage_volume" "borgmatic_config" {
 
   dynamic "file" {
     for_each = {
-      "config.yaml"                  = "0644"
-      "ssh_config"                   = "0644"
-      "known_hosts"                  = "0644"
-      "run-backup"                   = "0755"
-      "report-backup"                = "0755"
-      "check-storagebox-capacity.sh" = "0755"
-      "storagebox-ssh"               = "0755"
-      "storagebox-askpass"           = "0755"
+      "config.yaml"        = "0644"
+      "ssh_config"         = "0644"
+      "known_hosts"        = "0644"
+      "run-backup"         = "0755"
+      "report-backup"      = "0755"
+      "storagebox-ssh"     = "0755"
+      "storagebox-askpass" = "0755"
     }
     content {
       target_path = "/${file.key}"

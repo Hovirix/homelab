@@ -3,10 +3,6 @@ set -eu
 
 case "$1" in
   success|failure) event=$1 ;;
-  capacity)
-    case "$2" in ''|*[!0-9]*) exit 2 ;; esac
-    event="capacity used_percent=$2"
-    ;;
   *) exit 2 ;;
 esac
 

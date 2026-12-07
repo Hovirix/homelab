@@ -13,6 +13,12 @@ keep_daily: 7
 keep_weekly: 4
 keep_monthly: 12
 
+loki:
+  url: http://loki.homelab.internal:3100/loki/api/v1/push
+  labels:
+    service_name: borgmatic
+  send_logs: true
+
 postgresql_databases:
   - name: all
     hostname: postgres.homelab.internal
@@ -20,10 +26,6 @@ postgresql_databases:
     password: "{credential container postgres_password}"
 
 commands:
-  - before: action
-    when: [create]
-    run:
-      - /etc/borgmatic.d/check-storagebox-capacity.sh
   - after: action
     when: [create]
     states: [finish]

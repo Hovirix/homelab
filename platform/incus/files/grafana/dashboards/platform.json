@@ -96,7 +96,7 @@
         {
           "refId": "C",
           "queryType": "instant",
-          "expr": "sum((topk(1, max by (result) (max_over_time({service_name=\"borgmatic\"} |~ `^(success|failure)$` | label_format result=`{{ __line__ }}`, ts=`{{ __timestamp__ | unixEpoch }}` | unwrap ts | __error__=\"\" [7d]))) > bool 0) * on(result) (label_replace(vector(1), \"result\", \"success\", \"\", \"\") or label_replace(vector(2), \"result\", \"failure\", \"\", \"\"))) or vector(0)"
+          "expr": "sum((topk(1, max by (result) (max_over_time({service_name=\"borgmatic\"} |~ `^(success|failure|Failed backup)$` | label_format result=`{{ if eq __line__ \"Failed backup\" }}failure{{ else }}{{ __line__ }}{{ end }}`, ts=`{{ __timestamp__ | unixEpoch }}` | unwrap ts | __error__=\"\" [7d]))) > bool 0) * on(result) (label_replace(vector(1), \"result\", \"success\", \"\", \"\") or label_replace(vector(2), \"result\", \"failure\", \"\", \"\"))) or vector(0)"
         }
       ],
       "fieldConfig": {
