@@ -2,21 +2,18 @@
 set -euo pipefail
 
 : "${INCUS_CLIENT_CERT:?required}"
-umask 077
+: "${TAILSCALE_AUTH_KEY:?Set TAILSCALE_AUTH_KEY in secrets/production.sops.env first}"
+seed_dir=${1:?Seed directory required}
 
-build_dir=".artifacts/incusos"
-seed_dir="$build_dir/seed"
-mkdir -p "$seed_dir"
-
-# Copy the installation, network, and storage configuration unchanged.
 cp infrastructure/incusos/{install,network,storage}.yaml "$seed_dir/"
+
+# Enroll Tailscale on first boot using the one-time key.
+yq '.tailscale.auth_key = strenv(TAILSCALE_AUTH_KEY)' \
+	infrastructure/incusos/services.yaml >"$seed_dir/services.yaml"
+unset TAILSCALE_AUTH_KEY
 
 # Trust the public client certificate provided by SecretSpec.
 yq '.preseed.certificates[0].certificate = load_str(strenv(INCUS_CLIENT_CERT))' \
-  infrastructure/incusos/incus.yaml >"$seed_dir/incus.yaml"
+	infrastructure/incusos/incus.yaml >"$seed_dir/incus.yaml"
 
-# Package the seed and build the USB image with the upstream flasher.
-tar -C "$seed_dir" -cf "$build_dir/seed.tar" install.yaml incus.yaml network.yaml storage.yaml
-
-cd "$build_dir"
-exec flasher-tool --format img --channel stable --seed seed.tar
+tar -C "$seed_dir" -cf "$seed_dir/seed.tar" install.yaml incus.yaml network.yaml services.yaml storage.yaml

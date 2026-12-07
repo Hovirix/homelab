@@ -1,0 +1,6 @@
+version: "1"
+tailscale:
+  enabled: true
+  auth_key: "" # added on image build or apply
+  accept_dns: false
+  accept_routes: false

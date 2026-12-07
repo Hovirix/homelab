@@ -15,7 +15,30 @@ tasks:
 
   incusos:image:
     desc: Build IncusOS USB image
-    cmd: secretspec run -P production -S incusos -- operations/scripts/incusos-image.sh
+    vars:
+      BUILD_DIR: .artifacts/incusos
+      STAGING_DIR: "{{.BUILD_DIR}}/.build-{{uuid}}"
+    cmds:
+      - mkdir -p -- {{.BUILD_DIR | shellQuote}}
+      - mkdir -m 700 -- {{.STAGING_DIR | shellQuote}}
+      - defer: rm -rf -- {{.STAGING_DIR | shellQuote}}
+      - |-
+        secretspec run -P production -S incusos --reason "Build the IncusOS USB image" \
+        -- operations/scripts/incusos-image.sh {{.STAGING_DIR | shellQuote}}
+      - task: incusos:flash
+        vars:
+          STAGING_DIR: "{{.STAGING_DIR}}"
+      - chmod 600 -- {{.STAGING_DIR | shellQuote}}/*.img
+      - mv -- {{.STAGING_DIR | shellQuote}}/*.img {{.BUILD_DIR | shellQuote}}/
+
+  incusos:flash:
+    internal: true
+    dir: "{{.STAGING_DIR}}"
+    cmd: flasher-tool --format img --channel stable --seed seed.tar
+
+  incusos:apply:
+    desc: Apply IncusOS Tailscale configuration
+    cmd: operations/scripts/incusos-apply.sh
 
   tailscale:import:
     desc: Import the existing tailnet policy into OpenTofu
@@ -25,7 +48,7 @@ tasks:
       - secretspec run -P production -S tailscale -- tofu import -input=false tailscale_acl.tailnet acl
 
   tailscale:plan:
-    desc: Save a Tailscale policy plan
+    desc: Save a Tailscale plan
     dir: infrastructure/tailscale
     cmds:
       - rm -f -- tailscale.tfplan
@@ -33,17 +56,13 @@ tasks:
       - secretspec run -P production -S tailscale -- tofu plan -input=false -out=tailscale.tfplan
 
   tailscale:apply:
-    desc: Apply the saved Tailscale policy plan
+    desc: Apply the saved Tailscale plan
     dir: infrastructure/tailscale
     preconditions:
       - sh: test -f tailscale.tfplan
         msg: Run task infra:tailscale:plan first
-    prompt: Apply the saved tailnet-wide policy plan?
+    prompt: Apply the saved tailnet-wide plan?
     cmd: secretspec run -P production -S tailscale -- tofu apply -input=false tailscale.tfplan
-
-  tailscale:enroll:
-    desc: Enroll IncusOS in Tailscale for management
-    cmd: secretspec run -P production -S tailscale_enrollment -- operations/scripts/incusos-tailscale-enroll.sh
 
   fcos:render:
     internal: true
