@@ -30,8 +30,10 @@ def inventory(revision=None):
     else:
         paths = [
             str(path)
-            for path in Path("platform").rglob("stack.yml")
-            if path.is_file() and not path.is_symlink()
+            for path in Path("platform").rglob("*")
+            if (path.name == "stack.yml" or path.suffix in (".tf", ".container"))
+            and path.is_file()
+            and not path.is_symlink()
         ]
     deployments = {}
     for stack in sorted(path for path in paths if path.endswith("/stack.yml")):
@@ -58,6 +60,27 @@ def inventory(revision=None):
             )
             target = f"{Path(stack).parent}/{service}"
             deployments[target] = {"target": target, "image": image, "stack": stack}
+
+    for path in sorted(path for path in paths if path.endswith((".tf", ".container"))):
+        content = (
+            subprocess.check_output(["git", "show", f"{revision}:{path}"], text=True)
+            if revision
+            else Path(path).read_text()
+        )
+        images = re.findall(r'["=](ghcr|docker):([^"\s]+)"', content)
+        images += [
+            ("ghcr", image)
+            for image in re.findall(r"^Image=ghcr\.io/(\S+)$", content, re.MULTILINE)
+        ]
+        registries = {"ghcr": "ghcr.io", "docker": "docker.io"}
+        for registry, ref in images:
+            repository = ref.split(":", 1)[0].split("@", 1)[0]
+            target = f"{Path(path).with_suffix('')}/{repository.replace('/', '-')}"
+            deployments[target] = {
+                "target": target,
+                "image": f"{registries[registry]}/{ref}",
+                "stack": path,
+            }
     return deployments
 
 
@@ -140,7 +163,13 @@ def scan():
         ).strip(),
         "base": base,
         "mode": mode,
-        "stacks": sorted({deployment["stack"] for deployment in current.values()}),
+        "stacks": sorted(
+            {
+                deployment["stack"]
+                for deployment in current.values()
+                if deployment["stack"].endswith("/stack.yml")
+            }
+        ),
         "inputs": {
             path: hashlib.sha256(Path(path).read_bytes()).hexdigest()
             if Path(path).exists()
