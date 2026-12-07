@@ -36,7 +36,20 @@ resource "incus_instance" "alloy" {
       readonly = "true"
     }
   }
+}
 
+resource "incus_network_forward" "router_syslog" {
+  project        = "default"
+  network        = local.nics.alloy.network
+  listen_address = local.acl_peers.incus
+
+  ports = [{
+    description    = "Router syslog"
+    protocol       = "tcp"
+    listen_port    = "1514"
+    target_port    = "1514"
+    target_address = local.addresses.alloy
+  }]
 }
 
 resource "incus_storage_volume" "alloy_config" {
@@ -47,6 +60,12 @@ resource "incus_storage_volume" "alloy_config" {
   file {
     target_path = "/config.alloy"
     content     = file("${path.module}/files/alloy/config.alloy")
+    mode        = "0644"
+  }
+
+  file {
+    target_path = "/blackbox.yml"
+    content     = file("${path.module}/files/alloy/blackbox.yml")
     mode        = "0644"
   }
 }

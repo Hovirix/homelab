@@ -21,8 +21,8 @@ groups:
                 type: prometheus
                 uid: metrics
               editorMode: code
-              expr: >-
-                absent_over_time(container_memory_usage_bytes{ job="cadvisor",service="cloudflared_tunnel"}[3m])
+              expr: |
+                absent_over_time(incus_boot_time_seconds{job="incus",project="homelab",name="cloudflared"}[3m]) and on() (up{job="incus"} == 1)
               instant: true
               intervalMs: 1000
               maxDataPoints: 43200

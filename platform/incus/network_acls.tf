@@ -1,8 +1,12 @@
 locals {
   acl_peers = merge(local.addresses, {
-    internet = local.internet
-    host     = cidrhost(local.subnet, 1)
-    incus    = "10.20.0.11"
+    internet       = local.internet
+    host           = cidrhost(local.subnet, 1)
+    incus          = "10.20.0.11"
+    openwrt        = "10.30.0.1"
+    router         = "10.20.0.1"
+    cloudflare_dns = "1.1.1.1"
+    quad9_dns      = "9.9.9.9"
   })
 
   acl_connections = [
@@ -15,6 +19,13 @@ locals {
     { from = "alloy", to = "grafana", port = "3000" },
     { from = "alloy", to = "postgres-exporter", port = "9187" },
     { from = "alloy", to = "valkey-exporter", port = "9121" },
+    { from = "alloy", to = "cloudflared", port = "2000" },
+    { from = "alloy", to = "traefik", port = "443" },
+    { from = "alloy", to = "openwrt", port = "9101" },
+    { from = "alloy", to = "openwrt", port = "53", protocol = "udp" },
+    { from = "alloy", to = "cloudflare_dns", protocol = "icmp4" },
+    { from = "alloy", to = "quad9_dns", protocol = "icmp4" },
+    { from = "router", to = "alloy", port = "1514" },
 
     # Authentik
     { from = "authentik", to = "postgres", port = "5432" },
@@ -24,6 +35,7 @@ locals {
 
     # Backup
     { from = "borgmatic", to = "postgres", port = "5432" },
+    { from = "borgmatic", to = "loki", port = "3100" },
     { from = "borgmatic", to = "internet", port = "23,80,443" },
 
     # Cloudflared
@@ -115,7 +127,7 @@ resource "incus_network_acl" "service" {
       state            = "enabled"
       source           = local.acl_peers[rule.from]
       protocol         = try(rule.protocol, "tcp")
-      destination_port = rule.port
+      destination_port = try(rule.port, null)
     } if rule.to == each.key && try(rule.ingress, true)
   ]
 
@@ -125,7 +137,7 @@ resource "incus_network_acl" "service" {
       state            = "enabled"
       destination      = local.acl_peers[rule.to]
       protocol         = try(rule.protocol, "tcp")
-      destination_port = rule.port
+      destination_port = try(rule.port, null)
     } if rule.from == each.key
   ]
 }

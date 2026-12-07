@@ -91,6 +91,8 @@ policies:
     group_by:
       - alertname
       - service
+      - job
+      - name
       - problem
       - repository
       - deployment

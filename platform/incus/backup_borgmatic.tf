@@ -87,6 +87,7 @@ resource "incus_storage_volume" "borgmatic_config" {
       "ssh_config"                   = "0644"
       "known_hosts"                  = "0644"
       "run-backup"                   = "0755"
+      "report-backup"                = "0755"
       "check-storagebox-capacity.sh" = "0755"
       "storagebox-ssh"               = "0755"
       "storagebox-askpass"           = "0755"

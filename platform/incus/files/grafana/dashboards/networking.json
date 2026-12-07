@@ -7,7 +7,7 @@
   "timezone": "browser",
   "refresh": "30s",
   "time": { "from": "now-6h", "to": "now" },
-  "description": "Connectivity, network traffic and Wi-Fi. Probes originate on Swarm nodes, not on clients or isolated VLANs. Missing telemetry is unknown.",
+  "description": "OpenWrt connectivity, network traffic and Wi-Fi. Internet and AdGuard probes run from native Alloy. Missing telemetry is unknown.",
   "tags": ["network", "openwrt"],
   "templating": {
     "list": [
@@ -492,7 +492,7 @@
       "targets": [
         {
           "refId": "A",
-          "expr": "1000 * avg by (probe_target) ((probe_icmp_duration_seconds{job=\"network_probe\",node=\"$router\",kind=\"internet\",phase=\"rtt\"} and (time() - timestamp(probe_icmp_duration_seconds{job=\"network_probe\",node=\"$router\",kind=\"internet\",phase=\"rtt\"}) < 120)) and on (collector,probe_target) (probe_success{job=\"network_probe\",node=\"$router\",kind=\"internet\"} == 1 and (time() - timestamp(probe_success{job=\"network_probe\",node=\"$router\",kind=\"internet\"}) < 120)))",
+          "expr": "1000 * avg by (probe_target) ((probe_icmp_duration_seconds{job=\"network_probe\",node=\"$router\",kind=\"internet\",phase=\"rtt\"} and (time() - timestamp(probe_icmp_duration_seconds{job=\"network_probe\",node=\"$router\",kind=\"internet\",phase=\"rtt\"}) < 120)) and on (probe_target) (probe_success{job=\"network_probe\",node=\"$router\",kind=\"internet\"} == 1 and (time() - timestamp(probe_success{job=\"network_probe\",node=\"$router\",kind=\"internet\"}) < 120)))",
           "legendFormat": "{{probe_target}}"
         }
       ],

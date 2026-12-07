@@ -9,7 +9,7 @@ groups:
     rules:
 
       # AUTHENTIK MISSING
-      # Critical when cAdvisor has not seen authentik_server for 3 minutes.
+      # Critical when Incus has not reported Authentik for 3 minutes.
       - uid: authentik-missing
         title: "Authentik: container missing"
         condition: C
@@ -25,12 +25,7 @@ groups:
                 uid: metrics
               editorMode: code
               expr: |
-                absent_over_time(
-                  container_memory_usage_bytes{
-                    job="cadvisor",
-                    service="authentik_server"
-                  }[3m]
-                )
+                absent_over_time(incus_boot_time_seconds{job="incus",project="homelab",name="authentik"}[3m]) and on() (up{job="incus"} == 1)
               instant: true
               intervalMs: 1000
               maxDataPoints: 43200

@@ -44,3 +44,4 @@ fi
 
 printf 'Storage Box capacity: used_percent=%s available_mib=%s\n' \
   "$used_percent" "$available_mib"
+/etc/borgmatic.d/report-backup capacity "$used_percent" || true

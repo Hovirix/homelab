@@ -12,7 +12,7 @@ groups:
       # Critical when cAdvisor records one or more container OOM events.
       # The 10-minute window prevents very short-lived OOM events being missed.
       - uid: container-oom
-        title: "Containers: OOM detected"
+        title: "Workloads: OOM kill detected"
         condition: C
         data:
           - refId: A
@@ -26,9 +26,7 @@ groups:
                 uid: metrics
               editorMode: code
               expr: |
-                sum by (node, stack, service, replica) (
-                  increase(container_oom_events_total{job="cadvisor"}[10m])
-                )
+                increase(incus_memory_OOM_kills_total{job="incus",project="homelab"}[10m])
               instant: true
               intervalMs: 1000
               maxDataPoints: 43200
@@ -62,9 +60,9 @@ groups:
         execErrState: Error
         for: 0s
         annotations:
-          summary: '{{ $labels.service }} · out of memory'
-          description: '{{ printf "%.0f" $values.B.Value }} OOM events in 10m · {{ $labels.node }} · replica {{ $labels.replica }}'
-          resolved_summary: '{{ $labels.service }} · no OOM events in the last 10m'
+          summary: '{{ $labels.name }} · out of memory'
+          description: '{{ printf "%.0f" $values.B.Value }} OOM events in 10m'
+          resolved_summary: '{{ $labels.name }} · no OOM kills in the last 10m'
         labels:
           severity: critical
         isPaused: false

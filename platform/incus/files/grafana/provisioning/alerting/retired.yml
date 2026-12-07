@@ -1,0 +1,14 @@
+apiVersion: 1
+deleteRules:
+  - orgId: 1
+    uid: node-missing
+  - orgId: 1
+    uid: multiple-nodes-missing
+  - orgId: 1
+    uid: gitops-deployment-failed
+  - orgId: 1
+    uid: postgres-backup-failed
+  - orgId: 1
+    uid: postgres-backup-success-missing
+  - orgId: 1
+    uid: postgres-dump-validation-failed

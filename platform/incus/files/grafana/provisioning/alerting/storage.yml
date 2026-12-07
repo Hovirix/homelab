@@ -26,16 +26,7 @@ groups:
                 uid: metrics
               editorMode: code
               expr: |
-                100 *
-                node_filesystem_avail_bytes{
-                  job="node",
-                  fstype!~"tmpfs|overlay|squashfs|nsfs|ramfs"
-                }
-                /
-                node_filesystem_size_bytes{
-                  job="node",
-                  fstype!~"tmpfs|overlay|squashfs|nsfs|ramfs"
-                }
+                100 * (1 - incus_storage_pool_used_bytes{job="incus"} / incus_storage_pool_size_bytes{job="incus"})
               instant: true
               intervalMs: 1000
               maxDataPoints: 43200
@@ -69,8 +60,8 @@ groups:
         execErrState: Error
         for: 10m
         annotations:
-          summary: '{{ $labels.node }} · disk space low'
-          description: '{{ printf "%.1f" $values.B.Value }}% free · below 15% for 10m · {{ $labels.mountpoint }}'
+          summary: '{{ $labels.instance }} · disk space low'
+          description: '{{ printf "%.1f" $values.B.Value }}% free · below 15% for 10m · {{ with $labels.pool }}{{ . }}{{ else }}{{ $labels.mountpoint }}{{ end }}'
         labels:
           severity: warning
         isPaused: false
@@ -92,16 +83,7 @@ groups:
                 uid: metrics
               editorMode: code
               expr: |
-                100 *
-                node_filesystem_avail_bytes{
-                  job="node",
-                  fstype!~"tmpfs|overlay|squashfs|nsfs|ramfs"
-                }
-                /
-                node_filesystem_size_bytes{
-                  job="node",
-                  fstype!~"tmpfs|overlay|squashfs|nsfs|ramfs"
-                }
+                100 * (1 - incus_storage_pool_used_bytes{job="incus"} / incus_storage_pool_size_bytes{job="incus"})
               instant: true
               intervalMs: 1000
               maxDataPoints: 43200
@@ -135,8 +117,8 @@ groups:
         execErrState: Error
         for: 2m
         annotations:
-          summary: '{{ $labels.node }} · disk space critical'
-          description: '{{ printf "%.1f" $values.B.Value }}% free · below 5% for 2m · {{ $labels.mountpoint }}'
+          summary: '{{ $labels.instance }} · disk space critical'
+          description: '{{ printf "%.1f" $values.B.Value }}% free · below 5% for 2m · {{ with $labels.pool }}{{ . }}{{ else }}{{ $labels.mountpoint }}{{ end }}'
         labels:
           severity: critical
         isPaused: false
@@ -158,10 +140,7 @@ groups:
                 uid: metrics
               editorMode: code
               expr: |
-                node_filesystem_readonly{
-                  job="node",
-                  mountpoint=~"/var|/var/mnt/swarm"
-                }
+                node_filesystem_readonly{job="incus",mountpoint="/"}
               instant: true
               intervalMs: 1000
               maxDataPoints: 43200
@@ -195,8 +174,8 @@ groups:
         execErrState: Error
         for: 1m
         annotations:
-          summary: '{{ $labels.node }} · filesystem read-only'
-          description: 'Read-only for 1m · {{ $labels.mountpoint }}'
+          summary: '{{ $labels.instance }} · filesystem read-only'
+          description: 'Read-only for 1m · {{ with $labels.pool }}{{ . }}{{ else }}{{ $labels.mountpoint }}{{ end }}'
         labels:
           severity: critical
         isPaused: false

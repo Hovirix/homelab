@@ -21,7 +21,8 @@ groups:
                 type: loki
                 uid: logs
               editorMode: code
-              expr: sum(count_over_time({app="borgmatic",hostname="backup",config="config.yaml"} |~ `^Failed backup$` [15m])) or vector(0)
+              expr: |
+                sum(count_over_time({service_name="borgmatic"} |~ `^failure$` [15m])) or vector(0)
               instant: true
               queryType: instant
               refId: A
@@ -74,8 +75,8 @@ groups:
                 type: loki
                 uid: logs
               editorMode: code
-              expr: >-
-                max(last_over_time({app="borgmatic",hostname="backup",config="config.yaml"} |= "Storage Box capacity:" | regexp "used_percent=(?P<used_percent>[0-9]+)" | unwrap used_percent | __error__="" [30h]))
+              expr: |
+                max(last_over_time({service_name="borgmatic"} |= "capacity " | regexp "used_percent=(?P<used_percent>[0-9]+)" | unwrap used_percent | __error__="" [30h]))
               instant: true
               queryType: instant
               refId: A
@@ -127,7 +128,8 @@ groups:
                 type: loki
                 uid: logs
               editorMode: code
-              expr: sum(absent_over_time({app="borgmatic",hostname="backup",config="config.yaml"} |~ `^borgmatic_archive_created$` [30h])) or vector(0)
+              expr: |
+                sum(absent_over_time({service_name="borgmatic"} |~ `^success$` [30h])) or vector(0)
               instant: true
               queryType: instant
               refId: A
@@ -160,167 +162,7 @@ groups:
         for: 1m
         annotations:
           summary: Borgmatic · backup overdue
-          description: No successful archive reported in 30h
-        labels:
-          severity: critical
-        isPaused: false
-
-      - uid: postgres-backup-failed
-        title: "PostgreSQL backup: failed"
-        condition: C
-        data:
-          - refId: A
-            datasourceUid: logs
-            relativeTimeRange:
-              from: 900
-              to: 0
-            model:
-              datasource:
-                type: loki
-                uid: logs
-              editorMode: code
-              expr: >-
-                sum(count_over_time({service_name="postgres_backup"} |~ `Exit Status: -?[1-9][0-9]*` [15m])) or vector(0)
-              instant: true
-              queryType: instant
-              refId: A
-
-          - refId: B
-            datasourceUid: __expr__
-            model:
-              datasource:
-                type: __expr__
-                uid: __expr__
-              expression: A
-              reducer: last
-              refId: B
-              settings:
-                mode: dropNN
-              type: reduce
-
-          - refId: C
-            datasourceUid: __expr__
-            model:
-              datasource:
-                type: __expr__
-                uid: __expr__
-              expression: $B > 0
-              refId: C
-              type: math
-
-        noDataState: Alerting
-        execErrState: Error
-        for: 1m
-        annotations:
-          summary: PostgreSQL · backup failed
-          description: Dump job exited with a nonzero status in the last 15m
-          resolved_summary: PostgreSQL · no backup failures in the last 15m
-        labels:
-          severity: critical
-        isPaused: false
-
-      - uid: postgres-backup-success-missing
-        title: "PostgreSQL backup: successful dump overdue"
-        condition: C
-        data:
-          - refId: A
-            datasourceUid: logs
-            relativeTimeRange:
-              from: 108000
-              to: 0
-            model:
-              datasource:
-                type: loki
-                uid: logs
-              editorMode: code
-              expr: sum(absent_over_time({service_name="postgres_backup"} |= "SQL backup created successfully" [30h])) or vector(0)
-              instant: true
-              queryType: instant
-              refId: A
-
-          - refId: B
-            datasourceUid: __expr__
-            model:
-              datasource:
-                type: __expr__
-                uid: __expr__
-              expression: A
-              reducer: last
-              refId: B
-              settings:
-                mode: dropNN
-              type: reduce
-
-          - refId: C
-            datasourceUid: __expr__
-            model:
-              datasource:
-                type: __expr__
-                uid: __expr__
-              expression: $B > 0
-              refId: C
-              type: math
-
-        noDataState: Alerting
-        execErrState: Error
-        for: 1m
-        annotations:
-          summary: PostgreSQL · backup overdue
-          description: No successful logical dump reported in 30h
-        labels:
-          severity: critical
-        isPaused: false
-
-      - uid: postgres-dump-validation-failed
-        title: "PostgreSQL backup: dump validation failed"
-        condition: C
-        data:
-          - refId: A
-            datasourceUid: logs
-            relativeTimeRange:
-              from: 900
-              to: 0
-            model:
-              datasource:
-                type: loki
-                uid: logs
-              editorMode: code
-              expr: >-
-                sum(count_over_time({app="borgmatic",hostname="backup",config="config.yaml"} |= "ERROR: PostgreSQL dump " [15m])) or vector(0)
-              instant: true
-              queryType: instant
-              refId: A
-
-          - refId: B
-            datasourceUid: __expr__
-            model:
-              datasource:
-                type: __expr__
-                uid: __expr__
-              expression: A
-              reducer: last
-              refId: B
-              settings:
-                mode: dropNN
-              type: reduce
-
-          - refId: C
-            datasourceUid: __expr__
-            model:
-              datasource:
-                type: __expr__
-                uid: __expr__
-              expression: $B > 0
-              refId: C
-              type: math
-
-        noDataState: Alerting
-        execErrState: Error
-        for: 1m
-        annotations:
-          summary: PostgreSQL · dump validation failed
-          description: Dump validation failed · Borgmatic backup aborted
-          resolved_summary: PostgreSQL · no dump validation failures in the last 15m
+          description: No successful Borg archive with PostgreSQL dumps reported in 30h
         labels:
           severity: critical
         isPaused: false

@@ -21,7 +21,8 @@ groups:
                 type: prometheus
                 uid: metrics
               editorMode: code
-              expr: probe_success{job="blackbox"}
+              expr: |
+                probe_success{job="blackbox",path="lab"}
               instant: true
               intervalMs: 1000
               maxDataPoints: 43200
@@ -56,7 +57,7 @@ groups:
         for: 3m
         annotations:
           summary: '{{ $labels.service }} · unavailable'
-          description: 'HTTPS probe failed for 3m · {{ $labels.path }} path · {{ $labels.node }}'
+          description: 'HTTPS probe failed for 3m · {{ $labels.path }} path'
           resolved_summary: '{{ $labels.service }} · available again'
         labels:
           severity: critical
@@ -77,16 +78,15 @@ groups:
                 uid: metrics
               editorMode: code
               expr: |
-                (1 - up{job="blackbox"})
-                or (count by (service, node) (probe_success{job="blackbox",service!="mail-archiver"}) < bool 2)
-                or absent_over_time(probe_success{job="blackbox",service="grafana"}[3m])
-                or absent_over_time(probe_success{job="blackbox",service="authentik"}[3m])
-                or absent_over_time(probe_success{job="blackbox",service="vaultwarden"}[3m])
-                or absent_over_time(probe_success{job="blackbox",service="paperless"}[3m])
-                or absent_over_time(probe_success{job="blackbox",service="miniflux"}[3m])
-                or absent_over_time(probe_success{job="blackbox",service="ntfy"}[3m])
-                or absent_over_time(probe_success{job="blackbox",service="mail-archiver"}[3m])
-                or absent_over_time(probe_success{job="blackbox",service="immich"}[3m])
+                (1 - up{job="blackbox",path="lab"})
+                or absent_over_time(probe_success{job="blackbox",path="lab",service="authentik"}[3m])
+                or absent_over_time(probe_success{job="blackbox",path="lab",service="grafana"}[3m])
+                or absent_over_time(probe_success{job="blackbox",path="lab",service="immich"}[3m])
+                or absent_over_time(probe_success{job="blackbox",path="lab",service="mail-archiver"}[3m])
+                or absent_over_time(probe_success{job="blackbox",path="lab",service="miniflux"}[3m])
+                or absent_over_time(probe_success{job="blackbox",path="lab",service="ntfy"}[3m])
+                or absent_over_time(probe_success{job="blackbox",path="lab",service="paperless"}[3m])
+                or absent_over_time(probe_success{job="blackbox",path="lab",service="vaultwarden"}[3m])
               instant: true
               intervalMs: 1000
               maxDataPoints: 43200

@@ -25,12 +25,7 @@ groups:
                 uid: metrics
               editorMode: code
               expr: |
-                absent_over_time(
-                  container_memory_usage_bytes{
-                    job="cadvisor",
-                    service="traefik_proxy"
-                  }[3m]
-                )
+                absent_over_time(incus_boot_time_seconds{job="incus",project="homelab",name="traefik"}[3m]) and on() (up{job="incus"} == 1)
               instant: true
               intervalMs: 1000
               maxDataPoints: 43200
@@ -92,14 +87,14 @@ groups:
               editorMode: code
               expr: |
                 (
-                  sum(increase(traefik_service_requests_total{code=~"5.."}[10m])) >= 5
+                  sum(increase(traefik_service_requests_total{job="traefik",code=~"5.."}[10m])) >= 5
                 )
                 and
                 (
-                  sum(increase(traefik_service_requests_total{code=~"5.."}[10m]))
+                  sum(increase(traefik_service_requests_total{job="traefik",code=~"5.."}[10m]))
                   /
                   clamp_min(
-                    sum(increase(traefik_service_requests_total[10m])),
+                    sum(increase(traefik_service_requests_total{job="traefik"}[10m])),
                     1
                   )
                   > 0.10

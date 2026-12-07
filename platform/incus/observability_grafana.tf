@@ -87,7 +87,7 @@ resource "incus_storage_volume" "grafana_config" {
   pool    = local.pool
 
   dynamic "file" {
-    for_each = fileset("${path.module}/files/grafana", "{dashboards/*,provisioning/datasources.yml,provisioning/dashboards/*}")
+    for_each = fileset("${path.module}/files/grafana", "{dashboards/*,provisioning/datasources.yml,provisioning/dashboards/*,provisioning/alerting/*}")
     content {
       target_path = "/${file.value}"
       content = replace(
