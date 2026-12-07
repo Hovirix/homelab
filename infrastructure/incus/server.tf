@@ -7,7 +7,7 @@ variable "incus_acme_token" {
 variable "native_logging" {
   description = "Send Incus events to native Loki after the endpoint is ready."
   type        = bool
-  default     = false
+  default     = true
 }
 
 resource "incus_server" "acme" {
