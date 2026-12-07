@@ -40,15 +40,15 @@ tasks:
 
   lint:ansible:
     internal: true
-    cmd: ansible-lint -q platform/backup/playbook.yml platform/ansible/secrets.yml platform/ansible/configure.yml
+    cmd: ansible-lint -q platform/ansible/configure-backup.yml platform/ansible/configure-openclaw.yml platform/ansible/provision-secrets.yml platform/ansible/start-workloads.yml
 
   lint:tofu:
     internal: true
     cmds:
       - task: infra:fcos:render
-      - for: [infrastructure/cloudflare, infrastructure/hetzner, infrastructure/incus, infrastructure/tailscale, platform]
+      - for: [infrastructure/cloudflare, infrastructure/hetzner, infrastructure/incus, infrastructure/tailscale, platform/incus]
         cmd: |
-          export TF_DATA_DIR={{printf "%s/.artifacts/tofu/validate/%s" .ROOT_DIR (base .ITEM) | shellQuote}}
+          export TF_DATA_DIR={{printf "%s/.artifacts/tofu/validate/%s" .ROOT_DIR .ITEM | shellQuote}}
           cd {{.ITEM}}
           tflint
           tofu init -backend=false -input=false -lockfile=readonly -no-color > /dev/null
@@ -76,8 +76,8 @@ tasks:
   lint:alloy:
     internal: true
     cmds:
-      - alloy validate platform/observability/alloy/configs
-      - alloy validate platform/observability/alloy/native.alloy
+      - alloy validate platform/swarm/observability/alloy
+      - alloy validate platform/incus/files/alloy/config.alloy
 
   lint:treefmt:
     internal: true

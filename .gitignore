@@ -33,9 +33,6 @@ id_ed25519
 *.dec
 secrets.yaml
 secrets.yml
-# These files contain only secret declarations or injection tasks.
-!/platform/*/*/secrets.yml
-!/platform/ansible/secrets.yml
 
 # Editor / OS
 .helix/

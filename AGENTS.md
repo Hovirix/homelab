@@ -6,8 +6,9 @@ HX Lab is a desired-state homelab repository treated as production.
 
 - `infrastructure/` manages infrastructure.
 - `infrastructure/incusos/` contains IncusOS installation seeds.
-- `platform/backup/` configures the backup container with Ansible.
-- `platform/` contains the native Incus platform and the legacy Docker Swarm manifests retained through cutover.
+- `platform/incus/` manages native Incus workloads and their files.
+- `platform/ansible/` configures and starts native workloads.
+- `platform/swarm/` contains the legacy Docker Swarm manifests retained through cutover.
 - `operations/` contains Task workflows and worker scripts.
 - `secrets/` contains encrypted production secrets.
 

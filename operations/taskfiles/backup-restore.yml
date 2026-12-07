@@ -7,7 +7,7 @@ vars:
 tasks:
   backup:native:configure:
     desc: Configure Borgmatic in the native backup container
-    cmd: secretspec run -P production -S native_backup -- ansible-playbook -i platform/backup/inventory-native.yml platform/backup/playbook.yml
+    cmd: secretspec run -P production -S native_backup -- ansible-playbook -i platform/ansible/inventory.yml platform/ansible/configure-backup.yml
 
   backup:native:
     desc: Run the native Borgmatic backup

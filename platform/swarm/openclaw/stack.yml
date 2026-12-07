@@ -1,0 +1,122 @@
+services:
+  gateway:
+    image: ghcr.io/openclaw/openclaw:2026.12.3-browser@sha256:eaaf3de77b13cf40c91a598aa85ceec497cedded62304d7e57c710f13f5c2842
+
+    command: /etc/openclaw/openclaw-start.sh
+
+    environment:
+      OPENCLAW_INCLUDE_ROOTS: /etc/openclaw
+      OPENCLAW_NO_AUTO_UPDATE: "1"
+
+    configs:
+      - source: openclaw_start
+        target: /etc/openclaw/openclaw-start.sh
+        mode: 0555
+      - source: openclaw_config
+        target: /etc/openclaw/openclaw.json
+      - source: openclaw_gateway
+        target: /etc/openclaw/gateway.json
+      - source: openclaw_plugins
+        target: /etc/openclaw/plugins.json
+      - source: openclaw_memory
+        target: /etc/openclaw/memory.json
+      - source: openclaw_models
+        target: /etc/openclaw/models.json
+      - source: openclaw_tools
+        target: /etc/openclaw/tools.json
+      - source: openclaw_browser
+        target: /etc/openclaw/browser.json
+      - source: openclaw_mcp
+        target: /etc/openclaw/mcp.json
+      - source: openclaw_logging
+        target: /etc/openclaw/logging.json
+
+    networks:
+      - openclaw
+
+    volumes:
+      - type: bind
+        source: /var/mnt/swarm/openclaw/fresh-20261202
+        target: /home/node/.openclaw
+
+    cap_drop:
+      - ALL
+
+    healthcheck:
+      interval: 30s
+      start_period: 60s
+
+    deploy:
+      replicas: 1
+
+      labels:
+        - traefik.enable=true
+        - traefik.swarm.network=openclaw
+        - traefik.http.routers.openclaw.rule=Host(`openclaw.hovirix.dev`)
+        - traefik.http.routers.openclaw.entrypoints=websecure
+        - traefik.http.routers.openclaw.middlewares=openclaw-headers,openclaw-auth
+        - traefik.http.services.openclaw.loadbalancer.server.port=18789
+        - traefik.http.middlewares.openclaw-headers.headers.customrequestheaders.X-authentik-username=
+        - traefik.http.middlewares.openclaw-headers.headers.customrequestheaders.X-OpenClaw-Scopes=
+        - traefik.http.middlewares.openclaw-headers.headers.stsseconds=31536000
+        - traefik.http.middlewares.openclaw-auth.forwardauth.address=http://authentik_server:9000/outpost.goauthentik.io/auth/traefik
+        - traefik.http.middlewares.openclaw-auth.forwardauth.trustforwardheader=true
+        - traefik.http.middlewares.openclaw-auth.forwardauth.authresponseheaders=X-authentik-username,X-OpenClaw-Scopes
+
+      update_config:
+        order: stop-first
+        # An image rollback cannot undo SQLite migrations.
+        failure_action: pause
+
+      rollback_config:
+        order: stop-first
+
+networks:
+  openclaw:
+    name: openclaw
+    driver: overlay
+    attachable: true
+    ipam:
+      config:
+        - subnet: 10.254.1.0/24
+
+configs:
+  openclaw_start:
+    name: openclaw_start_20261201_3
+    file: ../../ansible/files/openclaw/configs/openclaw-start.sh
+
+  openclaw_config:
+    name: openclaw_config_20261203
+    file: ../../ansible/files/openclaw/configs/openclaw.json
+
+  openclaw_gateway:
+    name: openclaw_gateway_20261031
+    file: ../../ansible/files/openclaw/configs/gateway.json
+
+  openclaw_plugins:
+    name: openclaw_plugins_20261202_4
+    file: ../../ansible/files/openclaw/configs/plugins.json
+
+  openclaw_memory:
+    name: openclaw_memory_20261129
+    file: ../../ansible/files/openclaw/configs/memory.json
+
+  openclaw_models:
+    name: openclaw_models_20261129
+    file: ../../ansible/files/openclaw/configs/models.json
+
+  openclaw_tools:
+    name: openclaw_tools_20261202
+    file: ../../ansible/files/openclaw/configs/tools.json
+
+  openclaw_browser:
+    name: openclaw_browser_20261202
+    file: ../../ansible/files/openclaw/configs/browser.json
+
+  openclaw_mcp:
+    name: openclaw_mcp_20261202
+    file: ../../ansible/files/openclaw/configs/mcp.json
+
+  openclaw_logging:
+    name: openclaw_logging_20261129
+    file: ../../ansible/files/openclaw/configs/logging.json

@@ -1,0 +1,47 @@
+- name: Configure the dedicated OpenClaw VM
+  hosts: openclaw
+  gather_facts: false
+  tasks:
+    - name: Confirm the persistent volume is mounted
+      ansible.builtin.command: mountpoint /srv/openclaw
+      changed_when: false
+
+    - name: Install Podman
+      ansible.builtin.apt:
+        name: podman
+        update_cache: true
+        state: present
+
+    - name: Allow the image user to write to the persistent volume
+      ansible.builtin.file:
+        path: /srv/openclaw
+        state: directory
+        owner: "1000"
+        group: "1000"
+        mode: "0700"
+
+    - name: Install OpenClaw configuration
+      ansible.builtin.copy:
+        src: openclaw/configs/
+        dest: /etc/openclaw/
+        owner: root
+        group: root
+        mode: preserve
+
+    - name: Set the startup script executable
+      ansible.builtin.file:
+        path: /etc/openclaw/openclaw-start.sh
+        mode: "0555"
+
+    - name: Install the OpenClaw service
+      ansible.builtin.copy:
+        src: openclaw/openclaw.container
+        dest: /etc/containers/systemd/openclaw.container
+        owner: root
+        group: root
+        mode: "0644"
+    # Leave the service stopped until its restored data and ingress are reviewed.
+
+    - name: Load the OpenClaw Quadlet
+      ansible.builtin.systemd_service:
+        daemon_reload: true

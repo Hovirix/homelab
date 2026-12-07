@@ -5,45 +5,54 @@ vars:
   MENU_ORDER: 4
 
 tasks:
-  plan:
-    desc: Save an Incus platform plan
+  tofu:
+    internal: true
+    dir: platform/incus
     cmds:
-      - rm -f -- platform/platform.tfplan
-      - secretspec run -P production -S opentofu -- tofu -chdir=platform init -input=false -lockfile=readonly -reconfigure
-      - secretspec run -P production -S opentofu -- tofu -chdir=platform plan -input=false -out=platform.tfplan
+      - secretspec run -P production -S opentofu -- tofu init -input=false -lockfile=readonly -reconfigure
+      - secretspec run -P production -S opentofu -- tofu {{.ACTION}} -input=false {{.ARGS | default ""}}
+
+  plan:
+    desc: Preview platform changes
+    cmd:
+      task: tofu
+      vars:
+        ACTION: plan
 
   apply:
-    desc: Apply the saved Incus platform plan
-    preconditions:
-      - sh: test -f platform/platform.tfplan
-        msg: Run task platform:plan first
-    prompt: Apply the saved Incus platform plan?
+    desc: Apply platform changes
+    prompt: Apply platform changes?
     cmds:
-      - secretspec run -P production -S opentofu -- tofu -chdir=platform apply -input=false platform.tfplan
+      - task: tofu
+        vars:
+          ACTION: apply
+          ARGS: -auto-approve
       - task: configure
 
   destroy:
-    desc: Destroy managed Incus platform resources
-    prompt: Destroy managed Incus platform resources?
-    cmds:
-      - rm -f -- platform/platform.tfplan
-      - secretspec run -P production -S opentofu -- tofu -chdir=platform init -input=false -lockfile=readonly -reconfigure
-      - secretspec run -P production -S opentofu -- tofu -chdir=platform destroy -input=false -auto-approve
+    desc: Destroy managed platform resources
+    prompt: Destroy managed platform resources?
+    cmd:
+      task: tofu
+      vars:
+        ACTION: destroy
+        ARGS: -auto-approve
 
   configure:
-    desc: Provision secrets and start the staged Incus services
+    desc: Provision secrets and start platform services
+    dir: platform/ansible
     cmds:
-      - secretspec run -P production -S platform -- ansible-playbook -i localhost, platform/ansible/secrets.yml
-      - ansible-playbook -i localhost, platform/ansible/configure.yml
+      - secretspec run -P production -S platform -- ansible-playbook -i localhost, provision-secrets.yml
+      - ansible-playbook -i localhost, start-workloads.yml
 
   status:
-    desc: Show instances in the homelab project
+    desc: Show platform instances
     cmd: 'incus list hxlab: --project homelab'
 
   logs:
     desc: Show an instance console log
-    summary: 'Usage: task platform:logs -- INSTANCE'
+    summary: "Usage: task platform:logs -- INSTANCE"
     preconditions:
       - sh: test -n {{.CLI_ARGS | shellQuote}}
-        msg: 'Usage: task platform:logs -- INSTANCE'
+        msg: "Usage: task platform:logs -- INSTANCE"
     cmd: incus console --project homelab --show-log -- {{printf "hxlab:%s" .CLI_ARGS | shellQuote}}
