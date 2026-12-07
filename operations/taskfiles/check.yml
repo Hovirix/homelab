@@ -40,13 +40,13 @@ tasks:
 
   lint:ansible:
     internal: true
-    cmd: ansible-lint -q platform/backup/playbook.yml
+    cmd: ansible-lint -q platform/backup/playbook.yml platform/ansible/secrets.yml platform/ansible/configure.yml
 
   lint:tofu:
     internal: true
     cmds:
       - task: infra:fcos:render
-      - for: [infrastructure/cloudflare, infrastructure/hetzner, infrastructure/incus, infrastructure/tailscale]
+      - for: [infrastructure/cloudflare, infrastructure/hetzner, infrastructure/incus, infrastructure/tailscale, platform]
         cmd: |
           export TF_DATA_DIR=".artifacts/tofu/{{base .ITEM}}"
           cd {{.ITEM}}

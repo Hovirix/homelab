@@ -1,0 +1,100 @@
+http:
+  routers:
+    authentik:
+      rule: "Host(`authentik.hovirix.dev`)"
+      entryPoints: [websecure]
+      service: authentik
+    miniflux:
+      rule: "Host(`miniflux.hovirix.dev`) && !PathPrefix(`/metrics`)"
+      entryPoints: [websecure]
+      service: miniflux
+    immich:
+      rule: "Host(`immich.hovirix.dev`)"
+      entryPoints: [websecure]
+      service: immich
+    vaultwarden:
+      rule: "Host(`vaultwarden.hovirix.dev`)"
+      entryPoints: [websecure]
+      service: vaultwarden
+    ntfy:
+      rule: "Host(`ntfy.hovirix.dev`)"
+      entryPoints: [websecure]
+      service: ntfy
+    paperless:
+      rule: "Host(`paperless.hovirix.dev`)"
+      entryPoints: [websecure]
+      service: paperless
+    mail-archiver:
+      rule: "Host(`mail-archiver.hovirix.dev`)"
+      entryPoints: [websecure]
+      service: mail-archiver
+    openclaw-outpost:
+      rule: "Host(`openclaw.hovirix.dev`) && PathPrefix(`/outpost.goauthentik.io/`)"
+      entryPoints: [websecure]
+      service: authentik
+      priority: 100
+    openclaw:
+      rule: "Host(`openclaw.hovirix.dev`)"
+      entryPoints: [websecure]
+      middlewares: [openclaw-headers, openclaw-auth]
+      service: openclaw
+    grafana:
+      rule: "Host(`grafana.hovirix.dev`) && !PathPrefix(`/metrics`)"
+      entryPoints: [websecure]
+      service: grafana
+    loki-push:
+      rule: "Host(`loki.hovirix.dev`) && Path(`/loki/api/v1/push`) && Method(`POST`)"
+      entryPoints: [websecure]
+      service: loki
+  middlewares:
+    openclaw-headers:
+      headers:
+        stsSeconds: 31536000
+        customRequestHeaders:
+          X-authentik-username: ""
+          X-OpenClaw-Scopes: ""
+    openclaw-auth:
+      forwardAuth:
+        address: http://authentik.homelab.internal:9000/outpost.goauthentik.io/auth/traefik
+        authResponseHeaders: [X-authentik-username, X-OpenClaw-Scopes]
+  services:
+    authentik:
+      loadBalancer:
+        servers:
+          - url: http://authentik.homelab.internal:9000
+    miniflux:
+      loadBalancer:
+        servers:
+          - url: http://miniflux.homelab.internal:8080
+    immich:
+      loadBalancer:
+        servers:
+          - url: http://immich.homelab.internal:2283
+    vaultwarden:
+      loadBalancer:
+        servers:
+          - url: http://vaultwarden.homelab.internal
+    ntfy:
+      loadBalancer:
+        servers:
+          - url: http://ntfy.homelab.internal:8080
+    paperless:
+      loadBalancer:
+        servers:
+          - url: http://paperless.homelab.internal:8000
+    mail-archiver:
+      loadBalancer:
+        servers:
+          - url: http://mail-archiver.homelab.internal:5000
+    openclaw:
+      loadBalancer:
+        servers:
+          - url: http://openclaw.homelab.internal:18789
+    grafana:
+      loadBalancer:
+        servers:
+          - url: http://grafana.homelab.internal:3000
+    loki:
+      loadBalancer:
+        servers:
+          - url: http://loki.homelab.internal:3100

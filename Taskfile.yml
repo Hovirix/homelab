@@ -21,6 +21,9 @@ includes:
   infra:
     taskfile: operations/taskfiles/infra.yml
 
+  platform:
+    taskfile: operations/taskfiles/platform.yml
+
   swarm:
     taskfile: operations/taskfiles/swarm.yml
 

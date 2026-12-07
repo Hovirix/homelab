@@ -1,0 +1,70 @@
+module "miniflux" {
+  source   = "../../modules/oci"
+  name     = "miniflux"
+  project  = var.platform.project
+  profiles = var.platform.profiles
+  image    = "ghcr:miniflux/miniflux:2.3.6@sha256:80e9be0525e4aa9f73af94eeead7aa95bbbde719539ca0622ff9c344c6c7e4bf"
+
+  config = {
+    "environment.BASE_URL"                       = "https://miniflux.hovirix.dev"
+    "environment.LISTEN_ADDR"                    = "0.0.0.0:8080"
+    "environment.METRICS_COLLECTOR"              = "1"
+    "environment.METRICS_ALLOWED_NETWORKS"       = "10.100.0.0/24"
+    "environment.HTTPS"                          = "true"
+    "environment.RUN_MIGRATIONS"                 = "1"
+    "environment.DATABASE_URL_FILE"              = "/run/secrets/miniflux_database_url"
+    "environment.DISABLE_LOCAL_AUTH"             = "true"
+    "environment.OAUTH2_PROVIDER"                = "oidc"
+    "environment.OAUTH2_OIDC_PROVIDER_NAME"      = "Authentik"
+    "environment.OAUTH2_OIDC_DISCOVERY_ENDPOINT" = "https://authentik.hovirix.dev/application/o/miniflux/"
+    "environment.OAUTH2_REDIRECT_URL"            = "https://miniflux.hovirix.dev/oauth2/oidc/callback"
+    "environment.OAUTH2_CLIENT_ID_FILE"          = "/run/secrets/miniflux_client_id"
+    "environment.OAUTH2_CLIENT_SECRET_FILE"      = "/run/secrets/miniflux_client_secret"
+    "environment.OAUTH2_USER_CREATION"           = "1"
+    "environment.OAUTH2_GROUP_CLAIM"             = "groups"
+    "environment.OAUTH2_ADMIN_GROUP"             = "miniflux-admins"
+  }
+
+  devices = {
+    eth0 = var.network.nics.miniflux
+    secrets = {
+      type = "disk"
+      properties = {
+        pool     = var.platform.pool
+        source   = incus_storage_volume.miniflux_secrets.name
+        path     = "/run/secrets"
+        readonly = "true"
+      }
+    }
+  }
+
+  depends_on = [incus_network_acl.miniflux]
+}
+
+resource "incus_network_acl" "miniflux" {
+  project = "default"
+  name    = var.network.nics.miniflux.properties["security.acls"]
+
+  ingress = [
+    for rule in [{ peer = join(",", [var.network.addresses.traefik, var.network.addresses.alloy]), port = "8080" }] : {
+      action           = "allow"
+      state            = "enabled"
+      source           = rule.peer
+      protocol         = "tcp"
+      destination_port = rule.port
+    }
+  ]
+
+  egress = [
+    for rule in [
+      { peer = var.network.addresses.postgres, port = "5432", protocol = "tcp" },
+      { peer = var.network.internet, port = "80,443", protocol = "tcp" },
+      ] : {
+      action           = "allow"
+      state            = "enabled"
+      destination      = rule.peer
+      protocol         = rule.protocol
+      destination_port = rule.port
+    }
+  ]
+}

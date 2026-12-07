@@ -1,0 +1,41 @@
+version: "3"
+
+vars:
+  MENU_GROUP: PLATFORM
+  MENU_ORDER: 4
+
+tasks:
+  plan:
+    desc: Save an Incus platform plan
+    cmds:
+      - rm -f -- platform/platform.tfplan
+      - secretspec run -P production -S opentofu -- tofu -chdir=platform init -input=false -lockfile=readonly -reconfigure
+      - secretspec run -P production -S opentofu -- tofu -chdir=platform plan -input=false -out=platform.tfplan
+
+  apply:
+    desc: Apply the saved Incus platform plan
+    preconditions:
+      - sh: test -f platform/platform.tfplan
+        msg: Run task platform:plan first
+    prompt: Apply the saved Incus platform plan?
+    cmds:
+      - secretspec run -P production -S opentofu -- tofu -chdir=platform apply -input=false platform.tfplan
+      - task: configure
+
+  configure:
+    desc: Provision secrets and start the staged Incus services
+    cmds:
+      - secretspec run -P production -S platform -- ansible-playbook -i localhost, platform/ansible/secrets.yml
+      - ansible-playbook -i localhost, platform/ansible/configure.yml
+
+  status:
+    desc: Show instances in the homelab project
+    cmd: 'incus list incus: --project homelab'
+
+  logs:
+    desc: Show an instance console log
+    summary: 'Usage: task platform:logs -- INSTANCE'
+    preconditions:
+      - sh: test -n {{.CLI_ARGS | shellQuote}}
+        msg: 'Usage: task platform:logs -- INSTANCE'
+    cmd: incus console --project homelab --show-log -- {{printf "incus:%s" .CLI_ARGS | shellQuote}}
