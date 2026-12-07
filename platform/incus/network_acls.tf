@@ -102,7 +102,8 @@ resource "incus_network_acl" "service" {
   project = "default"
   name    = "homelab-${each.key}"
 
-  ingress = [
+  # The provider returns null, not an empty set, for directions without rules.
+  ingress = length([for rule in local.acl_connections : rule if rule.to == each.key && try(rule.ingress, true)]) == 0 ? null : [
     for rule in local.acl_connections : {
       action           = "allow"
       state            = "enabled"
@@ -112,7 +113,7 @@ resource "incus_network_acl" "service" {
     } if rule.to == each.key && try(rule.ingress, true)
   ]
 
-  egress = [
+  egress = length([for rule in local.acl_connections : rule if rule.from == each.key]) == 0 ? null : [
     for rule in local.acl_connections : {
       action           = "allow"
       state            = "enabled"
