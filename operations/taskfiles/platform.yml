@@ -27,7 +27,6 @@ tasks:
         vars:
           ACTION: apply
           ARGS: -auto-approve
-      - task: configure
 
   destroy:
     desc: Destroy managed platform resources
@@ -37,10 +36,6 @@ tasks:
       vars:
         ACTION: destroy
         ARGS: -auto-approve
-
-  configure:
-    desc: Start platform services
-    cmd: operations/scripts/platform-start.sh
 
   status:
     desc: Show platform instances
