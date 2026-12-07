@@ -74,6 +74,8 @@ resource "incus_storage_volume" "grafana" {
   pool    = local.pool
 
   config = {
+    "initial.uid"        = "472"
+    "initial.gid"        = "472"
     "snapshots.schedule" = "@hourly"
     "snapshots.expiry"   = "7d"
   }
