@@ -5,7 +5,7 @@ resource "incus_storage_volume" "alloy_config" {
 
   file {
     target_path = "/config.alloy"
-    content     = file("${path.module}/configs/native.alloy")
+    content     = file("${path.module}/native.alloy")
     mode        = "0644"
   }
 }

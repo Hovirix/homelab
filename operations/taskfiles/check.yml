@@ -75,7 +75,9 @@ tasks:
 
   lint:alloy:
     internal: true
-    cmd: alloy validate platform/observability/alloy/configs
+    cmds:
+      - alloy validate platform/observability/alloy/configs
+      - alloy validate platform/observability/alloy/native.alloy
 
   lint:treefmt:
     internal: true
