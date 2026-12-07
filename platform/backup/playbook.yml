@@ -29,6 +29,32 @@
         update_cache: true
         state: present
 
+    - name: Install the PostgreSQL repository signing key
+      ansible.builtin.get_url:
+        url: https://www.postgresql.org/media/keys/ACCC4CF8.asc
+        dest: /usr/share/keyrings/postgresql.asc
+        mode: "0644"
+      when: native_backup | default(false) | bool
+
+    - name: Enable the upstream PostgreSQL repository
+      ansible.builtin.copy:
+        dest: /etc/apt/sources.list.d/postgresql.sources
+        mode: "0644"
+        content: |
+          Types: deb
+          URIs: https://apt.postgresql.org/pub/repos/apt
+          Suites: trixie-pgdg
+          Components: main
+          Signed-By: /usr/share/keyrings/postgresql.asc
+      when: native_backup | default(false) | bool
+
+    - name: Install the native PostgreSQL client
+      ansible.builtin.apt:
+        name: postgresql-client-18
+        update_cache: true
+        state: present
+      when: native_backup | default(false) | bool
+
     - name: Create private configuration and restore directories
       ansible.builtin.file:
         path: "{{ item }}"
@@ -43,11 +69,23 @@
 
     - name: Install Borgmatic configuration
       ansible.builtin.copy:
-        src: files/borgmatic.yaml
+        src: "{{ 'files/borgmatic-native.yaml' if native_backup | default(false) | bool else 'files/borgmatic.yaml' }}"
         dest: /etc/borgmatic/config.yaml
         owner: root
         group: root
         mode: "0600"
+
+    - name: Install PostgreSQL credentials for native backup and restore
+      ansible.builtin.copy:
+        content: |
+          postgres.homelab.internal:5432:*:postgres:{{ lookup('ansible.builtin.env', 'POSTGRES_SUPERUSER_PASSWORD', default=undef()) | replace('\\', '\\\\') | replace(':', '\\:') }}
+        dest: /root/.pgpass
+        owner: root
+        group: root
+        mode: "0600"
+      when: native_backup | default(false) | bool
+      no_log: true
+      diff: false
 
     - name: Install Storage Box capacity check
       ansible.builtin.copy:
@@ -72,6 +110,7 @@
         owner: root
         group: root
         mode: "0750"
+      when: not (native_backup | default(false) | bool)
 
     - name: Install Borgmatic systemd units
       ansible.builtin.copy:
@@ -123,6 +162,7 @@
         name: borgmatic.timer
         enabled: true
         state: started
+      when: not (native_backup | default(false) | bool)
 
   handlers:
     - name: Reload systemd

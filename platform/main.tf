@@ -52,3 +52,11 @@ module "observability" {
   platform = local.platform
   network  = local.network
 }
+
+module "backup" {
+  source   = "./backup"
+  platform = local.platform
+  network  = local.network
+
+  depends_on = [module.applications]
+}

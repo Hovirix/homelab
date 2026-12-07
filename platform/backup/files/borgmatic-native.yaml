@@ -1,0 +1,25 @@
+source_directories:
+  - /mnt/applications
+
+repositories:
+  - path: ssh://u683062-sub1@u683062.your-storagebox.de:23/./homelab
+
+remote_path: borg-1.4
+numeric_ids: true
+ssh_command: >-
+  sshpass -f /etc/borgmatic/storagebox-password ssh -o StrictHostKeyChecking=accept-new
+encryption_passcommand: cat /etc/borgmatic/passphrase
+
+keep_daily: 7
+keep_weekly: 4
+keep_monthly: 12
+
+postgresql_databases:
+  - name: all
+    hostname: postgres.homelab.internal
+    username: postgres
+
+before_backup:
+  - /usr/local/sbin/check-storagebox-capacity
+after_backup:
+  - echo borgmatic_archive_created

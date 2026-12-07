@@ -9,6 +9,14 @@ tasks:
     desc: Deploy backup container configuration
     cmd: secretspec run -P production -S backup -- ansible-playbook -i platform/backup/inventory.yml platform/backup/playbook.yml
 
+  backup:native:configure:
+    desc: Configure Borgmatic in the native backup container
+    cmd: secretspec run -P production -S native_backup -- ansible-playbook -i platform/backup/inventory-native.yml platform/backup/playbook.yml
+
+  backup:native:
+    desc: Run the native Borgmatic backup
+    cmd: incus exec --project homelab incus:backup-native -- systemctl start borgmatic.service
+
   backup:
     desc: Run an off-site backup now
     cmd: incus exec incus:backup -- systemctl start borgmatic.service
