@@ -53,6 +53,10 @@ resource "incus_network_forward" "router_syslog" {
 }
 
 resource "incus_storage_volume" "alloy_config" {
+  lifecycle {
+    prevent_destroy = true
+  }
+
   name    = "alloy-config"
   project = local.project
   pool    = local.pool
@@ -71,6 +75,10 @@ resource "incus_storage_volume" "alloy_config" {
 }
 
 resource "incus_storage_volume" "alloy_secrets" {
+  lifecycle {
+    prevent_destroy = true
+  }
+
   name    = "alloy-secrets"
   project = local.project
   pool    = local.pool

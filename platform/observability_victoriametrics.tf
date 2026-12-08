@@ -26,6 +26,10 @@ resource "incus_instance" "victoriametrics" {
 }
 
 resource "incus_storage_volume" "victoriametrics" {
+  lifecycle {
+    prevent_destroy = true
+  }
+
   name    = "victoriametrics"
   project = local.project
   pool    = local.pool

@@ -62,6 +62,10 @@ resource "incus_instance" "postgres" {
 }
 
 resource "incus_storage_volume" "postgres" {
+  lifecycle {
+    prevent_destroy = true
+  }
+
   name    = "postgres"
   project = local.project
   pool    = local.pool
@@ -75,6 +79,10 @@ resource "incus_storage_volume" "postgres" {
 
 
 resource "incus_storage_volume" "postgres_config" {
+  lifecycle {
+    prevent_destroy = true
+  }
+
   name    = "postgres-config"
   project = local.project
   pool    = local.pool

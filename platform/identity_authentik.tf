@@ -36,6 +36,10 @@ resource "incus_instance" "authentik" {
 }
 
 resource "incus_storage_volume" "blueprints" {
+  lifecycle {
+    prevent_destroy = true
+  }
+
   name    = "authentik-blueprints"
   project = local.project
   pool    = local.pool

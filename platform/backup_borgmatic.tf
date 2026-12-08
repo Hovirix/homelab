@@ -77,6 +77,10 @@ resource "incus_instance" "borgmatic" {
 }
 
 resource "incus_storage_volume" "borgmatic_config" {
+  lifecycle {
+    prevent_destroy = true
+  }
+
   name    = "borgmatic-config"
   project = local.project
   pool    = local.pool
@@ -100,6 +104,10 @@ resource "incus_storage_volume" "borgmatic_config" {
 }
 
 resource "incus_storage_volume" "borgmatic_secrets" {
+  lifecycle {
+    prevent_destroy = true
+  }
+
   name    = "borgmatic-secrets"
   project = local.project
   pool    = local.pool
@@ -124,6 +132,10 @@ resource "incus_storage_volume" "borgmatic_secrets" {
 }
 
 resource "incus_storage_volume" "borgmatic_state" {
+  lifecycle {
+    prevent_destroy = true
+  }
+
   name    = "borgmatic-state"
   project = local.project
   pool    = local.pool

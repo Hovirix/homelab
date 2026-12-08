@@ -40,6 +40,10 @@ resource "incus_instance" "vaultwarden" {
 }
 
 resource "incus_storage_volume" "vaultwarden" {
+  lifecycle {
+    prevent_destroy = true
+  }
+
   name    = "vaultwarden"
   project = local.project
   pool    = local.pool

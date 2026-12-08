@@ -68,6 +68,10 @@ resource "incus_instance" "grafana" {
 }
 
 resource "incus_storage_volume" "grafana" {
+  lifecycle {
+    prevent_destroy = true
+  }
+
   name    = "grafana"
   project = local.project
   pool    = local.pool
@@ -82,6 +86,10 @@ resource "incus_storage_volume" "grafana" {
 }
 
 resource "incus_storage_volume" "grafana_config" {
+  lifecycle {
+    prevent_destroy = true
+  }
+
   name    = "grafana-config"
   project = local.project
   pool    = local.pool

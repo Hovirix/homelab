@@ -67,6 +67,10 @@ resource "incus_instance" "paperless" {
 }
 
 resource "incus_storage_volume" "paperless" {
+  lifecycle {
+    prevent_destroy = true
+  }
+
   for_each = local.paperless_paths
   name     = "paperless-${each.key}"
   project  = local.project
@@ -80,6 +84,10 @@ resource "incus_storage_volume" "paperless" {
 }
 
 resource "incus_storage_volume" "paperless_config" {
+  lifecycle {
+    prevent_destroy = true
+  }
+
   name    = "paperless-config"
   project = local.project
   pool    = local.pool

@@ -37,6 +37,10 @@ resource "incus_instance" "openclaw" {
 }
 
 resource "incus_storage_volume" "openclaw_state" {
+  lifecycle {
+    prevent_destroy = true
+  }
+
   name         = "openclaw-state"
   project      = local.project
   pool         = local.pool
@@ -50,6 +54,10 @@ resource "incus_storage_volume" "openclaw_state" {
 }
 
 resource "incus_storage_volume" "openclaw" {
+  lifecycle {
+    prevent_destroy = true
+  }
+
   name    = "openclaw"
   project = local.project
   pool    = local.pool

@@ -78,6 +78,10 @@ resource "incus_instance" "immich_machine_learning" {
 }
 
 resource "incus_storage_volume" "immich" {
+  lifecycle {
+    prevent_destroy = true
+  }
+
   for_each = toset(["immich", "immich-model-cache"])
   name     = each.key
   project  = local.project
@@ -92,6 +96,10 @@ resource "incus_storage_volume" "immich" {
 
 
 resource "incus_storage_volume" "immich_config" {
+  lifecycle {
+    prevent_destroy = true
+  }
+
   name    = "immich-config"
   project = local.project
   pool    = local.pool

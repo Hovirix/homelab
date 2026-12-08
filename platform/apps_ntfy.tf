@@ -40,6 +40,10 @@ resource "incus_instance" "ntfy" {
 }
 
 resource "incus_storage_volume" "ntfy_config" {
+  lifecycle {
+    prevent_destroy = true
+  }
+
   name    = "ntfy-config"
   project = local.project
   pool    = local.pool

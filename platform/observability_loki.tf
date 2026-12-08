@@ -36,6 +36,10 @@ resource "incus_instance" "loki" {
 }
 
 resource "incus_storage_volume" "loki" {
+  lifecycle {
+    prevent_destroy = true
+  }
+
   name    = "loki"
   project = local.project
   pool    = local.pool
@@ -50,6 +54,10 @@ resource "incus_storage_volume" "loki" {
 }
 
 resource "incus_storage_volume" "loki_config" {
+  lifecycle {
+    prevent_destroy = true
+  }
+
   name    = "loki-config"
   project = local.project
   pool    = local.pool

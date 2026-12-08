@@ -41,6 +41,10 @@ resource "incus_instance" "traefik" {
 }
 
 resource "incus_storage_volume" "traefik" {
+  lifecycle {
+    prevent_destroy = true
+  }
+
   name    = "traefik"
   project = local.project
   pool    = local.pool
@@ -52,6 +56,10 @@ resource "incus_storage_volume" "traefik" {
 }
 
 resource "incus_storage_volume" "traefik_config" {
+  lifecycle {
+    prevent_destroy = true
+  }
+
   name    = "traefik-config"
   project = local.project
   pool    = local.pool

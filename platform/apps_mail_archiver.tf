@@ -58,6 +58,10 @@ resource "incus_instance" "mail_archiver" {
 }
 
 resource "incus_storage_volume" "mail_archiver" {
+  lifecycle {
+    prevent_destroy = true
+  }
+
   name    = "mail-archiver"
   project = local.project
   pool    = local.pool
@@ -71,6 +75,10 @@ resource "incus_storage_volume" "mail_archiver" {
 
 
 resource "incus_storage_volume" "mail_archiver_config" {
+  lifecycle {
+    prevent_destroy = true
+  }
+
   name    = "mail-archiver-config"
   project = local.project
   pool    = local.pool

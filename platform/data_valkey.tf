@@ -26,6 +26,10 @@ resource "incus_instance" "valkey" {
 }
 
 resource "incus_storage_volume" "valkey" {
+  lifecycle {
+    prevent_destroy = true
+  }
+
   name    = "valkey"
   project = local.project
   pool    = local.pool
