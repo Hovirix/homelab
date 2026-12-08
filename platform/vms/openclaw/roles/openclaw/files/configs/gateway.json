@@ -2,7 +2,7 @@
   "mode": "local",
   "bind": "lan",
   "publicOrigin": "https://openclaw.hovirix.dev",
-  "trustedProxies": ["10.254.1.0/24"],
+  "trustedProxies": ["10.100.0.12/32"],
   "auth": {
     "mode": "trusted-proxy",
     "trustedProxy": {

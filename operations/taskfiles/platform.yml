@@ -37,6 +37,11 @@ tasks:
         ACTION: destroy
         ARGS: -auto-approve
 
+  configure-openclaw:
+    desc: Configure the OpenClaw VM
+    dir: platform/vms/openclaw
+    cmd: ansible-playbook -i inventory.yml configure.yml
+
   status:
     desc: Show platform instances
     cmd: 'incus list hxlab: --project homelab'

@@ -3,11 +3,21 @@ resource "incus_instance" "openclaw" {
   name     = "openclaw"
   project  = local.project
   profiles = [incus_profile.homelab.name]
-  image    = "images:debian/13/cloud"
+  image    = "images:ubuntu/26.04/desktop"
 
   config = {
-    "limits.cpu"    = "2"
-    "limits.memory" = "4GiB"
+    "limits.cpu"    = "4"
+    "limits.memory" = "8GiB"
+  }
+
+  device {
+    name = "root"
+    type = "disk"
+    properties = {
+      pool = local.pool
+      path = "/"
+      size = "32GiB"
+    }
   }
 
   device {
@@ -20,11 +30,22 @@ resource "incus_instance" "openclaw" {
     name = "data"
     type = "disk"
     properties = {
-      pool     = local.pool
-      source   = incus_storage_volume.openclaw.name
-      path     = "/srv/openclaw"
-      "io.bus" = "virtiofs"
+      pool   = local.pool
+      source = incus_storage_volume.openclaw_state.name
     }
+  }
+}
+
+resource "incus_storage_volume" "openclaw_state" {
+  name         = "openclaw-state"
+  project      = local.project
+  pool         = local.pool
+  content_type = "block"
+
+  config = {
+    size                 = "10GiB"
+    "snapshots.schedule" = "@hourly"
+    "snapshots.expiry"   = "7d"
   }
 }
 

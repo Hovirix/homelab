@@ -1,0 +1,4 @@
+[Desktop Entry]
+Type=Application
+Name=OpenClaw Chromium
+Exec=/snap/bin/chromium --user-data-dir=/home/ubuntu/snap/chromium/common/openclaw-profile --remote-debugging-address=127.0.0.1 --remote-debugging-port=9222 --no-first-run about:blank

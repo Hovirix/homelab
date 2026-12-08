@@ -12,28 +12,28 @@
     }
   },
   "gateway": {
-    "$include": "/etc/openclaw/gateway.json"
+    "$include": "./gateway.json"
   },
   "plugins": {
-    "$include": "/etc/openclaw/plugins.json"
+    "$include": "./plugins.json"
   },
   "memory": {
-    "$include": "/etc/openclaw/memory.json"
+    "$include": "./memory.json"
   },
   "models": {
-    "$include": "/etc/openclaw/models.json"
+    "$include": "./models.json"
   },
   "tools": {
-    "$include": "/etc/openclaw/tools.json"
+    "$include": "./tools.json"
   },
   "browser": {
-    "$include": "/etc/openclaw/browser.json"
+    "$include": "./browser.json"
   },
   "mcp": {
-    "$include": "/etc/openclaw/mcp.json"
+    "$include": "./mcp.json"
   },
   "logging": {
-    "$include": "/etc/openclaw/logging.json"
+    "$include": "./logging.json"
   },
   "talk": {
     "realtime": {

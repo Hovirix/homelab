@@ -1,0 +1,6 @@
+- name: Restart OpenClaw
+  ansible.builtin.systemd_service:
+    name: openclaw-gateway.service
+    daemon_reload: true
+    state: restarted
+  when: not ansible_check_mode

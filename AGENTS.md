@@ -7,7 +7,7 @@ HX Lab is a desired-state homelab repository treated as production.
 - `infrastructure/` manages infrastructure.
 - `infrastructure/incusos/` contains IncusOS installation seeds.
 - `platform/` manages native Incus workloads and their files.
-- `platform/ansible/` contains guest provisioning playbooks.
+- `platform/vms/` contains guest provisioning playbooks.
 - `operations/` contains Task workflows and worker scripts.
 - `secrets/` contains encrypted production secrets.
 

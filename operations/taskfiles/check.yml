@@ -38,7 +38,7 @@ tasks:
 
   lint:ansible:
     internal: true
-    cmd: ansible-lint -q platform/ansible/configure-openclaw.yml
+    cmd: ansible-lint -q platform/vms/openclaw/configure.yml
 
   lint:tofu:
     internal: true
