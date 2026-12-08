@@ -9,6 +9,8 @@ resource "incus_instance" "grafana" {
   image    = "docker:grafana/grafana:13.3.2@sha256:81556409ba48b2b922e0adb69a2511337d8ba7578f11962eefa6149a2d815101"
 
   config = {
+    "limits.cpu"                                                   = "2"
+    "limits.memory"                                                = "1GiB"
     "environment.NTFY_GRAFANA_TOKEN"                               = var.ntfy_grafana_token
     "environment.HETZNER_STORAGE_METRICS_TOKEN"                    = var.hetzner_storage_metrics_token
     "environment.GF_PATHS_PROVISIONING"                            = "/etc/homelab/provisioning"

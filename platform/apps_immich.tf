@@ -9,6 +9,8 @@ resource "incus_instance" "immich" {
   image    = "ghcr:immich-app/immich-server:v3.3.6@sha256:e1981983b1c13f6024b57d72e7ecae3342eed1581201ab09fb248932d86c593a"
 
   config = {
+    "limits.cpu"                           = "4"
+    "limits.memory"                        = "4GiB"
     "environment.DB_HOSTNAME"              = "postgres.homelab.internal"
     "environment.DB_USERNAME"              = "immich"
     "environment.DB_DATABASE_NAME"         = "immich"
@@ -57,7 +59,11 @@ resource "incus_instance" "immich_machine_learning" {
   project  = local.project
   profiles = [incus_profile.homelab.name]
   image    = "ghcr:immich-app/immich-machine-learning:v3.3.6@sha256:14367bfb374b8576ddf49abd67c5ca0190a4c7fcf6303cdad65d7f7bf1a50bc2"
-  config   = { "environment.MACHINE_LEARNING_MODEL_REVISION" = "v2" }
+  config = {
+    "limits.cpu"                                  = "4"
+    "limits.memory"                               = "4GiB"
+    "environment.MACHINE_LEARNING_MODEL_REVISION" = "v2"
+  }
 
   device {
     name       = "eth0"

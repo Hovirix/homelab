@@ -7,6 +7,8 @@ resource "incus_instance" "traefik" {
   image    = "docker:library/traefik:v3.8@sha256:00c9734983e74ae35a1fc18eaee9e9da13f3dde95c4e45b3b8c3b60e0dbd2d17"
 
   config = {
+    "limits.cpu"                   = "2"
+    "limits.memory"                = "512MiB"
     "environment.CF_DNS_API_TOKEN" = var.traefik_cf_dns_api_token
     "oci.gid"                      = "984"
   }

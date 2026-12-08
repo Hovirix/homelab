@@ -5,7 +5,11 @@ resource "incus_instance" "valkey" {
   project  = local.project
   profiles = [incus_profile.homelab.name]
   image    = "docker:valkey/valkey:9.2.1-alpine@sha256:89a978dab433c98ba6dfcd06cb94a8adb57ccc465306d35e4e03bd3ce5083b66"
-  config   = { "oci.entrypoint" = "docker-entrypoint.sh valkey-server --appendonly yes" }
+  config = {
+    "limits.cpu"     = "1"
+    "limits.memory"  = "1GiB"
+    "oci.entrypoint" = "docker-entrypoint.sh valkey-server --appendonly yes"
+  }
 
   device {
     name       = "eth0"

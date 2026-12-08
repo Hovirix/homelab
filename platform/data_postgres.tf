@@ -7,6 +7,8 @@ resource "incus_instance" "postgres" {
   image    = "ghcr:hovirix/postgres:18.7@sha256:1e27e239b6897e50bbb62a7bcae667e01f51e894dccb207cdbffae16d826d06f"
 
   config = {
+    "limits.cpu"                                  = "4"
+    "limits.memory"                               = "4GiB"
     "environment.PGDATA"                          = "/var/lib/postgresql/data/pgdata"
     "environment.POSTGRES_PASSWORD"               = var.postgres_superuser_password
     "environment.POSTGRES_AUTHENTIK_PASSWORD"     = var.postgres_authentik_password

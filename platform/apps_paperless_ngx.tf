@@ -13,6 +13,8 @@ resource "incus_instance" "paperless" {
   image    = "ghcr:paperless-ngx/paperless-ngx:3.5.1@sha256:8508853b8a0f8394074260957d0be186c8c64f346973b24a7583de4580f306b9"
 
   config = {
+    "limits.cpu"                           = "2"
+    "limits.memory"                        = "3GiB"
     "environment.PAPERLESS_URL"            = "https://paperless.hovirix.dev"
     "environment.PAPERLESS_ENABLE_FLOWER"  = "1"
     "environment.PAPERLESS_ADMIN_USER"     = var.paperless_admin_user

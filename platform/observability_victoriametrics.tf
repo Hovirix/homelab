@@ -5,7 +5,11 @@ resource "incus_instance" "victoriametrics" {
   project  = local.project
   profiles = [incus_profile.homelab.name]
   image    = "docker:victoriametrics/victoria-metrics:v1.157.0@sha256:322a7a92fdcc269280e9c38af94c83bc76827a31b792acbc60e44394e7f29c20"
-  config   = { "oci.entrypoint" = "/victoria-metrics-prod -storageDataPath=/victoria-metrics-data -retentionPeriod=90d" }
+  config = {
+    "limits.cpu"     = "2"
+    "limits.memory"  = "2GiB"
+    "oci.entrypoint" = "/victoria-metrics-prod -storageDataPath=/victoria-metrics-data -retentionPeriod=90d"
+  }
 
   device {
     name       = "eth0"

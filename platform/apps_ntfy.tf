@@ -9,6 +9,8 @@ resource "incus_instance" "ntfy" {
   image    = "docker:binwiederhier/ntfy:v2.38.3@sha256:874299b207a9815e7a0cf551b3a094241db7604fa2d274bbd86f569154b6ea51"
 
   config = {
+    "limits.cpu"                              = "1"
+    "limits.memory"                           = "256MiB"
     "oci.entrypoint"                          = "ntfy serve"
     "oci.uid"                                 = "1000"
     "oci.gid"                                 = "1000"

@@ -9,6 +9,8 @@ resource "incus_instance" "miniflux" {
   image    = "ghcr:miniflux/miniflux:2.3.6@sha256:80e9be0525e4aa9f73af94eeead7aa95bbbde719539ca0622ff9c344c6c7e4bf"
 
   config = {
+    "limits.cpu"                                 = "1"
+    "limits.memory"                              = "256MiB"
     "environment.BASE_URL"                       = "https://miniflux.hovirix.dev"
     "environment.LISTEN_ADDR"                    = "0.0.0.0:8080"
     "environment.METRICS_COLLECTOR"              = "1"

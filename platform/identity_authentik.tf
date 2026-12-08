@@ -23,6 +23,8 @@ resource "incus_instance" "authentik" {
   profiles = [incus_profile.homelab.name]
   image    = local.authentik_image
   config = merge(local.authentik_config, {
+    "limits.cpu"                               = "2"
+    "limits.memory"                            = "2GiB"
     "oci.entrypoint"                           = "dumb-init -- ak server"
     "environment.AUTHENTIK_OUTPOSTS__DISCOVER" = "false"
   })
@@ -66,6 +68,8 @@ resource "incus_instance" "authentik_worker" {
   profiles = [incus_profile.homelab.name]
   image    = local.authentik_image
   config = merge(local.authentik_config, {
+    "limits.cpu"                               = "2"
+    "limits.memory"                            = "2GiB"
     "oci.entrypoint"                           = "dumb-init -- ak worker"
     "environment.AUTHENTIK_OUTPOSTS__DISCOVER" = "false"
     "environment.NTFY_AUTHENTIK_TOKEN"         = var.ntfy_authentik_token
