@@ -9,8 +9,8 @@ tasks:
     internal: true
     dir: platform
     cmds:
-      - secretspec run -P production -S opentofu -- tofu init -input=false -lockfile=readonly -reconfigure
-      - secretspec run -P production -S opentofu -- tofu {{.ACTION}} -input=false {{.ARGS | default ""}}
+      - secretspec run -P production -S platform -- tofu init -input=false -lockfile=readonly -reconfigure
+      - secretspec run -P production -S platform -- tofu {{.ACTION}} -input=false {{.ARGS | default ""}}
 
   plan:
     desc: Preview platform changes

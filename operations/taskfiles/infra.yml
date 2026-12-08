@@ -44,14 +44,12 @@ tasks:
   tofu:
     internal: true
     dir: infrastructure/{{.STACK}}
-    vars:
-      SERVICE: '{{if eq .STACK "tailscale"}}tailscale{{else}}opentofu{{end}}'
     env:
       TF_DATA_DIR: "{{.ROOT_DIR}}/.artifacts/tofu/{{.STACK}}"
     cmds:
       - mkdir -p -- "$TF_DATA_DIR"
-      - secretspec run -P production -S {{.SERVICE}} -- tofu init -input=false -lockfile=readonly >/dev/null
-      - secretspec run -P production -S {{.SERVICE}} -- tofu {{.ACTION}} -input=false {{.ARGS}}
+      - secretspec run -P production -S infrastructure -- tofu init -input=false -lockfile=readonly >/dev/null
+      - secretspec run -P production -S infrastructure -- tofu {{.ACTION}} -input=false {{.ARGS}}
 
   plan:
     desc: Preview infrastructure changes
