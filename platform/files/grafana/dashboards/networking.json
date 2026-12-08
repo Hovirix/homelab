@@ -1,12 +1,15 @@
 {
   "uid": "homelab-networking",
   "title": "Networking",
-  "version": 19,
+  "version": 20,
   "schemaVersion": 39,
   "editable": false,
   "timezone": "browser",
   "refresh": "30s",
-  "time": { "from": "now-6h", "to": "now" },
+  "time": {
+    "from": "now-24h",
+    "to": "now"
+  },
   "description": "OpenWrt connectivity, network traffic and Wi-Fi. Internet and AdGuard probes run from native Alloy. Missing telemetry is unknown.",
   "tags": ["network", "openwrt"],
   "templating": {
@@ -18,7 +21,10 @@
         "query": "Primary : openwrt",
         "multi": false,
         "includeAll": false,
-        "current": { "text": "Primary", "value": "openwrt" }
+        "current": {
+          "text": "Primary",
+          "value": "openwrt"
+        }
       },
       {
         "name": "network",
@@ -28,7 +34,10 @@
         "multi": true,
         "includeAll": true,
         "allValue": ".+",
-        "current": { "text": "All", "value": "$__all" }
+        "current": {
+          "text": "All",
+          "value": "$__all"
+        }
       },
       {
         "name": "radio",
@@ -38,7 +47,10 @@
         "multi": true,
         "includeAll": true,
         "allValue": ".+",
-        "current": { "text": "All", "value": "$__all" }
+        "current": {
+          "text": "All",
+          "value": "$__all"
+        }
       },
       {
         "name": "datasource",
@@ -46,18 +58,439 @@
         "type": "datasource",
         "query": "prometheus",
         "regex": "/^metrics$/",
-        "current": { "text": "metrics", "value": "metrics" }
+        "current": {
+          "text": "metrics",
+          "value": "metrics"
+        }
       }
     ]
   },
   "panels": [
     {
+      "id": 19,
+      "type": "row",
+      "title": "Router",
+      "gridPos": {
+        "x": 0,
+        "y": 0,
+        "w": 24,
+        "h": 1
+      },
+      "collapsed": false,
+      "panels": []
+    },
+    {
+      "id": 20,
+      "type": "stat",
+      "title": "Uptime",
+      "gridPos": {
+        "x": 0,
+        "y": 1,
+        "w": 8,
+        "h": 3
+      },
+      "transparent": false,
+      "datasource": {
+        "type": "prometheus",
+        "uid": "$datasource"
+      },
+      "targets": [
+        {
+          "refId": "A",
+          "expr": "max((time() - node_boot_time_seconds{job=\"openwrt\",node=\"$router\"}) and (time() - timestamp(node_boot_time_seconds{job=\"openwrt\",node=\"$router\"}) < 120))",
+          "instant": true,
+          "range": false
+        }
+      ],
+      "fieldConfig": {
+        "defaults": {
+          "noValue": "N/A",
+          "unit": "s",
+          "color": {
+            "mode": "fixed",
+            "fixedColor": "#73BF69"
+          },
+          "mappings": [
+            {
+              "type": "value",
+              "options": {
+                "-1": {
+                  "text": "Down",
+                  "color": "#F2495C"
+                }
+              }
+            },
+            {
+              "type": "special",
+              "options": {
+                "match": "null",
+                "result": {
+                  "text": "N/A",
+                  "color": "#8E8E8E"
+                }
+              }
+            }
+          ]
+        },
+        "overrides": []
+      },
+      "options": {
+        "reduceOptions": {
+          "calcs": ["lastNotNull"],
+          "fields": "",
+          "values": false
+        },
+        "orientation": "horizontal",
+        "textMode": "value",
+        "colorMode": "value",
+        "graphMode": "none",
+        "justifyMode": "center",
+        "showPercentChange": false,
+        "text": {
+          "valueSize": 32
+        }
+      }
+    },
+    {
+      "id": 21,
+      "type": "stat",
+      "title": "CPU",
+      "gridPos": {
+        "x": 8,
+        "y": 1,
+        "w": 8,
+        "h": 3
+      },
+      "transparent": false,
+      "datasource": {
+        "type": "prometheus",
+        "uid": "$datasource"
+      },
+      "targets": [
+        {
+          "refId": "A",
+          "expr": "100 * (1 - avg(rate(node_cpu_seconds_total{job=\"openwrt\",node=\"$router\",mode=\"idle\"}[$__rate_interval]) and (time() - timestamp(node_cpu_seconds_total{job=\"openwrt\",node=\"$router\",mode=\"idle\"}) < 120)))",
+          "instant": false,
+          "range": true
+        }
+      ],
+      "fieldConfig": {
+        "defaults": {
+          "noValue": "N/A",
+          "unit": "percent",
+          "decimals": 1,
+          "min": 0,
+          "max": 100,
+          "color": {
+            "mode": "thresholds"
+          },
+          "thresholds": {
+            "mode": "absolute",
+            "steps": [
+              {
+                "color": "#5794F2",
+                "value": null
+              },
+              {
+                "color": "#FADE2A",
+                "value": 80
+              },
+              {
+                "color": "#F2495C",
+                "value": 95
+              }
+            ]
+          }
+        },
+        "overrides": []
+      },
+      "options": {
+        "reduceOptions": {
+          "calcs": ["lastNotNull"],
+          "fields": "",
+          "values": false
+        },
+        "orientation": "horizontal",
+        "textMode": "value",
+        "colorMode": "value",
+        "graphMode": "area",
+        "justifyMode": "center",
+        "showPercentChange": false,
+        "text": {
+          "valueSize": 32
+        }
+      }
+    },
+    {
+      "id": 22,
+      "type": "stat",
+      "title": "RAM",
+      "gridPos": {
+        "x": 16,
+        "y": 1,
+        "w": 8,
+        "h": 3
+      },
+      "transparent": false,
+      "datasource": {
+        "type": "prometheus",
+        "uid": "$datasource"
+      },
+      "targets": [
+        {
+          "refId": "A",
+          "expr": "100 * (1 - max without (collector) (node_memory_MemAvailable_bytes{job=\"openwrt\",node=\"$router\"} and (time() - timestamp(node_memory_MemAvailable_bytes{job=\"openwrt\",node=\"$router\"}) < 120)) / max without (collector) (node_memory_MemTotal_bytes{job=\"openwrt\",node=\"$router\"}))",
+          "instant": false,
+          "range": true
+        }
+      ],
+      "fieldConfig": {
+        "defaults": {
+          "noValue": "N/A",
+          "unit": "percent",
+          "decimals": 1,
+          "min": 0,
+          "max": 100,
+          "color": {
+            "mode": "thresholds"
+          },
+          "thresholds": {
+            "mode": "absolute",
+            "steps": [
+              {
+                "color": "#B877D9",
+                "value": null
+              },
+              {
+                "color": "#FADE2A",
+                "value": 80
+              },
+              {
+                "color": "#F2495C",
+                "value": 95
+              }
+            ]
+          }
+        },
+        "overrides": []
+      },
+      "options": {
+        "reduceOptions": {
+          "calcs": ["lastNotNull"],
+          "fields": "",
+          "values": false
+        },
+        "orientation": "horizontal",
+        "textMode": "value",
+        "colorMode": "value",
+        "graphMode": "area",
+        "justifyMode": "center",
+        "showPercentChange": false,
+        "text": {
+          "valueSize": 32
+        }
+      }
+    },
+    {
+      "id": 23,
+      "type": "timeseries",
+      "title": "CPU history",
+      "gridPos": {
+        "x": 0,
+        "y": 4,
+        "w": 12,
+        "h": 7
+      },
+      "transparent": false,
+      "datasource": {
+        "type": "prometheus",
+        "uid": "$datasource"
+      },
+      "targets": [
+        {
+          "refId": "A",
+          "expr": "100 * (1 - avg(rate(node_cpu_seconds_total{job=\"openwrt\",node=\"$router\",mode=\"idle\"}[$__rate_interval]) and (time() - timestamp(node_cpu_seconds_total{job=\"openwrt\",node=\"$router\",mode=\"idle\"}) < 120)))",
+          "instant": false,
+          "range": true,
+          "legendFormat": "CPU"
+        }
+      ],
+      "fieldConfig": {
+        "defaults": {
+          "noValue": "N/A",
+          "unit": "percent",
+          "decimals": 1,
+          "min": 0,
+          "max": 100,
+          "color": {
+            "mode": "fixed",
+            "fixedColor": "#5794F2"
+          },
+          "thresholds": {
+            "mode": "absolute",
+            "steps": [
+              {
+                "color": "#5794F2",
+                "value": null
+              },
+              {
+                "color": "#FADE2A",
+                "value": 80
+              },
+              {
+                "color": "#F2495C",
+                "value": 95
+              }
+            ]
+          },
+          "custom": {
+            "drawStyle": "line",
+            "lineInterpolation": "linear",
+            "lineWidth": 1,
+            "fillOpacity": 10,
+            "gradientMode": "none",
+            "showPoints": "never",
+            "spanNulls": false,
+            "stacking": {
+              "mode": "none"
+            },
+            "scaleDistribution": {
+              "type": "linear"
+            },
+            "thresholdsStyle": {
+              "mode": "off"
+            }
+          }
+        },
+        "overrides": []
+      },
+      "options": {
+        "tooltip": {
+          "mode": "multi",
+          "sort": "none"
+        },
+        "legend": {
+          "showLegend": true,
+          "displayMode": "table",
+          "placement": "bottom",
+          "calcs": ["last", "max"]
+        }
+      }
+    },
+    {
+      "id": 24,
+      "type": "timeseries",
+      "title": "RAM history",
+      "gridPos": {
+        "x": 12,
+        "y": 4,
+        "w": 12,
+        "h": 7
+      },
+      "transparent": false,
+      "datasource": {
+        "type": "prometheus",
+        "uid": "$datasource"
+      },
+      "targets": [
+        {
+          "refId": "A",
+          "expr": "100 * (1 - max without (collector) (node_memory_MemAvailable_bytes{job=\"openwrt\",node=\"$router\"} and (time() - timestamp(node_memory_MemAvailable_bytes{job=\"openwrt\",node=\"$router\"}) < 120)) / max without (collector) (node_memory_MemTotal_bytes{job=\"openwrt\",node=\"$router\"}))",
+          "instant": false,
+          "range": true,
+          "legendFormat": "RAM"
+        }
+      ],
+      "fieldConfig": {
+        "defaults": {
+          "noValue": "N/A",
+          "unit": "percent",
+          "decimals": 1,
+          "min": 0,
+          "max": 100,
+          "color": {
+            "mode": "fixed",
+            "fixedColor": "#B877D9"
+          },
+          "thresholds": {
+            "mode": "absolute",
+            "steps": [
+              {
+                "color": "#B877D9",
+                "value": null
+              },
+              {
+                "color": "#FADE2A",
+                "value": 80
+              },
+              {
+                "color": "#F2495C",
+                "value": 95
+              }
+            ]
+          },
+          "custom": {
+            "drawStyle": "line",
+            "lineInterpolation": "linear",
+            "lineWidth": 1,
+            "fillOpacity": 10,
+            "gradientMode": "none",
+            "showPoints": "never",
+            "spanNulls": false,
+            "stacking": {
+              "mode": "none"
+            },
+            "scaleDistribution": {
+              "type": "linear"
+            },
+            "thresholdsStyle": {
+              "mode": "off"
+            }
+          }
+        },
+        "overrides": []
+      },
+      "options": {
+        "tooltip": {
+          "mode": "multi",
+          "sort": "none"
+        },
+        "legend": {
+          "showLegend": true,
+          "displayMode": "table",
+          "placement": "bottom",
+          "calcs": ["last", "max"]
+        }
+      }
+    },
+    {
+      "id": 25,
+      "type": "row",
+      "title": "Connectivity and Wi-Fi",
+      "gridPos": {
+        "x": 0,
+        "y": 11,
+        "w": 24,
+        "h": 1
+      },
+      "collapsed": false,
+      "panels": []
+    },
+    {
       "id": 9,
       "type": "state-timeline",
       "title": "Internet & DNS checks",
-      "gridPos": { "x": 0, "y": 0, "w": 24, "h": 6 },
+      "gridPos": {
+        "x": 0,
+        "y": 12,
+        "w": 24,
+        "h": 6
+      },
       "description": "Individual latest outcomes, every 30s, per required target; any fresh collector succeeds = OK, none succeed = FAIL, missing/stale = UNKNOWN. Expected targets are explicitly enumerated from Alloy configuration so vanished targets remain visible. Probes run from Alloy on Incus. Nulls are not connected. DNS tests check expected answers, not just reachability.",
-      "datasource": { "type": "prometheus", "uid": "${datasource}" },
+      "datasource": {
+        "type": "prometheus",
+        "uid": "${datasource}"
+      },
       "targets": [
         {
           "refId": "A",
@@ -68,8 +501,12 @@
       "options": {
         "mergeValues": true,
         "showValue": "never",
-        "tooltip": { "mode": "single" },
-        "legend": { "showLegend": false }
+        "tooltip": {
+          "mode": "single"
+        },
+        "legend": {
+          "showLegend": false
+        }
       },
       "fieldConfig": {
         "defaults": {
@@ -78,49 +515,189 @@
             {
               "type": "value",
               "options": {
-                "-1": { "text": "UNKNOWN", "color": "gray" },
-                "0": { "text": "FAIL", "color": "red" },
-                "1": { "text": "OK", "color": "green" }
+                "-1": {
+                  "text": "UNKNOWN",
+                  "color": "gray"
+                },
+                "0": {
+                  "text": "FAIL",
+                  "color": "red"
+                },
+                "1": {
+                  "text": "OK",
+                  "color": "green"
+                }
               }
             }
           ],
-          "custom": { "spanNulls": false }
+          "custom": {
+            "spanNulls": false
+          }
         },
         "overrides": [
           {
-            "matcher": { "id": "byName", "options": "Cloudflare" },
+            "matcher": {
+              "id": "byName",
+              "options": "Cloudflare"
+            },
             "properties": [
-              { "id": "displayName", "value": "Internet · Cloudflare" }
+              {
+                "id": "displayName",
+                "value": "Internet · Cloudflare"
+              }
             ]
           },
           {
-            "matcher": { "id": "byName", "options": "Quad9" },
-            "properties": [{ "id": "displayName", "value": "Internet · Quad9" }]
+            "matcher": {
+              "id": "byName",
+              "options": "Quad9"
+            },
+            "properties": [
+              {
+                "id": "displayName",
+                "value": "Internet · Quad9"
+              }
+            ]
           },
           {
             "matcher": {
               "id": "byName",
               "options": "AdGuard public resolution"
             },
-            "properties": [{ "id": "displayName", "value": "DNS · Public" }]
+            "properties": [
+              {
+                "id": "displayName",
+                "value": "DNS · Public"
+              }
+            ]
           },
           {
             "matcher": {
               "id": "byName",
               "options": "AdGuard internal rewrite"
             },
-            "properties": [{ "id": "displayName", "value": "DNS · Internal" }]
+            "properties": [
+              {
+                "id": "displayName",
+                "value": "DNS · Internal"
+              }
+            ]
           }
         ]
-      }
+      },
+      "transparent": false
+    },
+    {
+      "id": 7,
+      "type": "timeseries",
+      "title": "Internet latency",
+      "gridPos": {
+        "x": 0,
+        "y": 18,
+        "w": 24,
+        "h": 7
+      },
+      "description": "ICMP round-trip time to each target, averaged across successful fresh Alloy probes. Failures are gaps, not zero; this does not measure client latency.",
+      "datasource": {
+        "type": "prometheus",
+        "uid": "${datasource}"
+      },
+      "targets": [
+        {
+          "refId": "A",
+          "expr": "1000 * avg by (probe_target) ((probe_icmp_duration_seconds{job=\"network_probe\",node=\"$router\",kind=\"internet\",phase=\"rtt\"} and (time() - timestamp(probe_icmp_duration_seconds{job=\"network_probe\",node=\"$router\",kind=\"internet\",phase=\"rtt\"}) < 120)) and on (probe_target) (probe_success{job=\"network_probe\",node=\"$router\",kind=\"internet\"} == 1 and (time() - timestamp(probe_success{job=\"network_probe\",node=\"$router\",kind=\"internet\"}) < 120)))",
+          "legendFormat": "{{probe_target}}"
+        }
+      ],
+      "options": {
+        "tooltip": {
+          "mode": "multi",
+          "sort": "none"
+        },
+        "legend": {
+          "showLegend": true,
+          "displayMode": "table",
+          "placement": "bottom",
+          "calcs": ["last", "max"]
+        }
+      },
+      "fieldConfig": {
+        "defaults": {
+          "unit": "ms",
+          "min": 0,
+          "noValue": "UNKNOWN",
+          "color": {
+            "mode": "palette-classic-by-name"
+          },
+          "custom": {
+            "drawStyle": "line",
+            "lineWidth": 1,
+            "fillOpacity": 10,
+            "spanNulls": false,
+            "stacking": {
+              "mode": "none"
+            },
+            "lineInterpolation": "linear",
+            "gradientMode": "none",
+            "showPoints": "never",
+            "scaleDistribution": {
+              "type": "linear"
+            },
+            "thresholdsStyle": {
+              "mode": "off"
+            }
+          }
+        },
+        "overrides": [
+          {
+            "matcher": {
+              "id": "byName",
+              "options": "Cloudflare"
+            },
+            "properties": [
+              {
+                "id": "color",
+                "value": {
+                  "mode": "fixed",
+                  "fixedColor": "blue"
+                }
+              }
+            ]
+          },
+          {
+            "matcher": {
+              "id": "byName",
+              "options": "Quad9"
+            },
+            "properties": [
+              {
+                "id": "color",
+                "value": {
+                  "mode": "fixed",
+                  "fixedColor": "orange"
+                }
+              }
+            ]
+          }
+        ]
+      },
+      "transparent": false
     },
     {
       "id": 12,
       "type": "timeseries",
       "title": "WAN traffic",
-      "gridPos": { "x": 0, "y": 13, "w": 12, "h": 8 },
+      "gridPos": {
+        "x": 0,
+        "y": 25,
+        "w": 12,
+        "h": 8
+      },
       "description": "One accounting boundary: physical WAN eth1; never summed with VLAN/tunnel counters. 30s scrapes, 120s freshness gate; rate over $__rate_interval handles resets, ×8 converts bytes/s to bits/s. Hardware-offloaded traffic may be missing. RX download and TX upload both positive. Network filter cannot hide WAN.",
-      "datasource": { "type": "prometheus", "uid": "${datasource}" },
+      "datasource": {
+        "type": "prometheus",
+        "uid": "${datasource}"
+      },
       "targets": [
         {
           "refId": "A",
@@ -134,59 +711,100 @@
         }
       ],
       "options": {
-        "tooltip": { "mode": "multi", "sort": "desc" },
+        "tooltip": {
+          "mode": "multi",
+          "sort": "none"
+        },
         "legend": {
+          "showLegend": true,
           "displayMode": "table",
           "placement": "bottom",
-          "calcs": ["last"]
+          "calcs": ["last", "max"]
         }
       },
       "fieldConfig": {
         "defaults": {
           "unit": "bps",
           "min": 0,
-          "color": { "mode": "palette-classic-by-name" },
+          "color": {
+            "mode": "palette-classic-by-name"
+          },
           "custom": {
             "drawStyle": "line",
-            "lineWidth": 2,
+            "lineWidth": 1,
             "fillOpacity": 10,
             "spanNulls": false,
-            "stacking": { "mode": "none" }
+            "stacking": {
+              "mode": "none"
+            },
+            "lineInterpolation": "linear",
+            "gradientMode": "none",
+            "showPoints": "never",
+            "scaleDistribution": {
+              "type": "linear"
+            },
+            "thresholdsStyle": {
+              "mode": "off"
+            }
           }
         },
         "overrides": [
           {
-            "matcher": { "id": "byName", "options": "Download" },
+            "matcher": {
+              "id": "byName",
+              "options": "Download"
+            },
             "properties": [
               {
                 "id": "color",
-                "value": { "mode": "fixed", "fixedColor": "blue" }
+                "value": {
+                  "mode": "fixed",
+                  "fixedColor": "#5794F2"
+                }
               }
             ]
           },
           {
-            "matcher": { "id": "byName", "options": "Upload" },
+            "matcher": {
+              "id": "byName",
+              "options": "Upload"
+            },
             "properties": [
               {
                 "id": "color",
-                "value": { "mode": "fixed", "fixedColor": "orange" }
+                "value": {
+                  "mode": "fixed",
+                  "fixedColor": "#56A3A6"
+                }
               },
               {
                 "id": "custom.lineStyle",
-                "value": { "fill": "dash", "dash": [6, 4] }
+                "value": {
+                  "fill": "dash",
+                  "dash": [6, 4]
+                }
               }
             ]
           }
         ]
-      }
+      },
+      "transparent": false
     },
     {
       "id": 13,
       "type": "timeseries",
       "title": "VLAN traffic",
-      "gridPos": { "x": 12, "y": 13, "w": 12, "h": 8 },
+      "gridPos": {
+        "x": 12,
+        "y": 25,
+        "w": 12,
+        "h": 8
+      },
       "description": "Only each VLAN L3 interface, from netlab network→l3_device metadata, selected Network. 30s scrapes; rate before deduplication, ×8 bits/s. Router-perspective RX/TX, not same-VLAN visibility. Never add physical, bridge and VLAN counters. Metadata changes may cause gaps. Cyberlab is observed passively; no egress probes are sent from it.",
-      "datasource": { "type": "prometheus", "uid": "${datasource}" },
+      "datasource": {
+        "type": "prometheus",
+        "uid": "${datasource}"
+      },
       "targets": [
         {
           "refId": "A",
@@ -200,100 +818,100 @@
         }
       ],
       "options": {
-        "tooltip": { "mode": "multi", "sort": "desc" },
+        "tooltip": {
+          "mode": "multi",
+          "sort": "none"
+        },
         "legend": {
+          "showLegend": true,
           "displayMode": "table",
           "placement": "bottom",
-          "calcs": ["last"]
+          "calcs": ["last", "max"]
         }
       },
       "fieldConfig": {
         "defaults": {
           "unit": "bps",
           "min": 0,
-          "color": { "mode": "palette-classic-by-name" },
+          "color": {
+            "mode": "palette-classic-by-name"
+          },
           "custom": {
             "drawStyle": "line",
-            "lineWidth": 2,
-            "fillOpacity": 0,
+            "lineWidth": 1,
+            "fillOpacity": 10,
             "spanNulls": false,
-            "stacking": { "mode": "none" }
+            "stacking": {
+              "mode": "none"
+            },
+            "lineInterpolation": "linear",
+            "gradientMode": "none",
+            "showPoints": "never",
+            "scaleDistribution": {
+              "type": "linear"
+            },
+            "thresholdsStyle": {
+              "mode": "off"
+            }
           }
         },
         "overrides": [
           {
-            "matcher": { "id": "byRegexp", "options": "/^vlan10 \\//" },
+            "matcher": {
+              "id": "byRegexp",
+              "options": "/TX$/"
+            },
             "properties": [
               {
                 "id": "color",
-                "value": { "mode": "fixed", "fixedColor": "blue" }
-              }
-            ]
-          },
-          {
-            "matcher": { "id": "byRegexp", "options": "/^vlan20 \\//" },
-            "properties": [
-              {
-                "id": "color",
-                "value": { "mode": "fixed", "fixedColor": "orange" }
-              }
-            ]
-          },
-          {
-            "matcher": { "id": "byRegexp", "options": "/^vlan30 \\//" },
-            "properties": [
-              {
-                "id": "color",
-                "value": { "mode": "fixed", "fixedColor": "purple" }
-              }
-            ]
-          },
-          {
-            "matcher": { "id": "byRegexp", "options": "/^vlan40 \\//" },
-            "properties": [
-              {
-                "id": "color",
-                "value": { "mode": "fixed", "fixedColor": "cyan" }
-              }
-            ]
-          },
-          {
-            "matcher": { "id": "byRegexp", "options": "/^vlan50 \\//" },
-            "properties": [
-              {
-                "id": "color",
-                "value": { "mode": "fixed", "fixedColor": "yellow" }
-              }
-            ]
-          },
-          {
-            "matcher": { "id": "byRegexp", "options": "/^vlan60 \\//" },
-            "properties": [
-              {
-                "id": "color",
-                "value": { "mode": "fixed", "fixedColor": "red" }
-              }
-            ]
-          },
-          {
-            "matcher": { "id": "byRegexp", "options": "/TX$/" },
-            "properties": [
+                "value": {
+                  "mode": "fixed",
+                  "fixedColor": "#56A3A6"
+                }
+              },
               {
                 "id": "custom.lineStyle",
-                "value": { "fill": "dash", "dash": [6, 4] }
+                "value": {
+                  "fill": "dash",
+                  "dash": [6, 4]
+                }
+              }
+            ]
+          },
+          {
+            "matcher": {
+              "id": "byRegexp",
+              "options": "/RX$/"
+            },
+            "properties": [
+              {
+                "id": "color",
+                "value": {
+                  "mode": "fixed",
+                  "fixedColor": "#5794F2"
+                }
               }
             ]
           }
         ]
-      }
+      },
+      "transparent": false
     },
     {
       "id": 14,
       "type": "table",
       "title": "Networks",
-      "gridPos": { "x": 0, "y": 21, "w": 24, "h": 10 },
+      "gridPos": {
+        "x": 0,
+        "y": 33,
+        "w": 24,
+        "h": 10
+      },
       "description": "Expected wan, wan6 and VLANs from netlab 583adcb remain visible when absent (UNKNOWN). Selected Network filters table rows. 30s netifd state/uptime; 120s freshness gate. Interface state is not Internet health. Rates use each network's L3 device only, ×8 for bits/s; errors/drops events/s. Missing counters remain UNKNOWN. Metadata column Device may be absent when its source fails.",
-      "datasource": { "type": "prometheus", "uid": "${datasource}" },
+      "datasource": {
+        "type": "prometheus",
+        "uid": "${datasource}"
+      },
       "targets": [
         {
           "refId": "A",
@@ -355,7 +973,10 @@
       "transformations": [
         {
           "id": "joinByField",
-          "options": { "byField": "network", "mode": "outerTabular" }
+          "options": {
+            "byField": "network",
+            "mode": "outerTabular"
+          }
         },
         {
           "id": "filterByValue",
@@ -377,7 +998,14 @@
         },
         {
           "id": "sortBy",
-          "options": { "sort": [{ "field": "order", "desc": false }] }
+          "options": {
+            "sort": [
+              {
+                "field": "order",
+                "desc": false
+              }
+            ]
+          }
         },
         {
           "id": "filterByValue",
@@ -389,7 +1017,9 @@
                 "fieldName": "network",
                 "config": {
                   "id": "regex",
-                  "options": { "value": "^(${network:regex})$" }
+                  "options": {
+                    "value": "^(${network:regex})$"
+                  }
                 }
               }
             ]
@@ -442,25 +1072,49 @@
         "showHeader": true,
         "enablePagination": false,
         "cellHeight": "sm",
-        "footer": { "show": false },
+        "footer": {
+          "show": false
+        },
         "sortBy": []
       },
       "fieldConfig": {
-        "defaults": { "noValue": "UNKNOWN", "custom": { "filterable": true } },
+        "defaults": {
+          "noValue": "UNKNOWN",
+          "custom": {
+            "filterable": true
+          }
+        },
         "overrides": [
           {
-            "matcher": { "id": "byName", "options": "State" },
+            "matcher": {
+              "id": "byName",
+              "options": "State"
+            },
             "properties": [
-              { "id": "custom.cellOptions", "value": { "type": "color-text" } },
+              {
+                "id": "custom.cellOptions",
+                "value": {
+                  "type": "color-text"
+                }
+              },
               {
                 "id": "mappings",
                 "value": [
                   {
                     "type": "value",
                     "options": {
-                      "-1": { "text": "UNKNOWN", "color": "gray" },
-                      "0": { "text": "DOWN", "color": "red" },
-                      "1": { "text": "UP", "color": "green" }
+                      "-1": {
+                        "text": "UNKNOWN",
+                        "color": "gray"
+                      },
+                      "0": {
+                        "text": "DOWN",
+                        "color": "red"
+                      },
+                      "1": {
+                        "text": "UP",
+                        "color": "green"
+                      }
                     }
                   }
                 ]
@@ -468,85 +1122,60 @@
             ]
           },
           {
-            "matcher": { "id": "byName", "options": "Uptime" },
-            "properties": [{ "id": "unit", "value": "s" }]
+            "matcher": {
+              "id": "byName",
+              "options": "Uptime"
+            },
+            "properties": [
+              {
+                "id": "unit",
+                "value": "s"
+              }
+            ]
           },
           {
-            "matcher": { "id": "byRegexp", "options": "/^(RX|TX)$/" },
-            "properties": [{ "id": "unit", "value": "bps" }]
+            "matcher": {
+              "id": "byRegexp",
+              "options": "/^(RX|TX)$/"
+            },
+            "properties": [
+              {
+                "id": "unit",
+                "value": "bps"
+              }
+            ]
           },
           {
-            "matcher": { "id": "byRegexp", "options": "/\\/s$/" },
-            "properties": [{ "id": "unit", "value": "ops" }]
+            "matcher": {
+              "id": "byRegexp",
+              "options": "/\\/s$/"
+            },
+            "properties": [
+              {
+                "id": "unit",
+                "value": "ops"
+              }
+            ]
           }
         ]
-      }
-    },
-    {
-      "id": 7,
-      "type": "timeseries",
-      "title": "Internet latency",
-      "gridPos": { "x": 0, "y": 6, "w": 24, "h": 7 },
-      "description": "ICMP round-trip time to each target, averaged across successful fresh Alloy probes. Failures are gaps, not zero; this does not measure client latency.",
-      "datasource": { "type": "prometheus", "uid": "${datasource}" },
-      "targets": [
-        {
-          "refId": "A",
-          "expr": "1000 * avg by (probe_target) ((probe_icmp_duration_seconds{job=\"network_probe\",node=\"$router\",kind=\"internet\",phase=\"rtt\"} and (time() - timestamp(probe_icmp_duration_seconds{job=\"network_probe\",node=\"$router\",kind=\"internet\",phase=\"rtt\"}) < 120)) and on (probe_target) (probe_success{job=\"network_probe\",node=\"$router\",kind=\"internet\"} == 1 and (time() - timestamp(probe_success{job=\"network_probe\",node=\"$router\",kind=\"internet\"}) < 120)))",
-          "legendFormat": "{{probe_target}}"
-        }
-      ],
-      "options": {
-        "tooltip": { "mode": "multi", "sort": "desc" },
-        "legend": {
-          "displayMode": "table",
-          "placement": "bottom",
-          "calcs": ["last", "max"]
-        }
       },
-      "fieldConfig": {
-        "defaults": {
-          "unit": "ms",
-          "min": 0,
-          "noValue": "UNKNOWN",
-          "color": { "mode": "palette-classic-by-name" },
-          "custom": {
-            "drawStyle": "line",
-            "lineWidth": 2,
-            "fillOpacity": 0,
-            "spanNulls": false,
-            "stacking": { "mode": "none" }
-          }
-        },
-        "overrides": [
-          {
-            "matcher": { "id": "byName", "options": "Cloudflare" },
-            "properties": [
-              {
-                "id": "color",
-                "value": { "mode": "fixed", "fixedColor": "blue" }
-              }
-            ]
-          },
-          {
-            "matcher": { "id": "byName", "options": "Quad9" },
-            "properties": [
-              {
-                "id": "color",
-                "value": { "mode": "fixed", "fixedColor": "orange" }
-              }
-            ]
-          }
-        ]
-      }
+      "transparent": false
     },
     {
       "id": 15,
       "type": "table",
       "title": "Wi-Fi networks",
-      "gridPos": { "x": 0, "y": 31, "w": 24, "h": 5 },
+      "gridPos": {
+        "x": 0,
+        "y": 43,
+        "w": 24,
+        "h": 5
+      },
       "description": "30s OpenWrt nl80211 observations: actual channel and width (80+80 retained), associated-client count, not lease count. Radio-state telemetry is UNAVAILABLE because the collector does not export it; presence never implies healthy. Network mapping follows netlab 583adcb: radio0→Clients/vlan60, radio1→Management/vlan10. Selected Network/Radio filter rows. Missing observations UNKNOWN.",
-      "datasource": { "type": "prometheus", "uid": "${datasource}" },
+      "datasource": {
+        "type": "prometheus",
+        "uid": "${datasource}"
+      },
       "targets": [
         {
           "refId": "A",
@@ -580,7 +1209,10 @@
       "transformations": [
         {
           "id": "joinByField",
-          "options": { "byField": "ifname", "mode": "outerTabular" }
+          "options": {
+            "byField": "ifname",
+            "mode": "outerTabular"
+          }
         },
         {
           "id": "filterByValue",
@@ -592,7 +1224,9 @@
                 "fieldName": "ifname",
                 "config": {
                   "id": "equal",
-                  "options": { "value": "__schema__" }
+                  "options": {
+                    "value": "__schema__"
+                  }
                 }
               }
             ]
@@ -608,14 +1242,18 @@
                 "fieldName": "network",
                 "config": {
                   "id": "regex",
-                  "options": { "value": "^(${network:regex})$" }
+                  "options": {
+                    "value": "^(${network:regex})$"
+                  }
                 }
               },
               {
                 "fieldName": "radio",
                 "config": {
                   "id": "regex",
-                  "options": { "value": "^(${radio:regex})$" }
+                  "options": {
+                    "value": "^(${radio:regex})$"
+                  }
                 }
               }
             ]
@@ -665,22 +1303,40 @@
         "showHeader": true,
         "enablePagination": false,
         "cellHeight": "sm",
-        "footer": { "show": false }
+        "footer": {
+          "show": false
+        }
       },
       "fieldConfig": {
-        "defaults": { "noValue": "UNKNOWN", "custom": { "filterable": true } },
+        "defaults": {
+          "noValue": "UNKNOWN",
+          "custom": {
+            "filterable": true
+          }
+        },
         "overrides": [
           {
-            "matcher": { "id": "byName", "options": "State" },
+            "matcher": {
+              "id": "byName",
+              "options": "State"
+            },
             "properties": [
-              { "id": "custom.cellOptions", "value": { "type": "color-text" } },
+              {
+                "id": "custom.cellOptions",
+                "value": {
+                  "type": "color-text"
+                }
+              },
               {
                 "id": "mappings",
                 "value": [
                   {
                     "type": "value",
                     "options": {
-                      "1": { "text": "UNAVAILABLE", "color": "gray" }
+                      "1": {
+                        "text": "UNAVAILABLE",
+                        "color": "gray"
+                      }
                     }
                   }
                 ]
@@ -688,15 +1344,24 @@
             ]
           }
         ]
-      }
+      },
+      "transparent": false
     },
     {
       "id": 16,
       "type": "timeseries",
       "title": "Wi-Fi signal",
-      "gridPos": { "x": 0, "y": 36, "w": 12, "h": 7 },
+      "gridPos": {
+        "x": 0,
+        "y": 48,
+        "w": 12,
+        "h": 7
+      },
       "description": "Signal measured at the AP every 30s, not a connectivity guarantee. -75/-67 dBm are suggested quality boundaries. Disconnections are gaps, never 0 dBm. Router, Network and Radio filters apply. Empty-state legend labels describe conditions encountered within the selected time range: no clients connected, no filter matches or unavailable telemetry. Status series contain no signal measurements.",
-      "datasource": { "type": "prometheus", "uid": "${datasource}" },
+      "datasource": {
+        "type": "prometheus",
+        "uid": "${datasource}"
+      },
       "targets": [
         {
           "refId": "A",
@@ -705,11 +1370,15 @@
         }
       ],
       "options": {
-        "tooltip": { "mode": "multi", "sort": "desc" },
+        "tooltip": {
+          "mode": "multi",
+          "sort": "none"
+        },
         "legend": {
+          "showLegend": true,
           "displayMode": "table",
           "placement": "bottom",
-          "calcs": ["last"]
+          "calcs": ["last", "max"]
         }
       },
       "fieldConfig": {
@@ -718,22 +1387,43 @@
           "noValue": "—",
           "min": -100,
           "max": -20,
-          "color": { "mode": "palette-classic-by-name" },
+          "color": {
+            "mode": "palette-classic-by-name"
+          },
           "thresholds": {
             "mode": "absolute",
             "steps": [
-              { "value": null, "color": "green" },
-              { "value": -75, "color": "red" },
-              { "value": -67, "color": "yellow" }
+              {
+                "value": null,
+                "color": "green"
+              },
+              {
+                "value": -75,
+                "color": "red"
+              },
+              {
+                "value": -67,
+                "color": "yellow"
+              }
             ]
           },
           "custom": {
             "drawStyle": "line",
-            "lineWidth": 2,
-            "fillOpacity": 0,
+            "lineWidth": 1,
+            "fillOpacity": 10,
             "spanNulls": false,
-            "stacking": { "mode": "none" },
-            "thresholdsStyle": { "mode": "line" }
+            "stacking": {
+              "mode": "none"
+            },
+            "thresholdsStyle": {
+              "mode": "off"
+            },
+            "lineInterpolation": "linear",
+            "gradientMode": "none",
+            "showPoints": "never",
+            "scaleDistribution": {
+              "type": "linear"
+            }
           }
         },
         "overrides": [
@@ -745,20 +1435,32 @@
             "properties": [
               {
                 "id": "color",
-                "value": { "mode": "fixed", "fixedColor": "gray" }
+                "value": {
+                  "mode": "fixed",
+                  "fixedColor": "gray"
+                }
               }
             ]
           }
         ]
-      }
+      },
+      "transparent": false
     },
     {
       "id": 17,
       "type": "barchart",
       "title": "Top Wi-Fi clients",
-      "gridPos": { "x": 12, "y": 36, "w": 12, "h": 7 },
+      "gridPos": {
+        "x": 12,
+        "y": 48,
+        "w": 12,
+        "h": 7
+      },
       "description": "Top 10 associated Wi-Fi clients by current combined receive and transmit throughput, not negotiated link speed. Hostnames come from DHCP when available; otherwise MAC addresses are shown.",
-      "datasource": { "type": "prometheus", "uid": "${datasource}" },
+      "datasource": {
+        "type": "prometheus",
+        "uid": "${datasource}"
+      },
       "targets": [
         {
           "refId": "A",
@@ -771,28 +1473,42 @@
       "transformations": [
         {
           "id": "filterFieldsByName",
-          "options": { "include": { "names": ["display", "Value"] } }
+          "options": {
+            "include": {
+              "names": ["display", "Value"]
+            }
+          }
         }
       ],
       "options": {
         "orientation": "horizontal",
         "xField": "display",
         "showValue": "always",
-        "legend": { "showLegend": false },
-        "tooltip": { "mode": "single" }
+        "legend": {
+          "showLegend": false
+        },
+        "tooltip": {
+          "mode": "single"
+        }
       },
       "fieldConfig": {
         "defaults": {
           "unit": "bps",
           "min": 0,
           "noValue": "—",
-          "color": { "mode": "fixed", "fixedColor": "blue" },
+          "color": {
+            "mode": "fixed",
+            "fixedColor": "blue"
+          },
           "mappings": [
             {
               "type": "special",
               "options": {
                 "match": "nan",
-                "result": { "text": " ", "color": "gray" }
+                "result": {
+                  "text": " ",
+                  "color": "gray"
+                }
               }
             }
           ]
@@ -806,12 +1522,17 @@
             "properties": [
               {
                 "id": "color",
-                "value": { "mode": "fixed", "fixedColor": "gray" }
+                "value": {
+                  "mode": "fixed",
+                  "fixedColor": "gray"
+                }
               }
             ]
           }
         ]
-      }
+      },
+      "transparent": false
     }
-  ]
+  ],
+  "style": "dark"
 }

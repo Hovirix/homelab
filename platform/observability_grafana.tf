@@ -20,7 +20,7 @@ resource "incus_instance" "grafana" {
     "environment.GF_DATABASE_USER"                                 = "grafana"
     "environment.GF_DATABASE_PASSWORD"                             = var.postgres_grafana_password
     "environment.GF_SERVER_ROOT_URL"                               = "https://grafana.hovirix.dev"
-    "environment.GF_DASHBOARDS_DEFAULT_HOME_DASHBOARD_PATH"        = "/etc/homelab/dashboards/platform.json"
+    "environment.GF_DASHBOARDS_DEFAULT_HOME_DASHBOARD_PATH"        = "/etc/homelab/dashboards/infrastructure.json"
     "environment.GF_PLUGINS_PREINSTALL_SYNC"                       = "yesoreyeram-infinity-datasource@4.1.6"
     "environment.GF_SECURITY_ADMIN_PASSWORD"                       = var.grafana_admin_password
     "environment.GF_AUTH_DISABLE_LOGIN_FORM"                       = "true"
