@@ -4,7 +4,7 @@ resource "incus_instance" "borgmatic" {
   name     = "borgmatic"
   project  = local.project
   profiles = [incus_profile.homelab.name]
-  image    = "ghcr:borgmatic-collective/borgmatic:latest@sha256:4f04551ea29ab2d5c2c1e5f97e9566e77dcf5396ddd81451ab673a0795a2d39b"
+  image    = "ghcr:borgmatic-collective/borgmatic:2.2.2@sha256:66da4e0545e884feb48aea663326be6b64eeebe76714449a633796d06904e95b"
 
   config = {
     "limits.cpu"                 = "1"

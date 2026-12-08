@@ -11,6 +11,12 @@ locals {
     "environment.AUTHENTIK_DISABLE_UPDATE_CHECK"     = "true"
     "environment.AUTHENTIK_ERROR_REPORTING__ENABLED" = "false"
   }
+  authentik_server_config = {
+    "limits.cpu"                               = "2"
+    "limits.memory"                            = "2GiB"
+    "oci.entrypoint"                           = "dumb-init -- ak server"
+    "environment.AUTHENTIK_OUTPOSTS__DISCOVER" = "false"
+  }
 }
 
 resource "incus_instance" "authentik" {
@@ -22,12 +28,7 @@ resource "incus_instance" "authentik" {
   project  = local.project
   profiles = [incus_profile.homelab.name]
   image    = local.authentik_image
-  config = merge(local.authentik_config, {
-    "limits.cpu"                               = "2"
-    "limits.memory"                            = "2GiB"
-    "oci.entrypoint"                           = "dumb-init -- ak server"
-    "environment.AUTHENTIK_OUTPOSTS__DISCOVER" = "false"
-  })
+  config   = merge(local.authentik_config, local.authentik_server_config)
 
   device {
     name       = "eth0"
@@ -58,16 +59,8 @@ resource "incus_storage_volume" "blueprints" {
   }
 }
 
-resource "incus_instance" "authentik_worker" {
-  depends_on = [incus_instance.postgres]
-
-  running  = true
-  type     = "container"
-  name     = "authentik-worker"
-  project  = local.project
-  profiles = [incus_profile.homelab.name]
-  image    = local.authentik_image
-  config = merge(local.authentik_config, {
+locals {
+  authentik_worker_config = {
     "limits.cpu"                               = "2"
     "limits.memory"                            = "2GiB"
     "oci.entrypoint"                           = "dumb-init -- ak worker"
@@ -85,7 +78,19 @@ resource "incus_instance" "authentik_worker" {
     "environment.PAPERLESS_CLIENT_SECRET"      = var.paperless_client_secret
     "environment.VAULTWARDEN_CLIENT_ID"        = var.vaultwarden_client_id
     "environment.VAULTWARDEN_CLIENT_SECRET"    = var.vaultwarden_client_secret
-  })
+  }
+}
+
+resource "incus_instance" "authentik_worker" {
+  depends_on = [incus_instance.postgres]
+
+  running  = true
+  type     = "container"
+  name     = "authentik-worker"
+  project  = local.project
+  profiles = [incus_profile.homelab.name]
+  image    = local.authentik_image
+  config   = merge(local.authentik_config, local.authentik_worker_config)
 
   device {
     name       = "eth0"

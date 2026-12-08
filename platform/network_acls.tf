@@ -1,5 +1,7 @@
 locals {
-  acl_peers = merge(local.addresses, {
+  acl_peers = merge(local.addresses, local.acl_external_peers)
+
+  acl_external_peers = {
     internet       = local.internet
     host           = cidrhost(local.subnet, 1)
     incus          = "10.20.0.11"
@@ -7,7 +9,7 @@ locals {
     router         = "10.20.0.1"
     cloudflare_dns = "1.1.1.1"
     quad9_dns      = "9.9.9.9"
-  })
+  }
 
   acl_connections = [
     # Alloy

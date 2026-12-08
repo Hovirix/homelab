@@ -71,6 +71,7 @@ tasks:
     deps:
       - security:ci
       - security:iac
+      - security:policy
       - security:secrets
 
   security:prepare:
@@ -87,6 +88,11 @@ tasks:
     env:
       TF_VAR_opentofu_state_encryption_passphrase: trivy-placeholder
     cmd: trivy config --exit-code 1 --format sarif --output .artifacts/security/sarif/iac.sarif .
+
+  security:policy:
+    cmds:
+      - conftest verify --policy security/policy
+      - conftest test --combine --all-namespaces --policy security/policy platform/*.tf infrastructure/incus/*.tf
 
   security:secrets:
     deps: ['security:prepare']
