@@ -27,29 +27,16 @@ resource "incus_instance" "openclaw" {
   }
 
   device {
-    name = "data"
+    name = "state"
     type = "disk"
     properties = {
-      pool   = local.pool
-      source = incus_storage_volume.openclaw_state.name
+      pool     = local.pool
+      source   = incus_storage_volume.openclaw.name
+      path     = "/home/ubuntu/.openclaw"
+      "io.bus" = "virtiofs"
+      # Incus uses virtiofsd's always cache mode here, which supports SQLite's writable WAL mappings.
+      "io.cache" = "unsafe"
     }
-  }
-}
-
-resource "incus_storage_volume" "openclaw_state" {
-  lifecycle {
-    prevent_destroy = true
-  }
-
-  name         = "openclaw-state"
-  project      = local.project
-  pool         = local.pool
-  content_type = "block"
-
-  config = {
-    size                 = "10GiB"
-    "snapshots.schedule" = "@hourly"
-    "snapshots.expiry"   = "7d"
   }
 }
 
@@ -63,8 +50,24 @@ resource "incus_storage_volume" "openclaw" {
   pool    = local.pool
 
   config = {
+    "security.shifted"   = "true"
     "snapshots.schedule" = "@hourly"
     "snapshots.expiry"   = "7d"
   }
+}
 
+removed {
+  from = incus_storage_volume.openclaw_state
+
+  lifecycle {
+    destroy = false
+  }
+}
+
+removed {
+  from = incus_storage_volume.openclaw_files
+
+  lifecycle {
+    destroy = false
+  }
 }

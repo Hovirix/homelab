@@ -1,22 +1,11 @@
-- name: Inspect OpenClaw volume signatures
-  ansible.builtin.command:
-    argv: [wipefs, --noheadings, --output, TYPE, /dev/disk/by-id/scsi-0QEMU_QEMU_HARDDISK_incus_data]
-  register: openclaw_signatures
-  changed_when: false
-  failed_when: openclaw_signatures.rc != 0 or openclaw_signatures.stdout | trim not in ['', 'ext4']
-  check_mode: false
-
-- name: Create OpenClaw filesystem
-  community.general.filesystem:
-    dev: /dev/disk/by-id/scsi-0QEMU_QEMU_HARDDISK_incus_data
-    fstype: ext4
-
 - name: Check OpenClaw mount
   ansible.builtin.command:
-    argv: [mountpoint, -q, /home/ubuntu/.openclaw]
+    argv: [findmnt, --noheadings, --output, "SOURCE,FSTYPE", --mountpoint, /home/ubuntu/.openclaw]
   register: openclaw_mount
   changed_when: false
-  failed_when: openclaw_mount.rc not in [0, 1, 32]
+  failed_when: >-
+    openclaw_mount.rc not in [0, 1] or
+    (openclaw_mount.rc == 0 and openclaw_mount.stdout.split() != ['incus_state', 'virtiofs'])
   check_mode: false
 
 - name: Prevent mounting over existing data
@@ -31,9 +20,19 @@
 - name: Mount OpenClaw volume
   ansible.posix.mount:
     path: /home/ubuntu/.openclaw
-    src: /dev/disk/by-id/scsi-0QEMU_QEMU_HARDDISK_incus_data
-    fstype: ext4
+    src: incus_state
+    fstype: virtiofs
     state: mounted
+  when: not ansible_check_mode
+
+- name: Set ownership of mounted OpenClaw state
+  ansible.builtin.file:
+    path: /home/ubuntu/.openclaw
+    state: directory
+    owner: ubuntu
+    group: ubuntu
+    recurse: true
+    follow: false
   when: not ansible_check_mode
 
 - name: Set OpenClaw directory permissions
