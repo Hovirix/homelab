@@ -84,16 +84,39 @@
   notify: Restart OpenClaw
   when: not ansible_check_mode
 
-- name: Manage OpenClaw plugins
+- name: Install OpenClaw service
+  ansible.builtin.copy:
+    src: openclaw-gateway.service
+    dest: /etc/systemd/system/openclaw-gateway.service
+    mode: "0644"
+  notify: Restart OpenClaw
+
+- name: List installed plugins
+  ansible.builtin.command: /home/ubuntu/.local/bin/openclaw plugins list --json
   become: true
   become_user: ubuntu
   environment: "{{ openclaw_user_environment }}"
+  register: openclaw_plugins
+  changed_when: false
   when: not ansible_check_mode
+
+- name: Update pinned OpenClaw plugins offline
+  vars:
+    installed_versions: >-
+      {{ (openclaw_plugins.stdout | from_json).plugins
+         | selectattr('version', 'defined')
+         | items2dict(key_name='id', value_name='version') }}
+    required_versions: "{{ openclaw_required_plugins | items2dict(key_name='id', value_name='version') }}"
+  when:
+    - not ansible_check_mode
+    - (required_versions | dictsort | difference(installed_versions | dictsort)) | length > 0
   block:
-    - name: List installed plugins
-      ansible.builtin.command: /home/ubuntu/.local/bin/openclaw plugins list --json
-      register: openclaw_plugins
-      changed_when: false
+    - name: Stop OpenClaw for offline plugin installation
+      ansible.builtin.systemd_service:
+        name: openclaw-gateway.service
+        daemon_reload: true
+        state: stopped
+      register: openclaw_gateway_stop
 
     - name: Install pinned plugins
       ansible.builtin.command:
@@ -105,17 +128,21 @@
           - --force
           - --no-enable
           - --accept-capabilities
-      vars:
-        installed_versions: >-
-          {{ (openclaw_plugins.stdout | from_json).plugins
-             | selectattr('version', 'defined')
-             | items2dict(key_name='id', value_name='version') }}
+      become: true
+      become_user: ubuntu
+      environment: "{{ openclaw_user_environment }}"
+      register: openclaw_plugin_install
       loop: "{{ openclaw_required_plugins }}"
       loop_control:
         label: "{{ item.id }}"
       when: installed_versions.get(item.id) != item.version
       changed_when: true
-      notify: Restart OpenClaw
+  always:
+    - name: Restore OpenClaw after a failed plugin installation
+      ansible.builtin.systemd_service:
+        name: openclaw-gateway.service
+        state: started
+      when: openclaw_gateway_stop is changed and openclaw_plugin_install is failed
 
 - name: Deploy OpenClaw configuration
   ansible.builtin.copy:
@@ -127,13 +154,6 @@
     directory_mode: "0700"
   notify: Restart OpenClaw
   when: not ansible_check_mode
-
-- name: Install OpenClaw service
-  ansible.builtin.copy:
-    src: openclaw-gateway.service
-    dest: /etc/systemd/system/openclaw-gateway.service
-    mode: "0644"
-  notify: Restart OpenClaw
 
 - name: Enable and start OpenClaw
   ansible.builtin.systemd_service:
