@@ -20,7 +20,8 @@ loki:
   send_logs: true
 
 postgresql_databases:
-  - name: all
+  - name: "*"
+    format: custom
     hostname: postgres.homelab.internal
     username: postgres
     password: "{credential container postgres_password}"
