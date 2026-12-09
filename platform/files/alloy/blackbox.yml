@@ -15,16 +15,16 @@ modules:
       valid_rcodes: [NOERROR]
       validate_answer_rrs:
         fail_if_none_matches_regexp: ['^one\.one\.one\.one\.\s+\d+\s+IN\s+A\s+1\.(1\.1\.1|0\.0\.1)$']
-  dns_rewrite:
+  dns_private:
     prober: dns
     timeout: 3s
     dns:
       preferred_ip_protocol: ip4
-      query_name: incus.home.hovirix.dev
+      query_name: openclaw.hovirix.dev
       query_type: A
       valid_rcodes: [NOERROR]
       validate_answer_rrs:
-        fail_if_none_matches_regexp: ['^incus\.home\.hovirix\.dev\.\s+\d+\s+IN\s+A\s+10\.20\.0\.11$']
+        fail_if_none_matches_regexp: ['^openclaw\.hovirix\.dev\.\s+\d+\s+IN\s+A\s+10\.100\.0\.12$']
   https:
     prober: http
     timeout: 5s

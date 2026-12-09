@@ -33,7 +33,7 @@ prometheus.scrape "services" {
 }
 
 prometheus.scrape "openwrt" {
-	targets    = [{__address__ = "10.30.0.1:9101", job = "openwrt", node = "openwrt"}]
+	targets    = [{__address__ = "10.20.0.1:9101", job = "openwrt", node = "openwrt"}]
 	forward_to = [prometheus.remote_write.native.receiver]
 }
 
@@ -56,16 +56,16 @@ prometheus.exporter.blackbox "native" {
 
 	target {
 		name    = "dns_public"
-		address = "10.30.0.1:53"
+		address = "10.20.0.1:53"
 		module  = "dns_public"
 		labels  = {job = "network_probe", node = "openwrt", kind = "dns", probe_target = "AdGuard public resolution"}
 	}
 
 	target {
-		name    = "dns_rewrite"
-		address = "10.30.0.1:53"
-		module  = "dns_rewrite"
-		labels  = {job = "network_probe", node = "openwrt", kind = "dns", probe_target = "AdGuard internal rewrite"}
+		name    = "dns_private"
+		address = "10.20.0.1:53"
+		module  = "dns_private"
+		labels  = {job = "network_probe", node = "openwrt", kind = "dns", probe_target = "AdGuard private resolution"}
 	}
 
 	target {

@@ -4,7 +4,7 @@ dns:
   search_domains:
     - home.hovirix.dev
   nameservers:
-    - 10.30.0.1
+    - 10.20.0.1
 
 interfaces:
   - name: uplink

@@ -5,7 +5,6 @@ locals {
     internet       = local.internet
     host           = cidrhost(local.subnet, 1)
     incus          = "10.20.0.11"
-    openwrt        = "10.30.0.1"
     router         = "10.20.0.1"
     cloudflare_dns = "1.1.1.1"
     quad9_dns      = "9.9.9.9"
@@ -23,8 +22,8 @@ locals {
     { from = "alloy", to = "valkey-exporter", port = "9121" },
     { from = "alloy", to = "cloudflared", port = "2000" },
     { from = "alloy", to = "traefik", port = "443" },
-    { from = "alloy", to = "openwrt", port = "9101" },
-    { from = "alloy", to = "openwrt", port = "53", protocol = "udp" },
+    { from = "alloy", to = "router", port = "9101" },
+    { from = "alloy", to = "router", port = "53", protocol = "udp" },
     { from = "alloy", to = "cloudflare_dns", protocol = "icmp4" },
     { from = "alloy", to = "quad9_dns", protocol = "icmp4" },
     { from = "router", to = "alloy", port = "1514" },
