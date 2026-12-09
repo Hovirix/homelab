@@ -93,10 +93,10 @@ resource "incus_storage_volume" "immich" {
   project  = local.project
   pool     = local.pool
 
-  config = {
+  config = each.key == "immich" ? {
     "snapshots.schedule" = "@hourly"
     "snapshots.expiry"   = "7d"
-  }
+  } : {}
 
 }
 
