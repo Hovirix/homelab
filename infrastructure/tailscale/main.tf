@@ -25,6 +25,11 @@ resource "tailscale_acl" "tailnet" {
   })
 }
 
+resource "tailscale_dns_split_nameservers" "hovirix" {
+  domain      = "hovirix.dev"
+  nameservers = ["1.1.1.1"]
+}
+
 resource "tailscale_tailnet_settings" "tailnet" {
   https_enabled = true
 }

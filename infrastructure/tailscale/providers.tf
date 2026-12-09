@@ -1,3 +1,3 @@
 provider "tailscale" {
-  scopes = ["policy_file", "networking_settings"]
+  scopes = ["policy_file", "networking_settings", "dns"]
 }
