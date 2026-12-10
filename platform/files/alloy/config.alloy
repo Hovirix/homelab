@@ -37,96 +37,119 @@ prometheus.scrape "openwrt" {
 	forward_to = [prometheus.remote_write.native.receiver]
 }
 
+local.file "blackbox" {
+	filename = "/etc/alloy/blackbox.yml"
+}
+
 prometheus.exporter.blackbox "native" {
-	config_file = "/etc/alloy/blackbox.yml"
+	config = local.file.blackbox.content
 
 	target {
 		name    = "cloudflare"
 		address = "1.1.1.1"
 		module  = "icmp_ipv4"
-		labels  = {job = "network_probe", node = "openwrt", kind = "internet", probe_target = "Cloudflare"}
+		labels  = {node = "openwrt", kind = "internet", probe_target = "Cloudflare"}
 	}
 
 	target {
 		name    = "quad9"
 		address = "9.9.9.9"
 		module  = "icmp_ipv4"
-		labels  = {job = "network_probe", node = "openwrt", kind = "internet", probe_target = "Quad9"}
+		labels  = {node = "openwrt", kind = "internet", probe_target = "Quad9"}
 	}
 
 	target {
 		name    = "dns_public"
-		address = "10.20.0.1:53"
+		address = "1.1.1.1:53"
 		module  = "dns_public"
-		labels  = {job = "network_probe", node = "openwrt", kind = "dns", probe_target = "AdGuard public resolution"}
+		labels  = {node = "openwrt", kind = "dns", probe_target = "Cloudflare DNS"}
 	}
 
 	target {
 		name    = "dns_private"
 		address = "10.20.0.1:53"
-		module  = "dns_private"
-		labels  = {job = "network_probe", node = "openwrt", kind = "dns", probe_target = "AdGuard private resolution"}
+		module  = "dns_public"
+		labels  = {node = "openwrt", kind = "dns", probe_target = "AdGuard DNS"}
 	}
 
+	// Dial Traefik internally while preserving each service's Host header and TLS SNI.
 	target {
 		name    = "authentik"
-		address = "https://authentik.hovirix.dev/-/health/ready/"
+		address = "https://traefik.homelab.internal/-/health/ready/"
 		module  = "https"
-		labels  = {job = "blackbox", service = "authentik", path = "lab"}
+		labels  = {service = "authentik", path = "lab", __param_hostname = "authentik.hovirix.dev"}
 	}
 
 	target {
 		name    = "grafana"
-		address = "https://grafana.hovirix.dev/api/health"
+		address = "https://traefik.homelab.internal/api/health"
 		module  = "https"
-		labels  = {job = "blackbox", service = "grafana", path = "lab"}
+		labels  = {service = "grafana", path = "lab", __param_hostname = "grafana.hovirix.dev"}
 	}
 
 	target {
 		name    = "immich"
-		address = "https://immich.hovirix.dev/api/server/ping"
+		address = "https://traefik.homelab.internal/api/server/ping"
 		module  = "https"
-		labels  = {job = "blackbox", service = "immich", path = "lab"}
+		labels  = {service = "immich", path = "lab", __param_hostname = "immich.hovirix.dev"}
 	}
 
 	target {
 		name    = "mail-archiver"
-		address = "https://mail-archiver.hovirix.dev/Auth/Login"
+		address = "https://traefik.homelab.internal/Auth/Login"
 		module  = "https"
-		labels  = {job = "blackbox", service = "mail-archiver", path = "lab"}
+		labels  = {service = "mail-archiver", path = "lab", __param_hostname = "mail-archiver.hovirix.dev"}
 	}
 
 	target {
 		name    = "miniflux"
-		address = "https://miniflux.hovirix.dev/healthcheck"
+		address = "https://traefik.homelab.internal/healthcheck"
 		module  = "https"
-		labels  = {job = "blackbox", service = "miniflux", path = "lab"}
+		labels  = {service = "miniflux", path = "lab", __param_hostname = "miniflux.hovirix.dev"}
 	}
 
 	target {
 		name    = "ntfy"
-		address = "https://ntfy.hovirix.dev/v1/health"
+		address = "https://traefik.homelab.internal/v1/health"
 		module  = "https"
-		labels  = {job = "blackbox", service = "ntfy", path = "lab"}
+		labels  = {service = "ntfy", path = "lab", __param_hostname = "ntfy.hovirix.dev"}
 	}
 
 	target {
 		name    = "paperless"
-		address = "https://paperless.hovirix.dev/accounts/login/"
+		address = "https://traefik.homelab.internal/accounts/login/"
 		module  = "https"
-		labels  = {job = "blackbox", service = "paperless", path = "lab"}
+		labels  = {service = "paperless", path = "lab", __param_hostname = "paperless.hovirix.dev"}
 	}
 
 	target {
 		name    = "vaultwarden"
-		address = "https://vaultwarden.hovirix.dev/alive"
+		address = "https://traefik.homelab.internal/alive"
 		module  = "https"
-		labels  = {job = "blackbox", service = "vaultwarden", path = "lab"}
+		labels  = {service = "vaultwarden", path = "lab", __param_hostname = "vaultwarden.hovirix.dev"}
+	}
+}
+
+discovery.relabel "blackbox" {
+	targets = prometheus.exporter.blackbox.native.targets
+
+	rule {
+		source_labels = ["path"]
+		regex         = "lab"
+		target_label  = "job"
+		replacement   = "blackbox"
+	}
+
+	rule {
+		source_labels = ["kind"]
+		regex         = ".+"
+		target_label  = "job"
+		replacement   = "network_probe"
 	}
 }
 
 prometheus.scrape "blackbox" {
-	targets    = prometheus.exporter.blackbox.native.targets
+	targets    = discovery.relabel.blackbox.output
 	forward_to = [prometheus.remote_write.native.receiver]
 }
 

@@ -24,6 +24,7 @@ locals {
     { from = "alloy", to = "traefik", port = "443" },
     { from = "alloy", to = "router", port = "9101" },
     { from = "alloy", to = "router", port = "53", protocol = "udp" },
+    { from = "alloy", to = "cloudflare_dns", port = "53", protocol = "udp" },
     { from = "alloy", to = "cloudflare_dns", protocol = "icmp4" },
     { from = "alloy", to = "quad9_dns", protocol = "icmp4" },
     { from = "router", to = "alloy", port = "1514" },
