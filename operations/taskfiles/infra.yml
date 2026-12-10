@@ -4,42 +4,38 @@ vars:
   MENU_GROUP: INFRASTRUCTURE
   MENU_ORDER: 3
   STACKS: [tailscale, incus, cloudflare, hetzner]
+  INCUSOS_ARTIFACTS_DIR: .artifacts/incusos
 
 tasks:
   incusos:backup:
-    desc: Export and SOPS-encrypt IncusOS configuration and state
-    cmd: operations/scripts/incusos-backup.sh backup
-
-  incusos:keys:
-    desc: Export and SOPS-encrypt IncusOS recovery and pool keys
-    cmd: operations/scripts/incusos-backup.sh keys
-
-  incusos:image:
-    desc: Build IncusOS USB image
+    desc: Export and encrypt IncusOS backup and recovery keys
     vars:
-      BUILD_DIR: .artifacts/incusos
-      STAGING_DIR: "{{.BUILD_DIR}}/.build-{{uuid}}"
+      STAGING_DIR: "{{.INCUSOS_ARTIFACTS_DIR}}/.backup-{{uuid}}"
     cmds:
-      - mkdir -p -- {{.BUILD_DIR | shellQuote}}
-      - mkdir -m 700 -- {{.STAGING_DIR | shellQuote}}
+      - mkdir -p -m 700 -- {{.STAGING_DIR | shellQuote}}
       - defer: rm -rf -- {{.STAGING_DIR | shellQuote}}
-      - |-
-        secretspec run -P production -S incusos --reason "Build the IncusOS USB image" \
-          -- operations/scripts/incusos-image.sh {{.STAGING_DIR | shellQuote}}
-      - task: incusos:flash
-        vars:
-          STAGING_DIR: "{{.STAGING_DIR}}"
-      - chmod 600 -- {{.STAGING_DIR | shellQuote}}/*.img
-      - mv -- {{.STAGING_DIR | shellQuote}}/*.img {{.BUILD_DIR | shellQuote}}/
-
-  incusos:flash:
-    internal: true
-    dir: "{{.STAGING_DIR}}"
-    cmd: flasher-tool --format img --channel stable --seed seed.tar
+      - operations/scripts/incusos-backup.sh {{.STAGING_DIR | shellQuote}}
 
   incusos:apply:
-    desc: Apply IncusOS Tailscale configuration
-    cmd: operations/scripts/incusos-apply.sh
+    desc: Apply IncusOS configuration
+    prompt: Apply IncusOS configuration to hxlab?
+    cmd: secretspec run -P production -S incus --reason "Apply IncusOS configuration" -- operations/scripts/incusos-apply.sh
+
+  incusos:image:
+    desc: Build IncusOS USB image with configuration
+    vars:
+      STAGING_DIR: "{{.INCUSOS_ARTIFACTS_DIR}}/.build-{{uuid}}"
+    cmds:
+      - mkdir -p -m 700 -- {{.STAGING_DIR | shellQuote}}
+      - defer: rm -rf -- {{.STAGING_DIR | shellQuote}}
+      - task: incusos:build
+        vars:
+          STAGING_DIR: "{{.STAGING_DIR}}"
+
+  incusos:build:
+    internal: true
+    dir: "{{.STAGING_DIR}}"
+    cmd: secretspec run -P production -S incusos --reason "Build the IncusOS USB image" -- {{.ROOT_DIR | shellQuote}}/operations/scripts/incusos-image.sh {{.ROOT_DIR | shellQuote}}/infrastructure/incusos {{.ROOT_DIR | shellQuote}}/{{.INCUSOS_ARTIFACTS_DIR | shellQuote}}
 
   tofu:
     internal: true

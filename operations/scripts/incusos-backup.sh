@@ -2,49 +2,22 @@
 set -euo pipefail
 umask 077
 
-case "${1:-}" in
-  backup)
-    destination="secrets/incusos-backup.tar.gz.sops"
-    input_type="binary"
-    output_type="json"
-    ;;
-  keys)
-    destination="secrets/incusos-security.sops.yaml"
-    input_type="yaml"
-    output_type="yaml"
-    ;;
-  *)
-    printf 'Usage: %s {backup|keys}\n' "$0" >&2
-    exit 1
-    ;;
-esac
+staging=${1:?Staging directory required}
+backup=secrets/incusos-backup.tar.gz.sops
+keys=secrets/incusos-security.sops.yaml
 
-temporary=$(mktemp -d)
-encrypted=""
-cleanup() {
-  rm -f -- "$temporary/export"
-  rmdir -- "$temporary"
-  if [[ -n "$encrypted" ]]; then
-    rm -f -- "$encrypted"
-  fi
+encrypt_export() {
+	test -s "$staging/export"
+	sops --encrypt --config .sops.yaml --filename-override "$1" \
+		--input-type "$2" --output-type "$3" "$staging/export" >"$staging/encrypted"
+	mv -- "$staging/encrypted" "$1"
 }
-trap cleanup EXIT
-trap 'exit 130' INT
-trap 'exit 143' TERM
 
-if [[ "$1" == backup ]]; then
-  incus admin os system backup hxlab: "$temporary/export"
-else
-  incus admin os system security show hxlab: --format=yaml >"$temporary/export"
-fi
-test -s "$temporary/export"
+incus admin os system backup hxlab: "$staging/export"
+encrypt_export "$backup" binary json
+printf 'Saved %s\n' "$backup"
 
-encrypted=$(mktemp secrets/.incusos-XXXXXX)
-sops --encrypt --config .sops.yaml --filename-override "$destination" \
-  --input-type "$input_type" --output-type "$output_type" \
-  "$temporary/export" >"$encrypted"
-mv -- "$encrypted" "$destination"
-if [[ "$1" == keys ]]; then
-  incus admin os system security retrieved hxlab:
-fi
-printf 'Saved %s\n' "$destination"
+incus admin os system security show hxlab: --format=yaml >"$staging/export"
+encrypt_export "$keys" yaml yaml
+incus admin os system security retrieved hxlab:
+printf 'Saved %s\n' "$keys"

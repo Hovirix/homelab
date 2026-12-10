@@ -37,11 +37,6 @@ tasks:
         ACTION: destroy
         ARGS: -auto-approve
 
-  configure-openclaw:
-    desc: Configure the OpenClaw VM
-    dir: platform/vms/openclaw
-    cmd: ansible-playbook -i inventory.yml configure.yml
-
   status:
     desc: Show platform instances
     cmd: 'incus list hxlab: --project homelab'
@@ -53,3 +48,8 @@ tasks:
       - sh: test -n {{.CLI_ARGS | shellQuote}}
         msg: "Usage: task platform:logs -- INSTANCE"
     cmd: incus console --project homelab --show-log -- {{printf "hxlab:%s" .CLI_ARGS | shellQuote}}
+
+  vm:configure:
+    desc: Configure the OpenClaw VM
+    dir: platform/vms/openclaw
+    cmd: ansible-playbook -i inventory.yml configure.yml

@@ -44,12 +44,19 @@ tasks:
     internal: true
     cmds:
       - for: [infrastructure/cloudflare, infrastructure/hetzner, infrastructure/incus, infrastructure/tailscale, platform]
-        cmd: |
-          export TF_DATA_DIR={{printf "%s/.artifacts/tofu/validate/%s" .ROOT_DIR .ITEM | shellQuote}}
-          cd {{.ITEM}}
-          tflint
-          tofu init -backend=false -input=false -lockfile=readonly -no-color > /dev/null
-          tofu validate -no-color > /dev/null
+        task: lint:tofu:stack
+        vars:
+          STACK_DIR: "{{.ITEM}}"
+
+  lint:tofu:stack:
+    internal: true
+    dir: "{{.STACK_DIR}}"
+    env:
+      TF_DATA_DIR: "{{.ROOT_DIR}}/.artifacts/tofu/validate/{{.STACK_DIR}}"
+    cmds:
+      - tflint
+      - tofu init -backend=false -input=false -lockfile=readonly -no-color >/dev/null
+      - tofu validate -no-color >/dev/null
 
   lint:alloy:
     internal: true
@@ -100,11 +107,19 @@ tasks:
 
   security:images:
     desc: Scan container images for vulnerabilities
-    cmd: |
-      scan_status=0
-      operations/scripts/security-scan.py || scan_status=$?
-      operations/scripts/security-report.py || exit $?
-      exit "$scan_status"
+    run: once
+    cmds:
+      # Publish even when the scan fails.
+      - defer:
+          task: security:images:report
+      - task: security:scan
+      - task: security:images:report
+
+  security:images:report:
+    internal: true
+    run: once
+    cmd:
+      task: security:report
 
   security:scan:
     deps: ['security:prepare']
