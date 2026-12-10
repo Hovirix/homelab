@@ -56,16 +56,16 @@ prometheus.exporter.blackbox "native" {
 
 	target {
 		name    = "dns_public"
-		address = "10.20.0.1:53"
+		address = "1.1.1.1:53"
 		module  = "dns_public"
-		labels  = {job = "network_probe", node = "openwrt", kind = "dns", probe_target = "AdGuard public resolution"}
+		labels  = {job = "network_probe", node = "openwrt", kind = "dns", probe_target = "Cloudflare DNS"}
 	}
 
 	target {
 		name    = "dns_private"
 		address = "10.20.0.1:53"
-		module  = "dns_private"
-		labels  = {job = "network_probe", node = "openwrt", kind = "dns", probe_target = "AdGuard private resolution"}
+		module  = "dns_public"
+		labels  = {job = "network_probe", node = "openwrt", kind = "dns", probe_target = "AdGuard DNS"}
 	}
 
 	target {
