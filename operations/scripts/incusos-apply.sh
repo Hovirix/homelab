@@ -2,6 +2,7 @@
 set -euo pipefail
 
 : "${INCUS_CLIENT_CERT:?required}"
+: "${INCUS_REMOTE:?required}"
 
 desired=$(yq -o=json '.' infrastructure/incusos/services.yaml | jq -ce '
 	if type != "object" or (keys - ["version", "tailscale"] | length != 0) or .version != "1" then
@@ -23,7 +24,7 @@ if ! jq -e '
 fi
 
 # Storage pools cannot safely be replaced or removed by a configuration edit.
-storage=$(incus admin os system storage show hxlab: --format json)
+storage=$(incus admin os system storage show --format json)
 desired_storage=$(yq -o=json '.' infrastructure/incusos/storage.yaml)
 if ! jq -e --argjson desired "$desired_storage" '
 	($desired | keys == ["pools"]) and
@@ -37,7 +38,7 @@ if ! jq -e --argjson desired "$desired_storage" '
 fi
 
 fingerprint=$(openssl x509 -in "$INCUS_CLIENT_CERT" -outform DER | sha256sum | cut -d ' ' -f 1)
-certificates=$(incus config trust list hxlab: --format json)
+certificates=$(incus config trust list --format json)
 if ! jq -e --arg fingerprint "$fingerprint" '
 	any(.[]; .fingerprint == $fingerprint and .name == "administrator" and
 		.type == "client" and .restricted == false)
@@ -48,23 +49,23 @@ if ! jq -e --arg fingerprint "$fingerprint" '
 		printf 'Incus administrator certificate differs; update trust explicitly\n' >&2
 		exit 1
 	fi
-	incus config trust add-certificate hxlab: "$INCUS_CLIENT_CERT" --name administrator
+	incus config trust add-certificate "$INCUS_CLIENT_CERT" --name administrator
 fi
 
-current_network=$(incus admin os system network show hxlab: --format json | jq -ce '.config | objects')
+current_network=$(incus admin os system network show --format json | jq -ce '.config | objects')
 desired_network=$(yq -o=json '.' infrastructure/incusos/network.yaml)
 network_update=$(jq -c --argjson desired "$desired_network" '
 	. as $current | . * $desired | select(. != $current) |
 	{config: (. + {confirmation_timeout: "5m"})}
 ' <<<"$current_network")
 if [[ -n "$network_update" ]]; then
-	incus admin os system network edit hxlab: <<<"$network_update"
-	incus admin os system network show hxlab: --format json >/dev/null
-	incus admin os system network confirm hxlab:
+	incus admin os system network edit <<<"$network_update"
+	incus admin os system network show --format json >/dev/null
+	incus admin os system network confirm
 	printf 'Applied IncusOS network configuration\n'
 fi
 
-service=$(incus admin os service show hxlab:tailscale --format json)
+service=$(incus admin os service show tailscale --format json)
 current=$(jq -ceS '.config | select(type == "object" and (.enabled | type == "boolean"))' <<<"$service")
 updated=$(jq -cS --argjson desired "$desired" '. + $desired' <<<"$current")
 
@@ -84,7 +85,7 @@ elif [[ "$updated" == "$current" ]]; then
 	exit 0
 fi
 
-if ! result=$(incus admin os service edit hxlab:tailscale <<<"{\"config\":$updated}" 2>&1); then
+if ! result=$(incus admin os service edit tailscale <<<"{\"config\":$updated}" 2>&1); then
 	# IncusOS can include the key in an error from tailscale up.
 	auth_key=$(jq -r '.auth_key // empty' <<<"$updated")
 	printf '%s\n' "${result//"$auth_key"/[redacted]}" >&2

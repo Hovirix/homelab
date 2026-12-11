@@ -7,6 +7,8 @@ vars:
 tasks:
   tofu:
     internal: true
+    requires:
+      vars: [INCUS_REMOTE, INCUS_PROJECT]
     dir: platform
     cmds:
       - secretspec run -P production -S platform -- tofu init -input=false -lockfile=readonly -reconfigure
@@ -37,19 +39,19 @@ tasks:
         ACTION: destroy
         ARGS: -auto-approve
 
-  status:
-    desc: Show platform instances
-    cmd: 'incus list hxlab: --project homelab'
-
   logs:
     desc: Show an instance console log
+    requires:
+      vars: [INCUS_REMOTE, INCUS_PROJECT]
     summary: "Usage: task platform:logs -- INSTANCE"
     preconditions:
       - sh: test -n {{.CLI_ARGS | shellQuote}}
         msg: "Usage: task platform:logs -- INSTANCE"
-    cmd: incus console --project homelab --show-log -- {{printf "hxlab:%s" .CLI_ARGS | shellQuote}}
+    cmd: incus console --show-log -- {{.CLI_ARGS | shellQuote}}
 
   vm:configure:
     desc: Configure the OpenClaw VM
+    requires:
+      vars: [INCUS_REMOTE, INCUS_PROJECT]
     dir: platform/vms/openclaw
     cmd: ansible-playbook -i inventory.yml configure.yml

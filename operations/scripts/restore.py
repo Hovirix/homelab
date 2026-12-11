@@ -1,6 +1,7 @@
 #!/usr/bin/env python3
 import argparse
 import json
+import os
 import re
 import shlex
 import subprocess
@@ -10,8 +11,6 @@ from contextlib import contextmanager
 from dataclasses import dataclass
 from urllib.parse import quote, urlencode, urlsplit
 
-PROJECT = "homelab"
-REMOTE = "hxlab"
 POOL = "data"
 BACKUP = "borgmatic"
 POSTGRES = "postgres"
@@ -45,7 +44,7 @@ class Volume:
 
     @property
     def target(self):
-        return f"{REMOTE}:{self.key}"
+        return self.key
 
 
 @dataclass(frozen=True)
@@ -68,15 +67,17 @@ def command(*args, capture=False, **kwargs):
 
 
 def incus(*args, **kwargs):
-    return command("incus", "--project", PROJECT, *args, **kwargs)
+    return command("incus", *args, **kwargs)
 
 
 def remote(instance, *args, **kwargs):
-    return incus("exec", "-T", f"{REMOTE}:{instance}", "--", *args, **kwargs)
+    return incus("exec", "-T", instance, "--", *args, **kwargs)
 
 
 def query(path, **params):
-    url = f"{REMOTE}:/1.0/{path}?{urlencode(dict(project=PROJECT, **params))}"
+    url = (
+        f"/1.0/{path}?{urlencode(dict(project=os.environ['INCUS_PROJECT'], **params))}"
+    )
     return json.loads(command("incus", "query", url, capture=True))
 
 
@@ -214,11 +215,9 @@ def backup_lock():
     # Closing stdin releases it, including when the client exits unexpectedly.
     args = (
         "incus",
-        "--project",
-        PROJECT,
         "exec",
         "-T",
-        f"{REMOTE}:{BACKUP}",
+        BACKUP,
         "--",
         "flock",
         "-n",
@@ -257,7 +256,7 @@ def save_rollback(plan, run, pg_dir):
             "volume",
             "snapshot",
             "create",
-            f"{REMOTE}:{POOL}",
+            POOL,
             volume.name,
             run,
             "--no-expiry",
@@ -283,7 +282,7 @@ def mount_volume(volume, name, readonly=False):
         "config",
         "device",
         "add",
-        f"{REMOTE}:{BACKUP}",
+        BACKUP,
         name,
         "disk",
         f"pool={POOL}",
@@ -296,7 +295,7 @@ def mount_volume(volume, name, readonly=False):
         remote(BACKUP, "mountpoint", "-q", path)
         yield path
     finally:
-        incus("config", "device", "remove", f"{REMOTE}:{BACKUP}", name, capture=True)
+        incus("config", "device", "remove", BACKUP, name, capture=True)
 
 
 def clear_volume(path):
@@ -337,7 +336,7 @@ def restore_snapshot(volume, point, run):
             "storage",
             "volume",
             "delete",
-            f"{REMOTE}:{POOL}",
+            POOL,
             copy.name,
             capture=True,
         )
@@ -414,7 +413,7 @@ def run_restore(plan, run, pg_dir):
             )
         for name in running:
             with progress(f"Stopping {name.title()}"):
-                incus("stop", f"{REMOTE}:{name}", "--timeout", "120")
+                incus("stop", name, "--timeout", "120")
         with progress("Saving rollback copies"):
             save_rollback(plan, run, pg_dir)
         if plan.source == "snapshot":
@@ -430,7 +429,7 @@ def run_restore(plan, run, pg_dir):
                     restore_database(plan)
         for name in running:
             with progress(f"Starting {name.title()}"):
-                incus("start", f"{REMOTE}:{name}")
+                incus("start", name)
 
 
 def choose(header, values, *, multiple=False, labels=None):
@@ -554,6 +553,8 @@ def select_plan():
 
 
 def main():
+    if not os.environ.get("INCUS_REMOTE") or not os.environ.get("INCUS_PROJECT"):
+        raise RestoreError("INCUS_REMOTE and INCUS_PROJECT are required.")
     try:
         plan = select_plan()
     except (EOFError, KeyboardInterrupt):

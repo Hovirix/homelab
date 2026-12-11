@@ -73,6 +73,8 @@
           };
 
           default = pkgs.mkShell {
+            INCUS_REMOTE = "hxlab";
+            INCUS_PROJECT = "homelab";
             packages =
               validation
               ++ security

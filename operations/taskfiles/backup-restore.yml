@@ -7,8 +7,12 @@ vars:
 tasks:
   backup:
     desc: Run Borgmatic backup
-    cmd: incus exec --project homelab hxlab:borgmatic -- /etc/borgmatic.d/run-backup
+    requires:
+      vars: [INCUS_REMOTE, INCUS_PROJECT]
+    cmd: incus exec borgmatic -- /etc/borgmatic.d/run-backup
 
   restore:
     desc: Restore data from an Incus snapshot or Borg archive
+    requires:
+      vars: [INCUS_REMOTE, INCUS_PROJECT]
     cmd: operations/scripts/restore.py {{.CLI_ARGS}}

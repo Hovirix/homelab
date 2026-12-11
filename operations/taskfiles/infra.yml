@@ -9,6 +9,8 @@ vars:
 tasks:
   incusos:backup:
     desc: Export and encrypt IncusOS backup and recovery keys
+    requires:
+      vars: [INCUS_REMOTE]
     vars:
       STAGING_DIR: "{{.INCUSOS_ARTIFACTS_DIR}}/.backup-{{uuid}}"
     cmds:
@@ -18,6 +20,8 @@ tasks:
 
   incusos:apply:
     desc: Apply IncusOS configuration
+    requires:
+      vars: [INCUS_REMOTE]
     prompt: Apply IncusOS configuration to hxlab?
     cmd: secretspec run -P production -S incus --reason "Apply IncusOS configuration" -- operations/scripts/incusos-apply.sh
 
@@ -40,6 +44,9 @@ tasks:
   tofu:
     internal: true
     dir: infrastructure/{{.STACK}}
+    preconditions:
+      - sh: 'test {{.STACK | shellQuote}} != incus || test -n "$INCUS_REMOTE"'
+        msg: INCUS_REMOTE is required for Incus infrastructure
     env:
       TF_DATA_DIR: "{{.ROOT_DIR}}/.artifacts/tofu/{{.STACK}}"
     cmds:

@@ -2,6 +2,8 @@
 set -euo pipefail
 umask 077
 
+: "${INCUS_REMOTE:?required}"
+
 staging=${1:?Staging directory required}
 backup=secrets/incusos-backup.tar.gz.sops
 keys=secrets/incusos-security.sops.yaml
@@ -13,11 +15,11 @@ encrypt_export() {
 	mv -- "$staging/encrypted" "$1"
 }
 
-incus admin os system backup hxlab: "$staging/export"
+incus admin os system backup "$staging/export"
 encrypt_export "$backup" binary json
 printf 'Saved %s\n' "$backup"
 
-incus admin os system security show hxlab: --format=yaml >"$staging/export"
+incus admin os system security show --format=yaml >"$staging/export"
 encrypt_export "$keys" yaml yaml
-incus admin os system security retrieved hxlab:
+incus admin os system security retrieved
 printf 'Saved %s\n' "$keys"
