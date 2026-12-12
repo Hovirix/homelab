@@ -8,63 +8,6 @@ groups:
 
     rules:
 
-      # TRAEFIK MISSING
-      # Critical when Incus metrics have not reported traefik for 3 minutes.
-      - uid: traefik-missing
-        title: "Traefik: container missing"
-        condition: C
-        data:
-          - refId: A
-            datasourceUid: metrics
-            relativeTimeRange:
-              from: 600
-              to: 0
-            model:
-              datasource:
-                type: prometheus
-                uid: metrics
-              editorMode: code
-              expr: |
-                absent_over_time(incus_boot_time_seconds{job="incus",project="homelab",name="traefik"}[3m]) and on() (up{job="incus"} == 1)
-              instant: true
-              intervalMs: 1000
-              maxDataPoints: 43200
-              range: false
-              refId: A
-
-          - refId: B
-            datasourceUid: __expr__
-            model:
-              datasource:
-                type: __expr__
-                uid: __expr__
-              expression: A
-              reducer: last
-              refId: B
-              settings:
-                mode: dropNN
-              type: reduce
-
-          - refId: C
-            datasourceUid: __expr__
-            model:
-              datasource:
-                type: __expr__
-                uid: __expr__
-              expression: $B > 0
-              refId: C
-              type: math
-
-        noDataState: OK
-        execErrState: Error
-        for: 0s
-        annotations:
-          summary: Traefik · container missing
-          description: Container not seen for 3m
-        labels:
-          severity: critical
-        isPaused: false
-
       # TRAEFIK HIGH 5XX RATE
       # Warning when BOTH are true over 10 minutes:
       #   - at least 5 HTTP 5xx responses occurred
