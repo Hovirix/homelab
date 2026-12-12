@@ -39,10 +39,6 @@ Networking is managed separately at `https://github.com/hovirix/netlab`.
 
 - Keep operator wording concise and consistent with existing Task descriptions, prompts, and script output.
 
-## Rules
-
-- Never edit the Readme
-
 ## Git
 
 Prefix every git commands with rtk.

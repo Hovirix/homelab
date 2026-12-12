@@ -12,7 +12,7 @@
 
   [![CI](https://img.shields.io/github/actions/workflow/status/Hovirix/homelab/checks.yml?style=for-the-badge&logo=githubactions&logoColor=white&label=CI&labelColor=151C28&color=005577)](https://github.com/Hovirix/homelab/actions/workflows/checks.yml)
   [![Security](https://img.shields.io/github/actions/workflow/status/Hovirix/homelab/security.yml?style=for-the-badge&logo=githubactions&logoColor=white&label=Security&labelColor=151C28&color=005577)](https://github.com/Hovirix/homelab/actions/workflows/security.yml)
-  [![Release](https://img.shields.io/github/v/release/Hovirix/homelab?style=for-the-badge&logo=github&logoColor=white&labelColor=151C28&color=005577)](https://github.com/Hovirix/homelab/releases/latest)
+  [![Release](https://img.shields.io/github/v/release/Hovirix/homelab?style=for-the-badge&logo=github&logoColor=white&label=Release&labelColor=151C28&color=005577)](https://github.com/Hovirix/homelab/releases/latest)
 
 </div>
 
@@ -22,65 +22,109 @@
 
 ![Homelab architecture](.github/assets/diagram.png)
 
-## Infrastructure
+This repository defines how HX Lab is built and operated. It brings host setup, application deployment, and day-to-day operations such as backups and recovery into one place, so the lab can be managed and rebuilt from version-controlled configuration.
 
-The homelab runs on a Minisforum A2 powered by [IncusOS](https://linuxcontainers.org/incus-os/).
+Applications run as containers and virtual machines on a single IncusOS host. Network infrastructure is managed separately in [Netlab](https://github.com/Hovirix/netlab).
 
-[OpenTofu](https://opentofu.org/) provisions infrastructure, while [Ansible](https://docs.ansible.com/) configures the backup container. Network infrastructure is managed separately in [Netlab](https://github.com/Hovirix/netlab).
+## Features
 
-[Cloudflare](https://www.cloudflare.com/) provides public edge services, [ntfy](https://ntfy.sh/) delivers alerts, and [Hetzner Storage Box](https://www.hetzner.com/storage/storage-box/) stores off-site backups.
+<details>
+<summary><b>Infrastructure</b></summary>
 
-## Platform
+- Automated IncusOS installation and configuration.
+- Declarative provisioning of local and cloud resources.
+- Per-workload CPU and memory limits.
+- Workloads, configuration and data managed independently.
+- Shared database and caching services.
 
-Three [Fedora CoreOS](https://fedoraproject.org/coreos/) virtual machines form a [Docker Swarm](https://docs.docker.com/engine/swarm/) cluster. The platform hosts self-hosted applications, shared data services, identity management, and observability. Services are defined declaratively as Swarm stacks.
+</details>
 
-All three VMs run on one physical host. The cluster does not provide host-level high availability.
+<details>
+<summary><b>Networking</b></summary>
 
-## Storage
+- Dedicated management network.
+- Internal DNS and service discovery.
+- Reverse proxy and automated TLS certificates through Traefik.
+- Public web access through Cloudflare Tunnel.
+- Private application access and remote administration through Tailscale.
 
-[OpenZFS](https://openzfs.org/) provides persistent storage, shared with Swarm nodes through [VirtioFS](https://virtio-fs.gitlab.io/). Persistent application data lives outside the VMs and survives their recreation, provided the host datasets remain intact.
+</details>
 
-Incus manages local volume snapshots. [borgmatic](https://torsion.org/borgmatic/) backs up Immich, OpenClaw, Paperless, PostgreSQL, and Vaultwarden data to Hetzner Storage Box using [Borg](https://www.borgbackup.org/) over SSH. These off-site backups do not cover every persistent directory.
+<details>
+<summary><b>Security</b></summary>
 
-## Security
+- Centralized application SSO through Authentik.
+- WebAuthn and TOTP multi-factor authentication.
+- Group-based authorization and application role mapping.
+- Certificate-based infrastructure administration.
+- Incoming and outgoing workload traffic blocked unless explicitly allowed.
+- Explicit service-to-service permissions and IP address filtering.
+- Restricted Incus project and controlled device access.
+- Application-specific database roles and access restrictions.
+- DNSSEC, HTTPS enforcement and Cloudflare WAF.
+- Secret management through SecretSpec and SOPS.
+- Encrypted OpenTofu state and plans.
 
-Security takes priority over convenience. The approach favors minimal exposure and simple, explicit controls.
+</details>
 
-[Traefik](https://traefik.io/traefik/) routes application traffic, with public access through Cloudflare. [WireGuard](https://www.wireguard.com/) provides remote access to internal services and management interfaces. [Authentik](https://goauthentik.io/) provides application single sign-on; applications and infrastructure retain their own permission controls.
+<details>
+<summary><b>Storage & Recovery</b></summary>
 
-Secrets are declared through [SecretSpec](https://secretspec.dev/), stored encrypted with [SOPS](https://getsops.io/), and delivered to services as [Docker secrets](https://docs.docker.com/engine/swarm/secrets/).
+- Mirrored ZFS storage with persistent volume deletion protection.
+- Hourly snapshots with seven-day retention for selected volumes.
+- Daily encrypted off-site backups through Borgmatic and Hetzner Storage Box.
+- Logical PostgreSQL backups.
+- Daily, weekly and monthly backup retention.
+- Guided recovery from local snapshots or off-site backups.
+- Coordinated workload shutdown, backup locking and pre-restore rollback copies.
+- Encrypted IncusOS configuration backups and recovery key exports.
 
-The development workflow follows a [SecOps](https://www.microsoft.com/en-us/security/business/security-101/what-is-security-operations-secops) approach. CI checks workflows, infrastructure code, secrets, and container images for security issues.
+</details>
 
-## Development
+<details>
+<summary><b>Observability</b></summary>
 
-Git stores the desired state. Operators apply infrastructure changes and bootstrap Swarm through Task workflows. Once bootstrapped, [Doco-CD](https://doco.cd/) polls `main` and reconciles Swarm stacks. Rebuilding still requires bootstrap access, secrets, infrastructure state, and intact data or usable backups.
+- Metrics and log collection through Grafana Alloy, VictoriaMetrics and Loki.
+- Host, workload, application, database and reverse proxy monitoring.
+- Storage capacity and disk health monitoring.
+- Application availability, DNS and internet connectivity probes.
+- Network traffic, latency and Wi-Fi monitoring.
+- Centralized Incus events, router logs and backup logs.
+- Grafana dashboards and alerting.
+- Infrastructure, backup and authentication event notifications through ntfy.
+
+</details>
+
+<details>
+<summary><b>Development & CI</b></summary>
+
+- Reproducible development environment with Nix.
+- Automated dependency updates with Renovate.
+- Code formatting, linting and configuration validation.
+- Digest-pinned OCI images and GitHub Actions.
+
+**Security pipeline**
+
+- Container vulnerability, infrastructure misconfiguration and secret scanning with Trivy.
+- Infrastructure policy enforcement and testing with Conftest.
+- GitHub Actions security auditing with Zizmor.
+- Pull request checks for new vulnerabilities and scheduled full inventory scans.
+- CI gates for newly introduced high- and critical-severity vulnerabilities with available fixes.
+- Time-limited vulnerability exceptions and tracking of inherited findings.
+- Pull request reports, GitHub code scanning integration and historical vulnerability inventories.
+
+</details>
+
+## Repository Structure
+
+| Directory | Description |
+|---|---|
+| `infrastructure/` | Host configuration and infrastructure provisioning. |
+| `platform/` | Workload definitions and service configuration. |
+| `operations/` | Taskfiles and operational scripts. |
+| `security/` | Security policies, tests and scanner configuration. |
+| `secrets/` | Encrypted production secrets. |
 
 ## Operations
 
-Operational workflows use [Task](https://taskfile.dev/) to orchestrate Bash and Python workers from the command line.
-
-Run `task` to see available operations.
-
-For Incus management over Tailscale, set `TAILSCALE_OAUTH_CLIENT_ID` and
-`TAILSCALE_OAUTH_CLIENT_SECRET` in `secrets/production.sops.env` using a Tailscale
-OAuth client with the `policy_file` scope. Back up the current tailnet policy and
-merge any rules you still need into `infrastructure/tailscale/policy.hujson`.
-Narrow broad grants that would also match `tag:incusos`. Run
-`task infra:tailscale:import`, review `task infra:tailscale:plan`, then run
-`task infra:tailscale:apply`. This policy applies to the whole tailnet.
-
-After applying the policy, create a non-reusable, non-ephemeral auth key for
-`tag:incusos`, set `TAILSCALE_AUTH_KEY`, and run `task infra:tailscale:enroll` via
-the existing Incus LAN remote. Verify TCP 8443 from an admin device over
-Tailscale with the existing `incus.home.hovirix.dev` hostname and credentials.
-
-## Documentation
-
-Documentation is intentionally minimal. Configuration and executable workflows are the primary reference, with project rules in [AGENTS.md](AGENTS.md) and known platform constraints in [LIMITATIONS.md](LIMITATIONS.md).
-
-Open an [issue](https://github.com/Hovirix/homelab/issues) for questions or discussion.
-
-## License
-
-Licensed under the [MIT License](LICENSE).
+[Task](https://taskfile.dev/) provides a cli for all the homelab operations.
