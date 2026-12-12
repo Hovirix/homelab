@@ -7,10 +7,8 @@ locals {
     for app in [
       "authentik",
       "grafana",
-      # "immich", # Internal-only until upstream images are patched.
       "miniflux",
       "ntfy",
-      # "mail-archiver", # Internal-only until upstream images are patched.
       "paperless",
       "vaultwarden",
     ] : "${app}.${local.domain}"

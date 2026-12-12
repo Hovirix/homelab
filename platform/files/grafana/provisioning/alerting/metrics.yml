@@ -1,0 +1,158 @@
+apiVersion: 1
+groups:
+  - orgId: 1
+    name: metrics
+    folder: Alerts
+    interval: 1m
+    rules:
+      - uid: metrics-scrape-failed
+        title: "Metrics: scrape failed"
+        condition: C
+        data:
+          - &query
+            refId: A
+            datasourceUid: metrics
+            relativeTimeRange:
+              from: 600
+              to: 0
+            model: &model
+              datasource:
+                type: prometheus
+                uid: metrics
+              editorMode: code
+              expr: |
+                1 - up{job!~"blackbox|network_probe|openwrt"}
+              instant: true
+              intervalMs: 1000
+              maxDataPoints: 43200
+              range: false
+              refId: A
+          - &reduce
+            refId: B
+            datasourceUid: __expr__
+            model:
+              datasource:
+                type: __expr__
+                uid: __expr__
+              expression: A
+              reducer: last
+              refId: B
+              settings:
+                mode: dropNN
+              type: reduce
+          - &threshold
+            refId: C
+            datasourceUid: __expr__
+            model:
+              datasource:
+                type: __expr__
+                uid: __expr__
+              expression: $B > 0
+              refId: C
+              type: math
+        noDataState: Alerting
+        execErrState: Error
+        for: 5m
+        annotations:
+          summary: '{{ $labels.job }} · metrics scrape failing'
+          description: 'Scrape failed for 5m{{ with $labels.node }} · {{ . }}{{ end }}{{ with $labels.instance }} · {{ . }}{{ end }}'
+          resolved_summary: '{{ $labels.job }} · metrics scrape alert cleared'
+        labels:
+          severity: warning
+        isPaused: false
+      - uid: metrics-target-missing
+        title: "Metrics: target missing"
+        condition: C
+        data:
+          - !!merge <<: *query
+            model:
+              !!merge <<: *model
+              expr: |
+                absent_over_time(up{job="alloy"}[3m])
+                or absent_over_time(up{job="cloudflared"}[3m])
+                or absent_over_time(up{job="grafana"}[3m])
+                or absent_over_time(up{job="incus"}[3m])
+                or absent_over_time(up{job="loki"}[3m])
+                or absent_over_time(up{job="miniflux"}[3m])
+                or absent_over_time(up{job="postgres-exporter"}[3m])
+                or absent_over_time(up{job="traefik"}[3m])
+                or absent_over_time(up{job="valkey-exporter"}[3m])
+                or absent_over_time(up{job="victoriametrics"}[3m])
+          - *reduce
+          - *threshold
+        noDataState: OK
+        execErrState: Error
+        for: 5m
+        annotations:
+          summary: '{{ $labels.job }} · metrics target missing'
+          description: 'Expected scrape target missing for 5m{{ with $labels.node }} · {{ . }}{{ end }}'
+        labels:
+          severity: warning
+        isPaused: false
+      - uid: metrics-native-unhealthy
+        title: "Services: dependency unhealthy"
+        condition: C
+        data:
+          - !!merge <<: *query
+            model:
+              !!merge <<: *model
+              expr: |
+                label_replace(1 - pg_up{job="postgres-exporter"}, "problem", "database unavailable", "", "")
+                or label_replace(1 - redis_up{job="valkey-exporter"}, "problem", "cache unavailable", "", "")
+                or label_replace(clamp_min(1 - cloudflared_tunnel_ha_connections{job="cloudflared"}, 0), "problem", "tunnel disconnected", "", "")
+          - *reduce
+          - *threshold
+        noDataState: OK
+        execErrState: Error
+        for: 5m
+        annotations:
+          summary: '{{ $labels.job }} · {{ $labels.problem }}'
+          description: 'Unhealthy for 5m{{ with $labels.worker }} · worker {{ . }}{{ end }}{{ with $labels.node }} · {{ . }}{{ end }}{{ with $labels.instance }} · {{ . }}{{ end }}'
+        labels:
+          severity: critical
+        isPaused: false
+      - uid: metrics-native-failures
+        title: "Services: database, cache or feed failures"
+        condition: C
+        data:
+          - !!merge <<: *query
+            model:
+              !!merge <<: *model
+              expr: |
+                label_replace(increase(pg_stat_database_deadlocks{job="postgres-exporter"}[5m]), "problem", "database deadlocks", "", "")
+                or label_replace(increase(redis_evicted_keys_total{job="valkey-exporter"}[5m]), "problem", "cache evictions", "", "")
+                or label_replace(miniflux_broken_feeds{job="miniflux"}, "problem", "broken feeds", "", "")
+          - *reduce
+          - *threshold
+        noDataState: OK
+        execErrState: Error
+        for: 0s
+        annotations:
+          summary: '{{ $labels.job }} · {{ $labels.problem }}'
+          description: '{{ with $labels.operation }}{{ . }}: {{ end }}{{ printf "%.0f" $values.B.Value }} {{ if eq $labels.problem "broken feeds" }}broken feeds{{ else if eq $labels.problem "database deadlocks" }}deadlocks in 5m{{ else if eq $labels.problem "cache evictions" }}evictions in 5m{{ else }}failures in 5m{{ end }}{{ with $labels.datname }} · database {{ . }}{{ end }}{{ with $labels.worker }} · worker {{ . }}{{ end }}{{ with $labels.node }} · {{ . }}{{ end }}{{ with $labels.instance }} · {{ . }}{{ end }}'
+          resolved_summary: '{{ $labels.job }} · {{ if eq $labels.problem "broken feeds" }}broken feeds alert cleared{{ else }}no new {{ if eq $labels.problem "database deadlocks" }}deadlocks{{ else if eq $labels.problem "cache evictions" }}evictions{{ else }}failures{{ end }} in the last 5m{{ end }}'
+        labels:
+          severity: warning
+        isPaused: false
+      - uid: metrics-ingestion-failed
+        title: "Observability: ingestion failures"
+        condition: C
+        data:
+          - !!merge <<: *query
+            model:
+              !!merge <<: *model
+              expr: |
+                label_replace(increase(prometheus_remote_storage_samples_failed_total{job="alloy"}[5m]), "problem", "metrics delivery failing", "", "")
+                or label_replace(increase(loki_discarded_samples_total{job="loki"}[5m]), "problem", "logs discarded", "", "")
+          - *reduce
+          - *threshold
+        noDataState: OK
+        execErrState: Error
+        for: 0s
+        annotations:
+          summary: '{{ $labels.job }} · {{ $labels.problem }}'
+          description: '{{ printf "%.0f" $values.B.Value }} samples affected in 5m{{ with $labels.reason }} · {{ . }}{{ end }}{{ with $labels.node }} · {{ . }}{{ end }}'
+          resolved_summary: '{{ $labels.job }} · no ingestion failures in the last 5m'
+        labels:
+          severity: warning
+        isPaused: false

@@ -1,0 +1,2161 @@
+{
+  "uid": "infrastructure",
+  "title": "Infrastructure",
+  "description": "IncusOS, Incus instances, storage, SMART and Borgmatic backups.",
+  "tags": ["infrastructure", "incus"],
+  "schemaVersion": 39,
+  "version": 22,
+  "editable": false,
+  "timezone": "browser",
+  "refresh": "30s",
+  "time": {
+    "from": "now-24h",
+    "to": "now"
+  },
+  "templating": {
+    "list": [
+      {
+        "name": "inventory",
+        "type": "constant",
+        "hide": 2,
+        "query": "label_set(vector(1), \"name\", \"postgres\", \"type\", \"Container\") or label_set(vector(1), \"name\", \"miniflux\", \"type\", \"Container\") or label_set(vector(1), \"name\", \"traefik\", \"type\", \"Container\") or label_set(vector(1), \"name\", \"cloudflared\", \"type\", \"Container\") or label_set(vector(1), \"name\", \"valkey\", \"type\", \"Container\") or label_set(vector(1), \"name\", \"authentik\", \"type\", \"Container\") or label_set(vector(1), \"name\", \"authentik-worker\", \"type\", \"Container\") or label_set(vector(1), \"name\", \"immich\", \"type\", \"Container\") or label_set(vector(1), \"name\", \"immich-machine-learning\", \"type\", \"Container\") or label_set(vector(1), \"name\", \"vaultwarden\", \"type\", \"Container\") or label_set(vector(1), \"name\", \"ntfy\", \"type\", \"Container\") or label_set(vector(1), \"name\", \"paperless\", \"type\", \"Container\") or label_set(vector(1), \"name\", \"mail-archiver\", \"type\", \"Container\") or label_set(vector(1), \"name\", \"openclaw\", \"type\", \"Virtual machine\") or label_set(vector(1), \"name\", \"borgmatic\", \"type\", \"Container\") or label_set(vector(1), \"name\", \"victoriametrics\", \"type\", \"Container\") or label_set(vector(1), \"name\", \"loki\", \"type\", \"Container\") or label_set(vector(1), \"name\", \"alloy\", \"type\", \"Container\") or label_set(vector(1), \"name\", \"grafana\", \"type\", \"Container\") or label_set(vector(1), \"name\", \"postgres-exporter\", \"type\", \"Container\") or label_set(vector(1), \"name\", \"valkey-exporter\", \"type\", \"Container\")"
+      },
+      {
+        "name": "instance",
+        "label": "Instance",
+        "type": "query",
+        "datasource": {
+          "type": "prometheus",
+          "uid": "metrics"
+        },
+        "query": {
+          "query": "label_values(incus_boot_time_seconds{job=\"incus\",project=\"homelab\"}, name)",
+          "refId": "PrometheusVariableQueryEditor-VariableQuery"
+        },
+        "refresh": 1,
+        "sort": 1,
+        "multi": false,
+        "includeAll": true,
+        "current": {
+          "text": "All",
+          "value": "$__all"
+        },
+        "options": [],
+        "allValue": ".+"
+      }
+    ]
+  },
+  "panels": [
+    {
+      "id": 99,
+      "type": "row",
+      "title": "Overview",
+      "gridPos": {
+        "x": 0,
+        "y": 0,
+        "w": 24,
+        "h": 1
+      },
+      "collapsed": false,
+      "panels": []
+    },
+    {
+      "id": 1,
+      "type": "stat",
+      "title": "Host uptime",
+      "gridPos": {
+        "x": 0,
+        "y": 1,
+        "w": 4,
+        "h": 3
+      },
+      "transparent": false,
+      "datasource": {
+        "type": "prometheus",
+        "uid": "metrics"
+      },
+      "targets": [
+        {
+          "refId": "A",
+          "expr": "label_replace(max((time() - node_boot_time_seconds{job=\"incus\"}) and on(instance) (up{job=\"incus\"} == 1 and (time() - timestamp(up{job=\"incus\"}) < 120))), \"status\", \"Up\", \"\", \"\") or label_replace((-1 + 0 * max(up{job=\"incus\"} == 0 and (time() - timestamp(up{job=\"incus\"}) < 120))), \"status\", \"Down\", \"\", \"\")",
+          "instant": true,
+          "range": false
+        }
+      ],
+      "fieldConfig": {
+        "defaults": {
+          "noValue": "Unknown",
+          "unit": "s",
+          "color": {
+            "mode": "fixed",
+            "fixedColor": "text"
+          },
+          "mappings": [
+            {
+              "type": "value",
+              "options": {
+                "-1": {
+                  "text": "Down",
+                  "color": "#F2495C"
+                }
+              }
+            },
+            {
+              "type": "special",
+              "options": {
+                "match": "null",
+                "result": {
+                  "text": "Unknown",
+                  "color": "#8E8E8E"
+                }
+              }
+            }
+          ]
+        },
+        "overrides": []
+      },
+      "options": {
+        "reduceOptions": {
+          "calcs": ["lastNotNull"],
+          "fields": "",
+          "values": false
+        },
+        "orientation": "horizontal",
+        "textMode": "value",
+        "colorMode": "value",
+        "graphMode": "none",
+        "justifyMode": "center",
+        "showPercentChange": false,
+        "text": {
+          "valueSize": 32
+        }
+      }
+    },
+    {
+      "id": 10,
+      "type": "stat",
+      "title": "Host CPU",
+      "gridPos": {
+        "x": 4,
+        "y": 1,
+        "w": 5,
+        "h": 3
+      },
+      "transparent": false,
+      "datasource": {
+        "type": "prometheus",
+        "uid": "metrics"
+      },
+      "targets": [
+        {
+          "refId": "A",
+          "expr": "100 * (1 - avg by (instance) (rate(node_cpu_seconds_total{job=\"incus\",mode=\"idle\"}[$__rate_interval]))) and on(instance) (up{job=\"incus\"} == 1 and (time() - timestamp(up{job=\"incus\"}) < 120))",
+          "instant": true,
+          "range": false
+        }
+      ],
+      "fieldConfig": {
+        "defaults": {
+          "noValue": "Unknown",
+          "unit": "percent",
+          "decimals": 1,
+          "min": 0,
+          "max": 100,
+          "color": {
+            "mode": "thresholds"
+          },
+          "thresholds": {
+            "mode": "absolute",
+            "steps": [
+              {
+                "color": "#73BF69",
+                "value": null
+              },
+              {
+                "color": "#FADE2A",
+                "value": 80
+              },
+              {
+                "color": "#F2495C",
+                "value": 95
+              }
+            ]
+          },
+          "mappings": [
+            {
+              "type": "special",
+              "options": {
+                "match": "null",
+                "result": {
+                  "text": "Unknown",
+                  "color": "#8E8E8E"
+                }
+              }
+            }
+          ]
+        },
+        "overrides": []
+      },
+      "options": {
+        "reduceOptions": {
+          "calcs": ["lastNotNull"],
+          "fields": "",
+          "values": false
+        },
+        "orientation": "horizontal",
+        "textMode": "value",
+        "colorMode": "value",
+        "graphMode": "none",
+        "justifyMode": "center",
+        "showPercentChange": false,
+        "text": {
+          "valueSize": 32
+        }
+      }
+    },
+    {
+      "id": 11,
+      "type": "stat",
+      "title": "Host RAM",
+      "gridPos": {
+        "x": 9,
+        "y": 1,
+        "w": 5,
+        "h": 3
+      },
+      "transparent": false,
+      "datasource": {
+        "type": "prometheus",
+        "uid": "metrics"
+      },
+      "targets": [
+        {
+          "refId": "A",
+          "expr": "100 * (1 - node_memory_MemAvailable_bytes{job=\"incus\"} / node_memory_MemTotal_bytes{job=\"incus\"}) and on(instance) (up{job=\"incus\"} == 1 and (time() - timestamp(up{job=\"incus\"}) < 120))",
+          "instant": true,
+          "range": false
+        }
+      ],
+      "fieldConfig": {
+        "defaults": {
+          "noValue": "Unknown",
+          "unit": "percent",
+          "decimals": 1,
+          "min": 0,
+          "max": 100,
+          "color": {
+            "mode": "thresholds"
+          },
+          "thresholds": {
+            "mode": "absolute",
+            "steps": [
+              {
+                "color": "#73BF69",
+                "value": null
+              },
+              {
+                "color": "#FADE2A",
+                "value": 80
+              },
+              {
+                "color": "#F2495C",
+                "value": 90
+              }
+            ]
+          },
+          "mappings": [
+            {
+              "type": "special",
+              "options": {
+                "match": "null",
+                "result": {
+                  "text": "Unknown",
+                  "color": "#8E8E8E"
+                }
+              }
+            }
+          ]
+        },
+        "overrides": []
+      },
+      "options": {
+        "reduceOptions": {
+          "calcs": ["lastNotNull"],
+          "fields": "",
+          "values": false
+        },
+        "orientation": "horizontal",
+        "textMode": "value",
+        "colorMode": "value",
+        "graphMode": "none",
+        "justifyMode": "center",
+        "showPercentChange": false,
+        "text": {
+          "valueSize": 32
+        }
+      }
+    },
+    {
+      "id": 63,
+      "type": "stat",
+      "title": "Instances (running / expected)",
+      "gridPos": {
+        "x": 14,
+        "y": 1,
+        "w": 5,
+        "h": 3
+      },
+      "description": "Expected instances reporting boot metrics. This does not measure application health.",
+      "transparent": false,
+      "datasource": {
+        "type": "prometheus",
+        "uid": "metrics"
+      },
+      "targets": [
+        {
+          "refId": "A",
+          "expr": "WITH (expected = (${inventory:raw}), scrape = max(up{job=\"incus\"} and (time() - timestamp(up{job=\"incus\"}) < 120)) or vector(0), reporting = expected and on(name) incus_boot_time_seconds{job=\"incus\",project=\"homelab\"}, running = count(reporting) or vector(0), total = count(expected), health = scrape * (1 + (running == bool total)), running_count = (count_values(\"running\", running) and on() (scrape == 1)) or (label_set(vector(1), \"running\", \"N/A\") and on() (scrape == 0)), counts = running_count * on() group_left(expected_count) count_values(\"expected_count\", total)) label_join(health * on() group_right() counts, \"summary\", \" / \", \"running\", \"expected_count\")",
+          "instant": true,
+          "range": false
+        }
+      ],
+      "transformations": [
+        {
+          "id": "labelsToFields",
+          "options": {
+            "keepLabels": ["summary"]
+          }
+        }
+      ],
+      "fieldConfig": {
+        "defaults": {
+          "noValue": "Unknown",
+          "color": {
+            "mode": "fixed",
+            "fixedColor": "#8E8E8E"
+          },
+          "mappings": [
+            {
+              "type": "regex",
+              "options": {
+                "pattern": "^([0-9]+) / \\1$",
+                "result": {
+                  "color": "#73BF69"
+                }
+              }
+            },
+            {
+              "type": "regex",
+              "options": {
+                "pattern": "^[0-9]+ / [0-9]+$",
+                "result": {
+                  "color": "#F2495C"
+                }
+              }
+            },
+            {
+              "type": "regex",
+              "options": {
+                "pattern": "^N/A / ",
+                "result": {
+                  "color": "#8E8E8E"
+                }
+              }
+            }
+          ]
+        },
+        "overrides": []
+      },
+      "options": {
+        "reduceOptions": {
+          "calcs": ["lastNotNull"],
+          "fields": "/^summary$/",
+          "values": false
+        },
+        "orientation": "horizontal",
+        "textMode": "value",
+        "colorMode": "value",
+        "graphMode": "none",
+        "justifyMode": "center",
+        "showPercentChange": false,
+        "text": {
+          "valueSize": 32
+        }
+      }
+    },
+    {
+      "id": 16,
+      "type": "stat",
+      "title": "Backups",
+      "gridPos": {
+        "x": 19,
+        "y": 1,
+        "w": 5,
+        "h": 3
+      },
+      "description": "Borgmatic runs daily at 00:00 UTC. Success stays on schedule for 24 hours, then has a two-hour grace period. The latest failure takes priority. No reported result in the last seven days is Unknown.",
+      "transparent": false,
+      "datasource": {
+        "type": "loki",
+        "uid": "logs"
+      },
+      "targets": [
+        {
+          "refId": "A",
+          "expr": "max(max_over_time({service_name=\"borgmatic\"} |~ `^(success|failure|Failed backup)$` | label_format result=`{{ $ts := unixEpoch __timestamp__ }}{{ $rank := mul $ts 4 }}{{ $age := sub (unixEpoch now) $ts }}{{ if or (ne __line__ \"success\") (ge $age 93600) }}{{ add $rank 2 }}{{ else if ge $age 86400 }}{{ add $rank 1 }}{{ else }}{{ $rank }}{{ end }}` | unwrap result | __error__=\"\" [7d])) % 4",
+          "instant": true,
+          "range": false,
+          "datasource": {
+            "type": "loki",
+            "uid": "logs"
+          },
+          "queryType": "instant"
+        }
+      ],
+      "fieldConfig": {
+        "defaults": {
+          "noValue": "Unknown",
+          "color": {
+            "mode": "fixed",
+            "fixedColor": "#8E8E8E"
+          },
+          "mappings": [
+            {
+              "type": "value",
+              "options": {
+                "0": {
+                  "text": "OK",
+                  "color": "#73BF69"
+                },
+                "1": {
+                  "text": "Warning",
+                  "color": "#FADE2A"
+                },
+                "2": {
+                  "text": "Critical",
+                  "color": "#F2495C"
+                }
+              }
+            },
+            {
+              "type": "special",
+              "options": {
+                "match": "null",
+                "result": {
+                  "text": "Unknown",
+                  "color": "#8E8E8E"
+                }
+              }
+            }
+          ]
+        },
+        "overrides": []
+      },
+      "options": {
+        "reduceOptions": {
+          "calcs": ["lastNotNull"],
+          "fields": "",
+          "values": false
+        },
+        "orientation": "horizontal",
+        "textMode": "value",
+        "colorMode": "value",
+        "graphMode": "none",
+        "justifyMode": "center",
+        "showPercentChange": false,
+        "text": {
+          "valueSize": 32
+        }
+      }
+    },
+    {
+      "id": 100,
+      "type": "row",
+      "title": "IncusOS",
+      "gridPos": {
+        "x": 0,
+        "y": 4,
+        "w": 24,
+        "h": 1
+      },
+      "collapsed": false,
+      "panels": []
+    },
+    {
+      "id": 4,
+      "type": "timeseries",
+      "title": "CPU usage",
+      "gridPos": {
+        "x": 0,
+        "y": 5,
+        "w": 12,
+        "h": 7
+      },
+      "transparent": false,
+      "datasource": {
+        "type": "prometheus",
+        "uid": "metrics"
+      },
+      "targets": [
+        {
+          "refId": "A",
+          "expr": "100 * (1 - avg by (instance) (rate(node_cpu_seconds_total{job=\"incus\",mode=\"idle\"}[$__rate_interval]))) and on(instance) (up{job=\"incus\"} == 1 and (time() - timestamp(up{job=\"incus\"}) < 120))",
+          "instant": false,
+          "range": true,
+          "legendFormat": "CPU"
+        }
+      ],
+      "fieldConfig": {
+        "defaults": {
+          "noValue": "N/A",
+          "unit": "percent",
+          "decimals": 1,
+          "color": {
+            "mode": "thresholds"
+          },
+          "thresholds": {
+            "mode": "absolute",
+            "steps": [
+              {
+                "color": "#73BF69",
+                "value": null
+              },
+              {
+                "color": "#FADE2A",
+                "value": 80
+              },
+              {
+                "color": "#F2495C",
+                "value": 95
+              }
+            ]
+          },
+          "custom": {
+            "drawStyle": "line",
+            "lineInterpolation": "linear",
+            "lineWidth": 1,
+            "fillOpacity": 10,
+            "gradientMode": "none",
+            "showPoints": "never",
+            "spanNulls": false,
+            "stacking": {
+              "mode": "none"
+            },
+            "scaleDistribution": {
+              "type": "linear"
+            },
+            "thresholdsStyle": {
+              "mode": "off"
+            },
+            "axisSoftMin": 0
+          }
+        },
+        "overrides": []
+      },
+      "options": {
+        "tooltip": {
+          "mode": "multi",
+          "sort": "none"
+        },
+        "legend": {
+          "showLegend": false,
+          "displayMode": "table",
+          "placement": "bottom",
+          "calcs": ["last", "max"]
+        }
+      }
+    },
+    {
+      "id": 5,
+      "type": "timeseries",
+      "title": "Memory usage",
+      "gridPos": {
+        "x": 12,
+        "y": 5,
+        "w": 12,
+        "h": 7
+      },
+      "transparent": false,
+      "datasource": {
+        "type": "prometheus",
+        "uid": "metrics"
+      },
+      "targets": [
+        {
+          "refId": "A",
+          "expr": "100 * (1 - node_memory_MemAvailable_bytes{job=\"incus\"} / node_memory_MemTotal_bytes{job=\"incus\"}) and on(instance) (up{job=\"incus\"} == 1 and (time() - timestamp(up{job=\"incus\"}) < 120))",
+          "instant": false,
+          "range": true,
+          "legendFormat": "Memory"
+        }
+      ],
+      "fieldConfig": {
+        "defaults": {
+          "noValue": "N/A",
+          "unit": "percent",
+          "decimals": 1,
+          "min": 0,
+          "max": 100,
+          "color": {
+            "mode": "thresholds"
+          },
+          "thresholds": {
+            "mode": "absolute",
+            "steps": [
+              {
+                "color": "#73BF69",
+                "value": null
+              },
+              {
+                "color": "#FADE2A",
+                "value": 80
+              },
+              {
+                "color": "#F2495C",
+                "value": 90
+              }
+            ]
+          },
+          "custom": {
+            "drawStyle": "line",
+            "lineInterpolation": "linear",
+            "lineWidth": 1,
+            "fillOpacity": 10,
+            "gradientMode": "none",
+            "showPoints": "never",
+            "spanNulls": false,
+            "stacking": {
+              "mode": "none"
+            },
+            "scaleDistribution": {
+              "type": "linear"
+            },
+            "thresholdsStyle": {
+              "mode": "off"
+            }
+          }
+        },
+        "overrides": []
+      },
+      "options": {
+        "tooltip": {
+          "mode": "multi",
+          "sort": "none"
+        },
+        "legend": {
+          "showLegend": false,
+          "displayMode": "table",
+          "placement": "bottom",
+          "calcs": ["last", "max"]
+        }
+      }
+    },
+    {
+      "id": 7,
+      "type": "timeseries",
+      "title": "Disk I/O",
+      "gridPos": {
+        "x": 0,
+        "y": 12,
+        "w": 12,
+        "h": 7
+      },
+      "description": "Aggregate I/O across physical disks.",
+      "transparent": false,
+      "datasource": {
+        "type": "prometheus",
+        "uid": "metrics"
+      },
+      "targets": [
+        {
+          "refId": "A",
+          "expr": "sum(rate(node_disk_read_bytes_total{job=\"incus\",device=~\"nvme[0-9]+n[0-9]+|sd[a-z]+|hd[a-z]+\"}[$__rate_interval]) and on(instance) (up{job=\"incus\"} == 1 and (time() - timestamp(up{job=\"incus\"}) < 120)))",
+          "instant": false,
+          "range": true,
+          "legendFormat": "Read"
+        },
+        {
+          "refId": "B",
+          "expr": "sum(rate(node_disk_written_bytes_total{job=\"incus\",device=~\"nvme[0-9]+n[0-9]+|sd[a-z]+|hd[a-z]+\"}[$__rate_interval]) and on(instance) (up{job=\"incus\"} == 1 and (time() - timestamp(up{job=\"incus\"}) < 120)))",
+          "instant": false,
+          "range": true,
+          "legendFormat": "Write"
+        }
+      ],
+      "fieldConfig": {
+        "defaults": {
+          "noValue": "N/A",
+          "unit": "binBps",
+          "min": 0,
+          "custom": {
+            "drawStyle": "line",
+            "lineInterpolation": "linear",
+            "lineWidth": 1,
+            "fillOpacity": 10,
+            "gradientMode": "none",
+            "showPoints": "never",
+            "spanNulls": false,
+            "stacking": {
+              "mode": "none"
+            },
+            "scaleDistribution": {
+              "type": "linear"
+            },
+            "thresholdsStyle": {
+              "mode": "off"
+            }
+          }
+        },
+        "overrides": [
+          {
+            "matcher": {
+              "id": "byRegexp",
+              "options": "/Read$/"
+            },
+            "properties": [
+              {
+                "id": "color",
+                "value": {
+                  "mode": "fixed",
+                  "fixedColor": "#5794F2"
+                }
+              }
+            ]
+          },
+          {
+            "matcher": {
+              "id": "byRegexp",
+              "options": "/Write$/"
+            },
+            "properties": [
+              {
+                "id": "color",
+                "value": {
+                  "mode": "fixed",
+                  "fixedColor": "#56A3A6"
+                }
+              }
+            ]
+          }
+        ]
+      },
+      "options": {
+        "tooltip": {
+          "mode": "multi",
+          "sort": "none"
+        },
+        "legend": {
+          "showLegend": true,
+          "displayMode": "table",
+          "placement": "bottom",
+          "calcs": ["last", "max"]
+        }
+      }
+    },
+    {
+      "id": 8,
+      "type": "timeseries",
+      "title": "Network I/O",
+      "gridPos": {
+        "x": 12,
+        "y": 12,
+        "w": 12,
+        "h": 7
+      },
+      "description": "Physical IncusOS uplink (_p3805253b044b, MAC 38:05:25:3b:04:4b). RX/TX are rates of NIC byte counters × 8. Bridge, VLAN and peer counters are excluded to avoid double counting.",
+      "transparent": false,
+      "datasource": {
+        "type": "prometheus",
+        "uid": "metrics"
+      },
+      "targets": [
+        {
+          "refId": "A",
+          "expr": "8 * sum(rate(node_network_receive_bytes_total{job=\"incus\",device=\"_p3805253b044b\"}[$__rate_interval]) and on(instance) (up{job=\"incus\"} == 1 and (time() - timestamp(up{job=\"incus\"}) < 120)))",
+          "instant": false,
+          "range": true,
+          "legendFormat": "RX"
+        },
+        {
+          "refId": "B",
+          "expr": "8 * sum(rate(node_network_transmit_bytes_total{job=\"incus\",device=\"_p3805253b044b\"}[$__rate_interval]) and on(instance) (up{job=\"incus\"} == 1 and (time() - timestamp(up{job=\"incus\"}) < 120)))",
+          "instant": false,
+          "range": true,
+          "legendFormat": "TX"
+        }
+      ],
+      "fieldConfig": {
+        "defaults": {
+          "noValue": "N/A",
+          "unit": "bps",
+          "min": 0,
+          "custom": {
+            "drawStyle": "line",
+            "lineInterpolation": "linear",
+            "lineWidth": 1,
+            "fillOpacity": 10,
+            "gradientMode": "none",
+            "showPoints": "never",
+            "spanNulls": false,
+            "stacking": {
+              "mode": "none"
+            },
+            "scaleDistribution": {
+              "type": "linear"
+            },
+            "thresholdsStyle": {
+              "mode": "off"
+            }
+          }
+        },
+        "overrides": [
+          {
+            "matcher": {
+              "id": "byRegexp",
+              "options": "/RX$/"
+            },
+            "properties": [
+              {
+                "id": "color",
+                "value": {
+                  "mode": "fixed",
+                  "fixedColor": "#5794F2"
+                }
+              }
+            ]
+          },
+          {
+            "matcher": {
+              "id": "byRegexp",
+              "options": "/TX$/"
+            },
+            "properties": [
+              {
+                "id": "color",
+                "value": {
+                  "mode": "fixed",
+                  "fixedColor": "#56A3A6"
+                }
+              }
+            ]
+          }
+        ]
+      },
+      "options": {
+        "tooltip": {
+          "mode": "multi",
+          "sort": "none"
+        },
+        "legend": {
+          "showLegend": true,
+          "displayMode": "table",
+          "placement": "bottom",
+          "calcs": ["last", "max"]
+        }
+      }
+    },
+    {
+      "id": 3,
+      "type": "table",
+      "title": "Storage",
+      "gridPos": {
+        "x": 0,
+        "y": 19,
+        "w": 12,
+        "h": 6
+      },
+      "description": "ZFS pools and the offsite Hetzner Storage Box. Pool state comes from ZFS; Storage Box state comes from Hetzner.",
+      "transparent": false,
+      "datasource": {
+        "type": "mixed",
+        "uid": "-- Mixed --"
+      },
+      "targets": [
+        {
+          "refId": "A",
+          "datasource": {
+            "type": "prometheus",
+            "uid": "metrics"
+          },
+          "expr": "(max by (instance,pool) (label_replace(node_zfs_zpool_state{job=\"incus\",state=\"online\"}, \"pool\", \"$1\", \"zpool\", \"(.+)\")) and on(instance) (up{job=\"incus\"} == 1 and (time() - timestamp(up{job=\"incus\"}) < 120)))",
+          "instant": true,
+          "format": "table",
+          "range": false
+        },
+        {
+          "refId": "B",
+          "datasource": {
+            "type": "prometheus",
+            "uid": "metrics"
+          },
+          "expr": "(max by (instance,pool) (incus_storage_pool_used_bytes{job=\"incus\"}) and on(instance) (up{job=\"incus\"} == 1 and (time() - timestamp(up{job=\"incus\"}) < 120)))",
+          "instant": true,
+          "format": "table",
+          "range": false
+        },
+        {
+          "refId": "C",
+          "datasource": {
+            "type": "prometheus",
+            "uid": "metrics"
+          },
+          "expr": "(max by (instance,pool) (incus_storage_pool_size_bytes{job=\"incus\"} - incus_storage_pool_used_bytes{job=\"incus\"}) and on(instance) (up{job=\"incus\"} == 1 and (time() - timestamp(up{job=\"incus\"}) < 120)))",
+          "instant": true,
+          "format": "table",
+          "range": false
+        },
+        {
+          "refId": "D",
+          "datasource": {
+            "type": "yesoreyeram-infinity-datasource",
+            "uid": "hetzner-storage"
+          },
+          "type": "json",
+          "source": "url",
+          "parser": "backend",
+          "format": "table",
+          "url": "https://api.hetzner.com/v1/storage_boxes?name=backups",
+          "root_selector": "$map(storage_boxes[name='backups'], function($b) {{'instance':'Hetzner','pool':'Storage Box','Value #A':$b.status='active'?1:0,'Value #B':$b.stats.size,'Value #C':$b.storage_box_type.size-$b.stats.size}})",
+          "columns": [
+            {
+              "selector": "instance",
+              "text": "instance",
+              "type": "string"
+            },
+            {
+              "selector": "pool",
+              "text": "pool",
+              "type": "string"
+            },
+            {
+              "selector": "Value #A",
+              "text": "Value #A",
+              "type": "number"
+            },
+            {
+              "selector": "Value #B",
+              "text": "Value #B",
+              "type": "number"
+            },
+            {
+              "selector": "Value #C",
+              "text": "Value #C",
+              "type": "number"
+            }
+          ],
+          "url_options": {
+            "method": "GET"
+          }
+        }
+      ],
+      "transformations": [
+        {
+          "id": "merge",
+          "options": {}
+        },
+        {
+          "id": "filterFieldsByName",
+          "options": {
+            "include": {
+              "names": ["pool", "Value #A", "Value #B", "Value #C"]
+            }
+          }
+        },
+        {
+          "id": "organize",
+          "options": {
+            "indexByName": {
+              "pool": 0,
+              "Value #A": 1,
+              "Value #B": 2,
+              "Value #C": 3
+            },
+            "renameByName": {
+              "pool": "Resource",
+              "Value #A": "Status",
+              "Value #B": "Used",
+              "Value #C": "Free"
+            }
+          }
+        }
+      ],
+      "fieldConfig": {
+        "defaults": {
+          "noValue": "N/A",
+          "custom": {
+            "minWidth": 65,
+            "align": "center"
+          }
+        },
+        "overrides": [
+          {
+            "matcher": {
+              "id": "byName",
+              "options": "Status"
+            },
+            "properties": [
+              {
+                "id": "custom.cellOptions",
+                "value": {
+                  "type": "color-text"
+                }
+              },
+              {
+                "id": "mappings",
+                "value": [
+                  {
+                    "type": "value",
+                    "options": {
+                      "0": {
+                        "text": "Offline",
+                        "color": "#F2495C"
+                      },
+                      "1": {
+                        "text": "Online",
+                        "color": "#73BF69"
+                      }
+                    }
+                  },
+                  {
+                    "type": "special",
+                    "options": {
+                      "match": "null",
+                      "result": {
+                        "text": "N/A",
+                        "color": "#8E8E8E"
+                      }
+                    }
+                  }
+                ]
+              }
+            ]
+          },
+          {
+            "matcher": {
+              "id": "byName",
+              "options": "Used"
+            },
+            "properties": [
+              {
+                "id": "unit",
+                "value": "bytes"
+              }
+            ]
+          },
+          {
+            "matcher": {
+              "id": "byName",
+              "options": "Free"
+            },
+            "properties": [
+              {
+                "id": "unit",
+                "value": "bytes"
+              }
+            ]
+          }
+        ]
+      },
+      "options": {
+        "showHeader": true,
+        "cellHeight": "sm",
+        "enablePagination": false
+      }
+    },
+    {
+      "id": 9,
+      "type": "table",
+      "title": "SMART",
+      "gridPos": {
+        "x": 12,
+        "y": 19,
+        "w": 12,
+        "h": 6
+      },
+      "description": "Drive temperatures use the firmware-reported NVMe composite warning and critical limits.",
+      "transparent": false,
+      "datasource": {
+        "type": "prometheus",
+        "uid": "metrics"
+      },
+      "targets": [
+        {
+          "refId": "A",
+          "expr": "max by (instance,disk,model_name,serial_number) (smartmon_device_info{job=\"incus\"}) and on(instance) (up{job=\"incus\"} == 1 and (time() - timestamp(up{job=\"incus\"}) < 120))",
+          "instant": true,
+          "format": "table",
+          "range": false
+        },
+        {
+          "refId": "B",
+          "expr": "max by (instance,disk) (smartmon_device_smart_healthy{job=\"incus\"}) and on(instance) (up{job=\"incus\"} == 1 and (time() - timestamp(up{job=\"incus\"}) < 120))",
+          "instant": true,
+          "format": "table",
+          "range": false
+        },
+        {
+          "refId": "C",
+          "expr": "max by (instance,disk) (smartmon_temperature_celsius_raw_value{job=\"incus\"}) and on(instance) (up{job=\"incus\"} == 1 and (time() - timestamp(up{job=\"incus\"}) < 120))",
+          "instant": true,
+          "format": "table",
+          "range": false
+        },
+        {
+          "refId": "D",
+          "expr": "max by (instance,disk) (smartmon_percentage_used_raw_value{job=\"incus\"}) and on(instance) (up{job=\"incus\"} == 1 and (time() - timestamp(up{job=\"incus\"}) < 120))",
+          "instant": true,
+          "format": "table",
+          "range": false
+        },
+        {
+          "refId": "E",
+          "instant": true,
+          "range": false,
+          "format": "table",
+          "expr": "WITH (nvme = label_replace(label_replace(node_nvme_info{job=\"incus\",serial!=\"\"}, \"serial_number\", \"$1\", \"serial\", \"(.+)\"), \"chip\", \"nvme_$1\", \"device\", \"(nvme[0-9]+)\"), drive = max by (instance,disk,serial_number) (max by (instance,disk,model_name,serial_number) (smartmon_device_info{job=\"incus\"}) and on(instance) (up{job=\"incus\"} == 1 and (time() - timestamp(up{job=\"incus\"}) < 120))), temp = (max by (instance,disk) (smartmon_temperature_celsius_raw_value{job=\"incus\"}) and on(instance) (up{job=\"incus\"} == 1 and (time() - timestamp(up{job=\"incus\"}) < 120))), warning = max by (instance,serial_number) (node_hwmon_temp_max_celsius{job=\"incus\",chip=~\"nvme_nvme[0-9]+\",sensor=\"temp1\"} * on(instance,chip) group_left(serial_number) nvme), critical = max by (instance,serial_number) (node_hwmon_temp_crit_celsius{job=\"incus\",chip=~\"nvme_nvme[0-9]+\",sensor=\"temp1\"} * on(instance,chip) group_left(serial_number) nvme)) label_set(group by (disk) (temp >= on(instance,disk) (critical * on(instance,serial_number) group_right drive)), \"temperature_style\", \"{\\\"color\\\":\\\"#F2495C\\\"}\") or on(disk) label_set(group by (disk) (temp >= on(instance,disk) (warning * on(instance,serial_number) group_right drive)), \"temperature_style\", \"{\\\"color\\\":\\\"#FADE2A\\\"}\")"
+        }
+      ],
+      "transformations": [
+        {
+          "id": "joinByField",
+          "options": {
+            "byField": "disk",
+            "mode": "outerTabular"
+          }
+        },
+        {
+          "id": "filterFieldsByName",
+          "options": {
+            "include": {
+              "names": [
+                "model_name",
+                "Value #B",
+                "Value #C",
+                "Value #D",
+                "temperature_style"
+              ]
+            }
+          }
+        },
+        {
+          "id": "organize",
+          "options": {
+            "indexByName": {
+              "model_name": 0,
+              "Value #B": 1,
+              "Value #C": 2,
+              "Value #D": 3
+            },
+            "renameByName": {
+              "model_name": "Drive",
+              "Value #B": "SMART",
+              "Value #C": "Temperature",
+              "Value #D": "Life used"
+            }
+          }
+        }
+      ],
+      "fieldConfig": {
+        "defaults": {
+          "noValue": "N/A",
+          "custom": {
+            "minWidth": 85,
+            "align": "center"
+          }
+        },
+        "overrides": [
+          {
+            "matcher": {
+              "id": "byName",
+              "options": "SMART"
+            },
+            "properties": [
+              {
+                "id": "custom.cellOptions",
+                "value": {
+                  "type": "color-text"
+                }
+              },
+              {
+                "id": "mappings",
+                "value": [
+                  {
+                    "type": "value",
+                    "options": {
+                      "0": {
+                        "text": "FAILED",
+                        "color": "#F2495C"
+                      },
+                      "1": {
+                        "text": "Passed",
+                        "color": "#73BF69"
+                      }
+                    }
+                  },
+                  {
+                    "type": "special",
+                    "options": {
+                      "match": "null",
+                      "result": {
+                        "text": "N/A",
+                        "color": "#8E8E8E"
+                      }
+                    }
+                  }
+                ]
+              }
+            ]
+          },
+          {
+            "matcher": {
+              "id": "byName",
+              "options": "Temperature"
+            },
+            "properties": [
+              {
+                "id": "unit",
+                "value": "celsius"
+              },
+              {
+                "id": "decimals",
+                "value": 0
+              },
+              {
+                "id": "custom.styleField",
+                "value": "temperature_style"
+              },
+              {
+                "id": "mappings",
+                "value": [
+                  {
+                    "type": "special",
+                    "options": {
+                      "match": "null",
+                      "result": {
+                        "text": "Unknown",
+                        "color": "#8E8E8E"
+                      }
+                    }
+                  }
+                ]
+              }
+            ]
+          },
+          {
+            "matcher": {
+              "id": "byName",
+              "options": "Life used"
+            },
+            "properties": [
+              {
+                "id": "unit",
+                "value": "percent"
+              },
+              {
+                "id": "decimals",
+                "value": 1
+              },
+              {
+                "id": "min",
+                "value": 0
+              },
+              {
+                "id": "max",
+                "value": 100
+              },
+              {
+                "id": "color",
+                "value": {
+                  "mode": "thresholds"
+                }
+              },
+              {
+                "id": "thresholds",
+                "value": {
+                  "mode": "absolute",
+                  "steps": [
+                    {
+                      "color": "#73BF69",
+                      "value": null
+                    },
+                    {
+                      "color": "#FADE2A",
+                      "value": 80
+                    },
+                    {
+                      "color": "#F2495C",
+                      "value": 95
+                    }
+                  ]
+                }
+              },
+              {
+                "id": "custom.cellOptions",
+                "value": {
+                  "type": "color-text"
+                }
+              },
+              {
+                "id": "mappings",
+                "value": [
+                  {
+                    "type": "special",
+                    "options": {
+                      "match": "null",
+                      "result": {
+                        "text": "N/A",
+                        "color": "#8E8E8E"
+                      }
+                    }
+                  }
+                ]
+              }
+            ]
+          },
+          {
+            "matcher": {
+              "id": "byName",
+              "options": "temperature_style"
+            },
+            "properties": [
+              {
+                "id": "custom.hideFrom.viz",
+                "value": true
+              }
+            ]
+          }
+        ]
+      },
+      "options": {
+        "showHeader": true,
+        "cellHeight": "sm",
+        "enablePagination": false
+      }
+    },
+    {
+      "id": 101,
+      "type": "row",
+      "title": "Incus",
+      "gridPos": {
+        "x": 0,
+        "y": 25,
+        "w": 24,
+        "h": 1
+      },
+      "collapsed": false,
+      "panels": []
+    },
+    {
+      "id": 64,
+      "type": "timeseries",
+      "title": "CPU usage",
+      "gridPos": {
+        "x": 0,
+        "y": 26,
+        "w": 12,
+        "h": 7
+      },
+      "transparent": false,
+      "datasource": {
+        "type": "prometheus",
+        "uid": "metrics"
+      },
+      "targets": [
+        {
+          "refId": "A",
+          "expr": "100 * ((sum by (name) (rate(incus_cpu_seconds_total{job=\"incus\",project=\"homelab\",name=~\"${instance:regex}\",mode=~\"user|system\"}[$__rate_interval]))) and on() (up{job=\"incus\"} == 1 and (time() - timestamp(up{job=\"incus\"}) < 120)))",
+          "instant": false,
+          "range": true,
+          "legendFormat": "{{name}}"
+        }
+      ],
+      "fieldConfig": {
+        "defaults": {
+          "noValue": "N/A",
+          "unit": "percent",
+          "decimals": 1,
+          "color": {
+            "mode": "palette-classic-by-name"
+          },
+          "custom": {
+            "drawStyle": "line",
+            "lineInterpolation": "linear",
+            "lineWidth": 1,
+            "fillOpacity": 10,
+            "gradientMode": "none",
+            "showPoints": "never",
+            "spanNulls": false,
+            "stacking": {
+              "mode": "none"
+            },
+            "scaleDistribution": {
+              "type": "linear"
+            },
+            "thresholdsStyle": {
+              "mode": "off"
+            },
+            "axisSoftMin": 0
+          }
+        },
+        "overrides": []
+      },
+      "options": {
+        "tooltip": {
+          "mode": "multi",
+          "sort": "none"
+        },
+        "legend": {
+          "showLegend": true,
+          "displayMode": "table",
+          "placement": "bottom",
+          "calcs": ["last", "max"]
+        }
+      },
+      "description": "CPU use as a percentage of one core; 100% is one core."
+    },
+    {
+      "id": 65,
+      "type": "timeseries",
+      "title": "Memory usage",
+      "gridPos": {
+        "x": 12,
+        "y": 26,
+        "w": 12,
+        "h": 7
+      },
+      "transparent": false,
+      "datasource": {
+        "type": "prometheus",
+        "uid": "metrics"
+      },
+      "targets": [
+        {
+          "refId": "A",
+          "expr": "(max by (name) (incus_memory_MemTotal_bytes{job=\"incus\",project=\"homelab\",name=~\"${instance:regex}\"} - incus_memory_MemAvailable_bytes{job=\"incus\",project=\"homelab\",name=~\"${instance:regex}\"})) and on() (up{job=\"incus\"} == 1 and (time() - timestamp(up{job=\"incus\"}) < 120))",
+          "instant": false,
+          "range": true,
+          "legendFormat": "{{name}}"
+        }
+      ],
+      "fieldConfig": {
+        "defaults": {
+          "noValue": "N/A",
+          "unit": "bytes",
+          "min": 0,
+          "color": {
+            "mode": "palette-classic-by-name"
+          },
+          "custom": {
+            "drawStyle": "line",
+            "lineInterpolation": "linear",
+            "lineWidth": 1,
+            "fillOpacity": 10,
+            "gradientMode": "none",
+            "showPoints": "never",
+            "spanNulls": false,
+            "stacking": {
+              "mode": "none"
+            },
+            "scaleDistribution": {
+              "type": "linear"
+            },
+            "thresholdsStyle": {
+              "mode": "off"
+            }
+          }
+        },
+        "overrides": []
+      },
+      "options": {
+        "tooltip": {
+          "mode": "multi",
+          "sort": "none"
+        },
+        "legend": {
+          "showLegend": true,
+          "displayMode": "table",
+          "placement": "bottom",
+          "calcs": ["last", "max"]
+        }
+      }
+    },
+    {
+      "id": 66,
+      "type": "timeseries",
+      "title": "Disk I/O",
+      "gridPos": {
+        "x": 0,
+        "y": 33,
+        "w": 12,
+        "h": 7
+      },
+      "description": "Disk I/O for the selected instances.",
+      "transparent": false,
+      "datasource": {
+        "type": "prometheus",
+        "uid": "metrics"
+      },
+      "targets": [
+        {
+          "refId": "A",
+          "expr": "(sum by (name) (rate(incus_disk_read_bytes_total{job=\"incus\",project=\"homelab\",name=~\"${instance:regex}\"}[$__rate_interval]))) and on() (up{job=\"incus\"} == 1 and (time() - timestamp(up{job=\"incus\"}) < 120))",
+          "instant": false,
+          "range": true,
+          "legendFormat": "{{name}} Read"
+        },
+        {
+          "refId": "B",
+          "expr": "(sum by (name) (rate(incus_disk_written_bytes_total{job=\"incus\",project=\"homelab\",name=~\"${instance:regex}\"}[$__rate_interval]))) and on() (up{job=\"incus\"} == 1 and (time() - timestamp(up{job=\"incus\"}) < 120))",
+          "instant": false,
+          "range": true,
+          "legendFormat": "{{name}} Write"
+        }
+      ],
+      "fieldConfig": {
+        "defaults": {
+          "noValue": "N/A",
+          "unit": "binBps",
+          "min": 0,
+          "custom": {
+            "drawStyle": "line",
+            "lineInterpolation": "linear",
+            "lineWidth": 1,
+            "fillOpacity": 10,
+            "gradientMode": "none",
+            "showPoints": "never",
+            "spanNulls": false,
+            "stacking": {
+              "mode": "none"
+            },
+            "scaleDistribution": {
+              "type": "linear"
+            },
+            "thresholdsStyle": {
+              "mode": "off"
+            }
+          },
+          "color": {
+            "mode": "fixed",
+            "fixedColor": "#5794F2"
+          }
+        },
+        "overrides": [
+          {
+            "matcher": {
+              "id": "byRegexp",
+              "options": "/(Write|TX)$/"
+            },
+            "properties": [
+              {
+                "id": "color",
+                "value": {
+                  "mode": "fixed",
+                  "fixedColor": "#56A3A6"
+                }
+              }
+            ]
+          }
+        ]
+      },
+      "options": {
+        "tooltip": {
+          "mode": "multi",
+          "sort": "none"
+        },
+        "legend": {
+          "showLegend": true,
+          "displayMode": "table",
+          "placement": "bottom",
+          "calcs": ["last", "max"]
+        }
+      }
+    },
+    {
+      "id": 67,
+      "type": "timeseries",
+      "title": "Network I/O",
+      "gridPos": {
+        "x": 12,
+        "y": 33,
+        "w": 12,
+        "h": 7
+      },
+      "description": "Network I/O for the selected instances, excluding loopback.",
+      "transparent": false,
+      "datasource": {
+        "type": "prometheus",
+        "uid": "metrics"
+      },
+      "targets": [
+        {
+          "refId": "A",
+          "expr": "8 * sum by (name) (rate(incus_network_receive_bytes_total{job=\"incus\",project=\"homelab\",name=~\"${instance:regex}\",device!=\"lo\"}[$__rate_interval])) and on() (up{job=\"incus\"} == 1 and (time() - timestamp(up{job=\"incus\"}) < 120))",
+          "instant": false,
+          "range": true,
+          "legendFormat": "{{name}} RX"
+        },
+        {
+          "refId": "B",
+          "expr": "8 * sum by (name) (rate(incus_network_transmit_bytes_total{job=\"incus\",project=\"homelab\",name=~\"${instance:regex}\",device!=\"lo\"}[$__rate_interval])) and on() (up{job=\"incus\"} == 1 and (time() - timestamp(up{job=\"incus\"}) < 120))",
+          "instant": false,
+          "range": true,
+          "legendFormat": "{{name}} TX"
+        }
+      ],
+      "fieldConfig": {
+        "defaults": {
+          "noValue": "N/A",
+          "unit": "bps",
+          "min": 0,
+          "custom": {
+            "drawStyle": "line",
+            "lineInterpolation": "linear",
+            "lineWidth": 1,
+            "fillOpacity": 10,
+            "gradientMode": "none",
+            "showPoints": "never",
+            "spanNulls": false,
+            "stacking": {
+              "mode": "none"
+            },
+            "scaleDistribution": {
+              "type": "linear"
+            },
+            "thresholdsStyle": {
+              "mode": "off"
+            }
+          },
+          "color": {
+            "mode": "fixed",
+            "fixedColor": "#5794F2"
+          }
+        },
+        "overrides": [
+          {
+            "matcher": {
+              "id": "byRegexp",
+              "options": "/(Write|TX)$/"
+            },
+            "properties": [
+              {
+                "id": "color",
+                "value": {
+                  "mode": "fixed",
+                  "fixedColor": "#56A3A6"
+                }
+              }
+            ]
+          }
+        ]
+      },
+      "options": {
+        "tooltip": {
+          "mode": "multi",
+          "sort": "none"
+        },
+        "legend": {
+          "showLegend": true,
+          "displayMode": "table",
+          "placement": "bottom",
+          "calcs": ["last", "max"]
+        }
+      }
+    },
+    {
+      "id": 12,
+      "type": "table",
+      "title": "Instances",
+      "gridPos": {
+        "x": 0,
+        "y": 40,
+        "w": 24,
+        "h": 12
+      },
+      "description": "Gauges show use relative to effective CPU cores, reported RAM and root-filesystem size. RAM used is total minus available, not an additional cache segment. Root-filesystem size can include shared pool space. Running indicates telemetry, not application health.",
+      "transparent": false,
+      "datasource": {
+        "type": "prometheus",
+        "uid": "metrics"
+      },
+      "targets": [
+        {
+          "refId": "A",
+          "expr": "WITH (expected = (${inventory:raw}), reporting = expected and on(name) max by (name) (incus_boot_time_seconds{job=\"incus\",project=\"homelab\"}), scrape = (up{job=\"incus\"} == 1 and (time() - timestamp(up{job=\"incus\"}) < 120))) ((reporting * 2 or on(name) expected * 0) and on() scrape) or (expected unless on() scrape)",
+          "instant": true,
+          "range": false,
+          "format": "table"
+        },
+        {
+          "refId": "B",
+          "expr": "100 * ((sum by (name) (rate(incus_cpu_seconds_total{job=\"incus\",project=\"homelab\",mode=~\"user|system\"}[$__rate_interval]))) and on(name) max by (name) (incus_boot_time_seconds{job=\"incus\",project=\"homelab\"}) and on() (up{job=\"incus\"} == 1 and (time() - timestamp(up{job=\"incus\"}) < 120))) / on(name) ((max by (name) (incus_cpu_effective_total{job=\"incus\",project=\"homelab\",type=\"container\"}) > 0) or count by (name) (incus_cpu_seconds_total{job=\"incus\",project=\"homelab\",type=\"virtual-machine\",mode=\"user\"}))",
+          "instant": true,
+          "range": false,
+          "format": "table"
+        },
+        {
+          "refId": "C",
+          "expr": "(100 * ((max by (name) (incus_memory_MemTotal_bytes{job=\"incus\",project=\"homelab\"} - incus_memory_MemAvailable_bytes{job=\"incus\",project=\"homelab\"})) and on(name) max by (name) (incus_boot_time_seconds{job=\"incus\",project=\"homelab\"}) and on() (up{job=\"incus\"} == 1 and (time() - timestamp(up{job=\"incus\"}) < 120))) / on(name) (max by (name) (incus_memory_MemTotal_bytes{job=\"incus\",project=\"homelab\"}) > 0)) + on(name) (((max by (name) (incus_memory_MemTotal_bytes{job=\"incus\",project=\"homelab\"} - incus_memory_MemAvailable_bytes{job=\"incus\",project=\"homelab\"})) and on(name) max by (name) (incus_boot_time_seconds{job=\"incus\",project=\"homelab\"}) and on() (up{job=\"incus\"} == 1 and (time() - timestamp(up{job=\"incus\"}) < 120))) / 1e20)",
+          "instant": true,
+          "range": false,
+          "format": "table"
+        },
+        {
+          "refId": "D",
+          "expr": "(100 * ((max by (name) (incus_filesystem_size_bytes{job=\"incus\",project=\"homelab\",mountpoint=\"/\"} - incus_filesystem_free_bytes{job=\"incus\",project=\"homelab\",mountpoint=\"/\"})) and on(name) max by (name) (incus_boot_time_seconds{job=\"incus\",project=\"homelab\"}) and on() (up{job=\"incus\"} == 1 and (time() - timestamp(up{job=\"incus\"}) < 120))) / on(name) (max by (name) (incus_filesystem_size_bytes{job=\"incus\",project=\"homelab\",mountpoint=\"/\"}) > 0)) + on(name) (((max by (name) (incus_filesystem_size_bytes{job=\"incus\",project=\"homelab\",mountpoint=\"/\"} - incus_filesystem_free_bytes{job=\"incus\",project=\"homelab\",mountpoint=\"/\"})) and on(name) max by (name) (incus_boot_time_seconds{job=\"incus\",project=\"homelab\"}) and on() (up{job=\"incus\"} == 1 and (time() - timestamp(up{job=\"incus\"}) < 120))) / 1e20)",
+          "instant": true,
+          "range": false,
+          "format": "table"
+        },
+        {
+          "refId": "E",
+          "expr": "(time() - max by (name) (incus_boot_time_seconds{job=\"incus\",project=\"homelab\"})) and on(name) max by (name) (incus_boot_time_seconds{job=\"incus\",project=\"homelab\"}) and on() (up{job=\"incus\"} == 1 and (time() - timestamp(up{job=\"incus\"}) < 120))",
+          "instant": true,
+          "range": false,
+          "format": "table"
+        },
+        {
+          "refId": "F",
+          "expr": "WITH (used = ((max by (name) (incus_memory_MemTotal_bytes{job=\"incus\",project=\"homelab\"} - incus_memory_MemAvailable_bytes{job=\"incus\",project=\"homelab\"})) and on(name) max by (name) (incus_boot_time_seconds{job=\"incus\",project=\"homelab\"}) and on() (up{job=\"incus\"} == 1 and (time() - timestamp(up{job=\"incus\"}) < 120)))) ((100 * ((max by (name) (incus_memory_MemTotal_bytes{job=\"incus\",project=\"homelab\"} - incus_memory_MemAvailable_bytes{job=\"incus\",project=\"homelab\"})) and on(name) max by (name) (incus_boot_time_seconds{job=\"incus\",project=\"homelab\"}) and on() (up{job=\"incus\"} == 1 and (time() - timestamp(up{job=\"incus\"}) < 120))) / on(name) (max by (name) (incus_memory_MemTotal_bytes{job=\"incus\",project=\"homelab\"}) > 0)) + on(name) (((max by (name) (incus_memory_MemTotal_bytes{job=\"incus\",project=\"homelab\"} - incus_memory_MemAvailable_bytes{job=\"incus\",project=\"homelab\"})) and on(name) max by (name) (incus_boot_time_seconds{job=\"incus\",project=\"homelab\"}) and on() (up{job=\"incus\"} == 1 and (time() - timestamp(up{job=\"incus\"}) < 120))) / 1e20)) * on(name) group_left(usage_text) (label_join(label_set(count_values by (name) (\"amount\", round((used and used >= 1073741824) / 1073741824, 0.1)), \"unit\", \"GiB\"), \"usage_text\", \" \", \"amount\", \"unit\") or label_join(label_set(count_values by (name) (\"amount\", round((used and used < 1073741824) / 1048576, 0.1)), \"unit\", \"MiB\"), \"usage_text\", \" \", \"amount\", \"unit\"))",
+          "instant": true,
+          "range": false,
+          "format": "table"
+        },
+        {
+          "refId": "G",
+          "expr": "WITH (used = ((max by (name) (incus_filesystem_size_bytes{job=\"incus\",project=\"homelab\",mountpoint=\"/\"} - incus_filesystem_free_bytes{job=\"incus\",project=\"homelab\",mountpoint=\"/\"})) and on(name) max by (name) (incus_boot_time_seconds{job=\"incus\",project=\"homelab\"}) and on() (up{job=\"incus\"} == 1 and (time() - timestamp(up{job=\"incus\"}) < 120)))) ((100 * ((max by (name) (incus_filesystem_size_bytes{job=\"incus\",project=\"homelab\",mountpoint=\"/\"} - incus_filesystem_free_bytes{job=\"incus\",project=\"homelab\",mountpoint=\"/\"})) and on(name) max by (name) (incus_boot_time_seconds{job=\"incus\",project=\"homelab\"}) and on() (up{job=\"incus\"} == 1 and (time() - timestamp(up{job=\"incus\"}) < 120))) / on(name) (max by (name) (incus_filesystem_size_bytes{job=\"incus\",project=\"homelab\",mountpoint=\"/\"}) > 0)) + on(name) (((max by (name) (incus_filesystem_size_bytes{job=\"incus\",project=\"homelab\",mountpoint=\"/\"} - incus_filesystem_free_bytes{job=\"incus\",project=\"homelab\",mountpoint=\"/\"})) and on(name) max by (name) (incus_boot_time_seconds{job=\"incus\",project=\"homelab\"}) and on() (up{job=\"incus\"} == 1 and (time() - timestamp(up{job=\"incus\"}) < 120))) / 1e20)) * on(name) group_left(usage_text) (label_join(label_set(count_values by (name) (\"amount\", round((used and used >= 1073741824) / 1073741824, 0.1)), \"unit\", \"GiB\"), \"usage_text\", \" \", \"amount\", \"unit\") or label_join(label_set(count_values by (name) (\"amount\", round((used and used < 1073741824) / 1048576, 0.1)), \"unit\", \"MiB\"), \"usage_text\", \" \", \"amount\", \"unit\"))",
+          "instant": true,
+          "range": false,
+          "format": "table"
+        }
+      ],
+      "transformations": [
+        {
+          "id": "configFromData",
+          "options": {
+            "configRefId": "G",
+            "applyTo": {
+              "id": "byFrameRefID",
+              "options": "D"
+            },
+            "mappings": [
+              {
+                "fieldName": "Value #G",
+                "handlerKey": "mappings.value"
+              },
+              {
+                "fieldName": "usage_text",
+                "handlerKey": "mappings.text"
+              }
+            ]
+          }
+        },
+        {
+          "id": "configFromData",
+          "options": {
+            "configRefId": "F",
+            "applyTo": {
+              "id": "byFrameRefID",
+              "options": "C"
+            },
+            "mappings": [
+              {
+                "fieldName": "Value #F",
+                "handlerKey": "mappings.value"
+              },
+              {
+                "fieldName": "usage_text",
+                "handlerKey": "mappings.text"
+              }
+            ]
+          }
+        },
+        {
+          "id": "joinByField",
+          "options": {
+            "byField": "name",
+            "mode": "outerTabular"
+          }
+        },
+        {
+          "id": "sortBy",
+          "options": {
+            "sort": [
+              {
+                "field": "Value #A",
+                "desc": false
+              }
+            ]
+          }
+        },
+        {
+          "id": "filterFieldsByName",
+          "options": {
+            "include": {
+              "names": [
+                "name",
+                "type",
+                "Value #B",
+                "Value #C",
+                "Value #D",
+                "Value #E",
+                "Value #A"
+              ]
+            }
+          }
+        },
+        {
+          "id": "organize",
+          "options": {
+            "indexByName": {
+              "name": 0,
+              "type": 1,
+              "Value #B": 2,
+              "Value #C": 3,
+              "Value #D": 4,
+              "Value #E": 5,
+              "Value #A": 6
+            },
+            "renameByName": {
+              "name": "Name",
+              "type": "Type",
+              "Value #B": "CPU",
+              "Value #C": "Memory",
+              "Value #D": "Disk",
+              "Value #E": "Uptime",
+              "Value #A": "Status"
+            }
+          }
+        }
+      ],
+      "fieldConfig": {
+        "defaults": {
+          "noValue": "N/A",
+          "custom": {
+            "align": "center"
+          }
+        },
+        "overrides": [
+          {
+            "matcher": {
+              "id": "byName",
+              "options": "Name"
+            },
+            "properties": [
+              {
+                "id": "custom.width",
+                "value": 240
+              },
+              {
+                "id": "links",
+                "value": [
+                  {
+                    "title": "Show instance history",
+                    "url": "/d/infrastructure/infrastructure?from=${__from}&to=${__to}&var-instance=${__value.raw}&viewPanel=panel-64"
+                  }
+                ]
+              }
+            ]
+          },
+          {
+            "matcher": {
+              "id": "byName",
+              "options": "Type"
+            },
+            "properties": [
+              {
+                "id": "custom.width",
+                "value": 100
+              },
+              {
+                "id": "mappings",
+                "value": [
+                  {
+                    "type": "value",
+                    "options": {
+                      "Virtual machine": {
+                        "text": "VM"
+                      }
+                    }
+                  }
+                ]
+              }
+            ]
+          },
+          {
+            "matcher": {
+              "id": "byName",
+              "options": "Status"
+            },
+            "properties": [
+              {
+                "id": "custom.cellOptions",
+                "value": {
+                  "type": "color-text"
+                }
+              },
+              {
+                "id": "mappings",
+                "value": [
+                  {
+                    "type": "value",
+                    "options": {
+                      "0": {
+                        "text": "Not reporting",
+                        "color": "#F2495C"
+                      },
+                      "1": {
+                        "text": "Unknown",
+                        "color": "#8E8E8E"
+                      },
+                      "2": {
+                        "text": "Running",
+                        "color": "#73BF69"
+                      }
+                    }
+                  },
+                  {
+                    "type": "special",
+                    "options": {
+                      "match": "null",
+                      "result": {
+                        "text": "Unknown",
+                        "color": "#8E8E8E"
+                      }
+                    }
+                  }
+                ]
+              },
+              {
+                "id": "custom.width",
+                "value": 100
+              }
+            ]
+          },
+          {
+            "matcher": {
+              "id": "byName",
+              "options": "Memory"
+            },
+            "properties": [
+              {
+                "id": "unit",
+                "value": "percent"
+              },
+              {
+                "id": "decimals",
+                "value": 1
+              },
+              {
+                "id": "min",
+                "value": 0
+              },
+              {
+                "id": "max",
+                "value": 100
+              },
+              {
+                "id": "color",
+                "value": {
+                  "mode": "thresholds"
+                }
+              },
+              {
+                "id": "thresholds",
+                "value": {
+                  "mode": "absolute",
+                  "steps": [
+                    {
+                      "value": null,
+                      "color": "#73BF69"
+                    },
+                    {
+                      "value": 80,
+                      "color": "#FADE2A"
+                    },
+                    {
+                      "value": 95,
+                      "color": "#F2495C"
+                    }
+                  ]
+                }
+              },
+              {
+                "id": "custom.cellOptions",
+                "value": {
+                  "type": "gauge",
+                  "mode": "lcd",
+                  "valueDisplayMode": "text"
+                }
+              },
+              {
+                "id": "custom.minWidth",
+                "value": 320
+              }
+            ]
+          },
+          {
+            "matcher": {
+              "id": "byName",
+              "options": "Disk"
+            },
+            "properties": [
+              {
+                "id": "unit",
+                "value": "percent"
+              },
+              {
+                "id": "decimals",
+                "value": 1
+              },
+              {
+                "id": "min",
+                "value": 0
+              },
+              {
+                "id": "max",
+                "value": 100
+              },
+              {
+                "id": "color",
+                "value": {
+                  "mode": "thresholds"
+                }
+              },
+              {
+                "id": "thresholds",
+                "value": {
+                  "mode": "absolute",
+                  "steps": [
+                    {
+                      "value": null,
+                      "color": "#73BF69"
+                    },
+                    {
+                      "value": 75,
+                      "color": "#FADE2A"
+                    },
+                    {
+                      "value": 90,
+                      "color": "#F2495C"
+                    }
+                  ]
+                }
+              },
+              {
+                "id": "custom.cellOptions",
+                "value": {
+                  "type": "gauge",
+                  "mode": "lcd",
+                  "valueDisplayMode": "text"
+                }
+              },
+              {
+                "id": "custom.minWidth",
+                "value": 320
+              }
+            ]
+          },
+          {
+            "matcher": {
+              "id": "byName",
+              "options": "Uptime"
+            },
+            "properties": [
+              {
+                "id": "unit",
+                "value": "s"
+              },
+              {
+                "id": "custom.width",
+                "value": 110
+              }
+            ]
+          },
+          {
+            "matcher": {
+              "id": "byName",
+              "options": "CPU"
+            },
+            "properties": [
+              {
+                "id": "unit",
+                "value": "percent"
+              },
+              {
+                "id": "decimals",
+                "value": 2
+              },
+              {
+                "id": "mappings",
+                "value": [
+                  {
+                    "type": "special",
+                    "options": {
+                      "match": "null",
+                      "result": {
+                        "text": "Unknown",
+                        "color": "#8E8E8E"
+                      }
+                    }
+                  }
+                ]
+              },
+              {
+                "id": "min",
+                "value": 0
+              },
+              {
+                "id": "max",
+                "value": 100
+              },
+              {
+                "id": "color",
+                "value": {
+                  "mode": "thresholds"
+                }
+              },
+              {
+                "id": "thresholds",
+                "value": {
+                  "mode": "absolute",
+                  "steps": [
+                    {
+                      "value": null,
+                      "color": "#73BF69"
+                    },
+                    {
+                      "value": 80,
+                      "color": "#FADE2A"
+                    },
+                    {
+                      "value": 95,
+                      "color": "#F2495C"
+                    }
+                  ]
+                }
+              },
+              {
+                "id": "custom.cellOptions",
+                "value": {
+                  "type": "gauge",
+                  "mode": "lcd",
+                  "valueDisplayMode": "text"
+                }
+              },
+              {
+                "id": "custom.minWidth",
+                "value": 320
+              }
+            ]
+          }
+        ]
+      },
+      "options": {
+        "showHeader": true,
+        "cellHeight": "sm",
+        "enablePagination": false
+      }
+    }
+  ],
+  "style": "dark"
+}

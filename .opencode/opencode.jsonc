@@ -8,6 +8,10 @@
 
   "mcp": {
     "servers": {
+      "excalidraw": {
+        "type": "remote",
+        "url": "https://mcp.excalidraw.com/mcp"
+      },
       "grafana": {
         "type": "local",
         "command": [

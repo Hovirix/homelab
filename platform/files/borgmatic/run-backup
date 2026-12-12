@@ -1,0 +1,15 @@
+#!/bin/sh
+exec 9>/run/borgmatic.lock
+if ! flock -n 9; then
+  echo "Backup already running" >&2
+  exit 1
+fi
+
+status=0
+borgmatic-start --stats -v 0 9>&- || status=$?
+if [ "$status" -eq 0 ]; then
+  /etc/borgmatic.d/report-backup success || echo "Failed to report backup success" >&2
+else
+  /etc/borgmatic.d/report-backup failure || echo "Failed to report backup failure" >&2
+fi
+exit "$status"

@@ -1,0 +1,13 @@
+#!/bin/sh
+set -eu
+
+case "$1" in
+  success|failure) event=$1 ;;
+  *) exit 2 ;;
+esac
+
+timestamp=$(date +%s)
+printf '{"streams":[{"stream":{"service_name":"borgmatic"},"values":[["%s000000000","%s"]]}]}\n' "$timestamp" "$event" |
+  curl --fail --silent --show-error --max-time 5 \
+    -H 'Content-Type: application/json' --data-binary @- \
+    http://loki.homelab.internal:3100/loki/api/v1/push

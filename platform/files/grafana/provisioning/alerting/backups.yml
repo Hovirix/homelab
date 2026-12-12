@@ -1,0 +1,162 @@
+apiVersion: 1
+
+groups:
+  - orgId: 1
+    name: backups
+    folder: Alerts
+    interval: 1m
+
+    rules:
+      - uid: backup-failed
+        title: "Backup: failed"
+        condition: C
+        data:
+          - refId: A
+            datasourceUid: logs
+            relativeTimeRange:
+              from: 900
+              to: 0
+            model:
+              datasource:
+                type: loki
+                uid: logs
+              editorMode: code
+              expr: |
+                sum(count_over_time({service_name="borgmatic"} |~ `^(failure|Failed backup)$` [15m])) or vector(0)
+              instant: true
+              queryType: instant
+              refId: A
+
+          - refId: B
+            datasourceUid: __expr__
+            model:
+              datasource:
+                type: __expr__
+                uid: __expr__
+              expression: A
+              reducer: last
+              refId: B
+              settings:
+                mode: dropNN
+              type: reduce
+
+          - refId: C
+            datasourceUid: __expr__
+            model:
+              datasource:
+                type: __expr__
+                uid: __expr__
+              expression: $B > 0
+              refId: C
+              type: math
+
+        noDataState: OK
+        execErrState: Error
+        for: 1m
+        annotations:
+          summary: Borgmatic · backup failed
+          description: Backup failure reported in the last 15m
+          resolved_summary: Borgmatic · no backup failures in the last 15m
+        labels:
+          severity: critical
+        isPaused: false
+
+      - uid: backup-destination-capacity
+        title: "Backup: Storage Box capacity low"
+        condition: C
+        data:
+          - refId: A
+            datasourceUid: hetzner-storage
+            relativeTimeRange:
+              from: 600
+              to: 0
+            model:
+              datasource:
+                type: yesoreyeram-infinity-datasource
+                uid: hetzner-storage
+              type: json
+              source: url
+              parser: backend
+              format: table
+              url: https://api.hetzner.com/v1/storage_boxes?name=backups
+              root_selector: "$map(storage_boxes[name='backups' and storage_box_type.size > 0], function($b) {{'used_percent': $b.stats.size / $b.storage_box_type.size * 100}})"
+              columns:
+                - selector: used_percent
+                  text: used_percent
+                  type: number
+              url_options:
+                method: GET
+              refId: A
+
+          - refId: C
+            datasourceUid: __expr__
+            model:
+              datasource:
+                type: __expr__
+                uid: __expr__
+              expression: $A >= 80
+              refId: C
+              type: math
+
+        noDataState: NoData
+        execErrState: Error
+        for: 1m
+        annotations:
+          summary: Storage Box · capacity alert
+          description: '{{ with $values.A }}{{ printf "%.0f" .Value }}% used · threshold 80%{{ else }}Capacity data unavailable{{ end }}'
+        labels:
+          severity: warning
+        isPaused: false
+
+      - uid: backup-success-missing
+        title: "Backup: successful archive overdue"
+        condition: C
+        data:
+          - refId: A
+            datasourceUid: logs
+            relativeTimeRange:
+              from: 108000
+              to: 0
+            model:
+              datasource:
+                type: loki
+                uid: logs
+              editorMode: code
+              expr: |
+                sum(absent_over_time({service_name="borgmatic"} |~ `^success$` [30h])) or vector(0)
+              instant: true
+              queryType: instant
+              refId: A
+
+          - refId: B
+            datasourceUid: __expr__
+            model:
+              datasource:
+                type: __expr__
+                uid: __expr__
+              expression: A
+              reducer: last
+              refId: B
+              settings:
+                mode: dropNN
+              type: reduce
+
+          - refId: C
+            datasourceUid: __expr__
+            model:
+              datasource:
+                type: __expr__
+                uid: __expr__
+              expression: $B > 0
+              refId: C
+              type: math
+
+        noDataState: Alerting
+        execErrState: Error
+        for: 1m
+        annotations:
+          summary: Borgmatic · backup overdue
+          description: No successful Borg archive with PostgreSQL dumps reported in 30h
+        labels:
+          severity: critical
+        isPaused: false

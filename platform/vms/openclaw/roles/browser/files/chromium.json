@@ -1,0 +1,19 @@
+{
+  "BrowserSignin": 0,
+  "SyncDisabled": true,
+  "PasswordManagerEnabled": false,
+  "AutofillAddressEnabled": false,
+  "AutofillCreditCardEnabled": false,
+  "DefaultSearchProviderEnabled": true,
+  "DefaultSearchProviderName": "DuckDuckGo",
+  "DefaultSearchProviderKeyword": "duckduckgo.com",
+  "DefaultSearchProviderSearchURL": "https://duckduckgo.com/?q={searchTerms}",
+  "ExtensionInstallBlocklist": ["*"],
+  "ExtensionInstallAllowlist": ["kcdjddhmeafeomebliikmbpblkmkfoig"],
+  "ExtensionInstallForcelist": [
+    "kcdjddhmeafeomebliikmbpblkmkfoig;https://clients2.google.com/service/update2/crx"
+  ],
+  "DefaultGeolocationSetting": 2,
+  "AudioCaptureAllowed": false,
+  "VideoCaptureAllowed": false
+}

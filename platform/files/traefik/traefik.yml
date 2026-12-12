@@ -1,0 +1,32 @@
+global:
+  checkNewVersion: false
+  sendAnonymousUsage: false
+accessLog: {}
+ping: {}
+metrics:
+  prometheus:
+    entryPoint: metrics
+entryPoints:
+  websecure:
+    address: ":443"
+    forwardedHeaders:
+      trustedIPs: ["10.100.0.13/32"]
+    http:
+      tls:
+        certResolver: cloudflare
+        domains:
+          - main: hovirix.dev
+            sans: ["*.hovirix.dev"]
+  metrics:
+    address: ":8082"
+providers:
+  file:
+    filename: /etc/traefik/routes.yml
+certificatesResolvers:
+  cloudflare:
+    acme:
+      email: homelab@hovirix.dev
+      storage: /letsencrypt/acme.json
+      dnsChallenge:
+        provider: cloudflare
+        resolvers: ["1.1.1.1:53", "1.0.0.1:53"]

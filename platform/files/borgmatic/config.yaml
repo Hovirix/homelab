@@ -1,0 +1,34 @@
+source_directories:
+  - /mnt/applications
+
+repositories:
+  - path: ssh://u683062-sub1@u683062.your-storagebox.de:23/./homelab
+
+remote_path: borg-1.4
+numeric_ids: true
+ssh_command: /etc/borgmatic.d/storagebox-ssh
+encryption_passphrase: "{credential container borg_passphrase}"
+
+keep_daily: 7
+keep_weekly: 4
+keep_monthly: 12
+
+loki:
+  url: http://loki.homelab.internal:3100/loki/api/v1/push
+  labels:
+    service_name: borgmatic
+  send_logs: true
+
+postgresql_databases:
+  - name: "*"
+    format: custom
+    hostname: postgres.homelab.internal
+    username: postgres
+    password: "{credential container postgres_password}"
+
+commands:
+  - after: action
+    when: [create]
+    states: [finish]
+    run:
+      - echo borgmatic_archive_created

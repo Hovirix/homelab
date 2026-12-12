@@ -3,111 +3,76 @@ version: "3"
 vars:
   MENU_GROUP: INFRASTRUCTURE
   MENU_ORDER: 3
+  STACKS: [tailscale, incus, cloudflare, hetzner]
+  INCUSOS_ARTIFACTS_DIR: .artifacts/incusos
 
 tasks:
   incusos:backup:
-    desc: Export and SOPS-encrypt IncusOS configuration and state
-    cmd: operations/scripts/incusos-backup.sh backup
+    desc: Export and encrypt IncusOS backup and recovery keys
+    requires:
+      vars: [INCUS_REMOTE]
+    vars:
+      STAGING_DIR: "{{.INCUSOS_ARTIFACTS_DIR}}/.backup-{{uuid}}"
+    cmds:
+      - mkdir -p -m 700 -- {{.STAGING_DIR | shellQuote}}
+      - defer: rm -rf -- {{.STAGING_DIR | shellQuote}}
+      - operations/scripts/incusos-backup.sh {{.STAGING_DIR | shellQuote}}
 
-  incusos:keys:
-    desc: Export and SOPS-encrypt IncusOS recovery and pool keys
-    cmd: operations/scripts/incusos-backup.sh keys
+  incusos:apply:
+    desc: Apply IncusOS configuration
+    requires:
+      vars: [INCUS_REMOTE]
+    prompt: Apply IncusOS configuration to hxlab?
+    cmd: secretspec run -P production -S incus --reason "Apply IncusOS configuration" -- operations/scripts/incusos-apply.sh
 
   incusos:image:
-    desc: Build IncusOS USB image
-    cmd: secretspec run -P production -S incusos -- operations/scripts/incusos-image.sh
-
-  fcos:render:
-    internal: true
-    dir: infrastructure/incus
+    desc: Build IncusOS USB image with configuration
+    vars:
+      STAGING_DIR: "{{.INCUSOS_ARTIFACTS_DIR}}/.build-{{uuid}}"
     cmds:
-      - mkdir -p build
-      - for: [swarm-01, swarm-02, swarm-03]
-        cmd: butane --strict --files-dir fcos fcos/{{.ITEM}}.bu > build/{{.ITEM}}.ign
+      - mkdir -p -m 700 -- {{.STAGING_DIR | shellQuote}}
+      - defer: rm -rf -- {{.STAGING_DIR | shellQuote}}
+      - task: incusos:build
+        vars:
+          STAGING_DIR: "{{.STAGING_DIR}}"
 
-  fcos:build:
+  incusos:build:
     internal: true
-    deps: ['fcos:render']
-    desc: Build Fedora CoreOS image
-    sources:
-      - operations/scripts/fcos-image.sh
-    generates:
-      - infrastructure/incus/build/fcos-proxmoxve.qcow2
-      - infrastructure/incus/build/metadata.tar
-    cmds:
-      - operations/scripts/fcos-image.sh
+    dir: "{{.STAGING_DIR}}"
+    cmd: secretspec run -P production -S incusos --reason "Build the IncusOS USB image" -- {{.ROOT_DIR | shellQuote}}/operations/scripts/incusos-image.sh {{.ROOT_DIR | shellQuote}}/infrastructure/incusos {{.ROOT_DIR | shellQuote}}/{{.INCUSOS_ARTIFACTS_DIR | shellQuote}}
 
-  incus:plan:
+  tofu:
     internal: true
-    desc: Preview Incus infrastructure changes
-    deps: ['fcos:build']
-    dir: infrastructure/incus
+    dir: infrastructure/{{.STACK}}
+    preconditions:
+      - sh: 'test {{.STACK | shellQuote}} != incus || test -n "$INCUS_REMOTE"'
+        msg: INCUS_REMOTE is required for Incus infrastructure
+    env:
+      TF_DATA_DIR: "{{.ROOT_DIR}}/.artifacts/tofu/{{.STACK}}"
     cmds:
-      - secretspec run -P production -S opentofu -- tofu init >/dev/null
-      - secretspec run -P production -S opentofu -- tofu plan
-
-  incus:apply:
-    internal: true
-    desc: Apply Incus infrastructure changes
-    deps: ['fcos:build']
-    dir: infrastructure/incus
-    cmds:
-      - secretspec run -P production -S opentofu -- tofu init >/dev/null
-      - secretspec run -P production -S opentofu -- tofu apply -auto-approve
+      - mkdir -p -- "$TF_DATA_DIR"
+      - secretspec run -P production -S infrastructure -- tofu init -input=false -lockfile=readonly >/dev/null
+      - secretspec run -P production -S infrastructure -- tofu {{.ACTION}} -input=false {{.ARGS}}
 
   plan:
     desc: Preview infrastructure changes
-    deps:
-      - incus:plan
-      - cloudflare:plan
-      - hetzner:plan
+    cmds:
+      - for:
+          var: STACKS
+        task: tofu
+        vars:
+          STACK: "{{.ITEM}}"
+          ACTION: plan
+          ARGS: ""
 
   apply:
     desc: Apply infrastructure changes
     prompt: Apply infrastructure changes?
     cmds:
-      - task: incus:apply
-      - task: cloudflare:apply
-      - task: hetzner:apply
-
-  cloudflare:plan:
-    internal: true
-    dir: infrastructure/cloudflare
-    cmds:
-      - secretspec run -P production -S opentofu -- tofu init >/dev/null
-      - secretspec run -P production -S opentofu -- tofu plan
-
-  cloudflare:apply:
-    internal: true
-    dir: infrastructure/cloudflare
-    cmds:
-      - secretspec run -P production -S opentofu -- tofu init >/dev/null
-      - secretspec run -P production -S opentofu -- tofu apply -auto-approve
-
-  cloudflare:destroy:
-    internal: true
-    dir: infrastructure/cloudflare
-    cmds:
-      - secretspec run -P production -S opentofu -- tofu init >/dev/null
-      - secretspec run -P production -S opentofu -- tofu destroy -auto-approve
-
-  hetzner:apply:
-    internal: true
-    dir: infrastructure/hetzner
-    cmds:
-      - secretspec run -P production -S opentofu -- tofu init >/dev/null
-      - secretspec run -P production -S opentofu -- tofu apply -auto-approve
-
-  hetzner:plan:
-    internal: true
-    dir: infrastructure/hetzner
-    cmds:
-      - secretspec run -P production -S opentofu -- tofu init >/dev/null
-      - secretspec run -P production -S opentofu -- tofu plan
-
-  hetzner:destroy:
-    internal: true
-    dir: infrastructure/hetzner
-    cmds:
-      - secretspec run -P production -S opentofu -- tofu init >/dev/null
-      - secretspec run -P production -S opentofu -- tofu destroy -auto-approve
+      - for:
+          var: STACKS
+        task: tofu
+        vars:
+          STACK: "{{.ITEM}}"
+          ACTION: apply
+          ARGS: -auto-approve

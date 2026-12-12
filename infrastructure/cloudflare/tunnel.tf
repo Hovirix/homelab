@@ -9,6 +9,16 @@ resource "cloudflare_dns_record" "apps" {
   ttl     = 1
 }
 
+resource "cloudflare_dns_record" "private_apps" {
+  # Explicit records for public apps take precedence over this wildcard.
+  zone_id = local.zone_id
+  name    = "*.${local.domain}"
+  type    = "A"
+  content = "10.100.0.12"
+  proxied = false
+  ttl     = 300
+}
+
 resource "cloudflare_zero_trust_tunnel_cloudflared" "homelab" {
   account_id = local.account_id
   name       = "homelab"
@@ -28,7 +38,7 @@ resource "cloudflare_zero_trust_tunnel_cloudflared_config" "homelab" {
     ingress = concat([
       for hostname in local.hostnames : {
         hostname = hostname
-        service  = "https://traefik_proxy:443"
+        service  = "https://traefik.homelab.internal:443"
         origin_request = {
           origin_server_name = local.domain
         }

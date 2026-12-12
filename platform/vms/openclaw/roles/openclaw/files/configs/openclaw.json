@@ -1,0 +1,60 @@
+{
+  "meta": {
+    "migrations": {
+      "skillWorkshopPlugin": true
+    }
+  },
+  "agents": {
+    "defaults": {
+      "model": {
+        "primary": "openai/gpt-6.2-sol"
+      }
+    }
+  },
+  "gateway": {
+    "$include": "./gateway.json"
+  },
+  "plugins": {
+    "$include": "./plugins.json"
+  },
+  "memory": {
+    "$include": "./memory.json"
+  },
+  "models": {
+    "$include": "./models.json"
+  },
+  "tools": {
+    "$include": "./tools.json"
+  },
+  "browser": {
+    "$include": "./browser.json"
+  },
+  "mcp": {
+    "$include": "./mcp.json"
+  },
+  "logging": {
+    "$include": "./logging.json"
+  },
+  "talk": {
+    "realtime": {
+      "provider": "openai",
+      "model": "gpt-live-1-codex",
+      "speakerVoice": "cove",
+      "transport": "webrtc"
+    }
+  },
+  "telemetry": {
+    "enabled": false
+  },
+  "discovery": {
+    "mdns": {
+      "mode": "off"
+    }
+  },
+  "update": {
+    "checkOnStart": false,
+    "auto": {
+      "enabled": false
+    }
+  }
+}

@@ -22,16 +22,20 @@ def write_json(path, data):
 
 
 def inventory(revision=None):
+    roots = ("platform",)
     if revision:
         paths = subprocess.check_output(
-            ["git", "ls-tree", "-r", "--name-only", revision, "--", "platform"],
+            ["git", "ls-tree", "-r", "--name-only", revision, "--", *roots],
             text=True,
         ).splitlines()
     else:
         paths = [
             str(path)
-            for path in Path("platform").rglob("stack.yml")
-            if path.is_file() and not path.is_symlink()
+            for root in roots
+            for path in Path(root).rglob("*")
+            if (path.name == "stack.yml" or path.suffix in (".tf", ".container"))
+            and path.is_file()
+            and not path.is_symlink()
         ]
     deployments = {}
     for stack in sorted(path for path in paths if path.endswith("/stack.yml")):
@@ -58,6 +62,32 @@ def inventory(revision=None):
             )
             target = f"{Path(stack).parent}/{service}"
             deployments[target] = {"target": target, "image": image, "stack": stack}
+
+    for path in sorted(path for path in paths if path.endswith((".tf", ".container"))):
+        content = (
+            subprocess.check_output(["git", "show", f"{revision}:{path}"], text=True)
+            if revision
+            else Path(path).read_text()
+        )
+        images = re.findall(r'["=](ghcr|docker):([^"\s]+)"', content)
+        images += [
+            ("ghcr", image)
+            for image in re.findall(r"^Image=ghcr\.io/(\S+)$", content, re.MULTILINE)
+        ]
+        registries = {"ghcr": "ghcr.io", "docker": "docker.io"}
+        for registry, ref in images:
+            repository = ref.split(":", 1)[0].split("@", 1)[0]
+            target_path = path.removeprefix("platform/incus/")
+            if target_path != path:
+                target_path = f"platform/{target_path}"
+            target = (
+                f"{Path(target_path).with_suffix('')}/{repository.replace('/', '-')}"
+            )
+            deployments[target] = {
+                "target": target,
+                "image": f"{registries[registry]}/{ref}",
+                "stack": path,
+            }
     return deployments
 
 
@@ -140,7 +170,13 @@ def scan():
         ).strip(),
         "base": base,
         "mode": mode,
-        "stacks": sorted({deployment["stack"] for deployment in current.values()}),
+        "stacks": sorted(
+            {
+                deployment["stack"]
+                for deployment in current.values()
+                if deployment["stack"].endswith("/stack.yml")
+            }
+        ),
         "inputs": {
             path: hashlib.sha256(Path(path).read_bytes()).hexdigest()
             if Path(path).exists()
