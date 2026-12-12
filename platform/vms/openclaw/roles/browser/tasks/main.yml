@@ -1,0 +1,35 @@
+- name: Install Chromium
+  community.general.snap:
+    name: chromium
+
+- name: Create the managed Chromium policy directory
+  ansible.builtin.file:
+    path: /var/snap/chromium/current/policies/managed
+    state: directory
+    owner: root
+    group: root
+    mode: "0755"
+
+- name: Install managed Chromium policies
+  ansible.builtin.copy:
+    src: chromium.json
+    dest: /var/snap/chromium/current/policies/managed/openclaw.json
+    owner: root
+    group: root
+    mode: "0644"
+
+- name: Create the desktop autostart directory
+  ansible.builtin.file:
+    path: /home/ubuntu/.config/autostart
+    state: directory
+    mode: "0755"
+  become: true
+  become_user: ubuntu
+
+- name: Start Chromium at desktop login
+  ansible.builtin.copy:
+    src: chromium.desktop
+    dest: /home/ubuntu/.config/autostart/openclaw-chromium.desktop
+    mode: "0644"
+  become: true
+  become_user: ubuntu

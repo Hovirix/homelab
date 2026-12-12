@@ -17,8 +17,6 @@ tasks:
       - lint:shellcheck
       - lint:ansible
       - lint:tofu
-      - lint:butane
-      - lint:docker
       - lint:alloy
       - lint:treefmt
 
@@ -40,42 +38,30 @@ tasks:
 
   lint:ansible:
     internal: true
-    cmd: ansible-lint -q platform/backup/playbook.yml
+    cmd: ansible-lint -q platform/vms/openclaw/configure.yml
 
   lint:tofu:
     internal: true
     cmds:
-      - task: infra:fcos:render
-      - for: [cloudflare, hetzner, incus]
-        cmd: |
-          export TF_DATA_DIR=".artifacts/tofu/{{.ITEM}}"
-          cd infrastructure/{{.ITEM}}
-          tflint
-          tofu init -backend=false -input=false -lockfile=readonly -no-color > /dev/null
-          tofu validate -no-color > /dev/null
+      - for: [infrastructure/cloudflare, infrastructure/hetzner, infrastructure/incus, infrastructure/tailscale, platform]
+        task: lint:tofu:stack
+        vars:
+          STACK_DIR: "{{.ITEM}}"
 
-  lint:butane:
+  lint:tofu:stack:
     internal: true
-    dir: infrastructure/incus
-    method: none
-    sources:
-      - fcos/swarm-*.bu
+    dir: "{{.STACK_DIR}}"
+    env:
+      TF_DATA_DIR: "{{.ROOT_DIR}}/.artifacts/tofu/validate/{{.STACK_DIR}}"
     cmds:
-      - for: sources
-        cmd: butane --strict --files-dir fcos {{.ITEM}} > /dev/null
-
-  lint:docker:
-    internal: true
-    method: none
-    sources:
-      - platform/**/stack.yml
-    cmds:
-      - for: sources
-        cmd: docker stack config -c {{.ITEM}} > /dev/null
+      - tflint
+      - tofu init -backend=false -input=false -lockfile=readonly -no-color >/dev/null
+      - tofu validate -no-color >/dev/null
 
   lint:alloy:
     internal: true
-    cmd: alloy validate platform/observability/configs/alloy
+    cmds:
+      - alloy validate platform/files/alloy/config.alloy
 
   lint:treefmt:
     internal: true
@@ -91,8 +77,8 @@ tasks:
     desc: Scan configuration, policies, and secrets
     deps:
       - security:ci
-      - security:policies
       - security:iac
+      - security:policy
       - security:secrets
 
   security:prepare:
@@ -110,11 +96,10 @@ tasks:
       TF_VAR_opentofu_state_encryption_passphrase: trivy-placeholder
     cmd: trivy config --exit-code 1 --format sarif --output .artifacts/security/sarif/iac.sarif .
 
-  security:policies:
-    shopt: [globstar]
+  security:policy:
     cmds:
-      - conftest verify --quiet --policy security/policy
-      - conftest test --quiet --policy security/policy platform/**/stack.yml
+      - conftest verify --policy security/policy
+      - conftest test --combine --all-namespaces --policy security/policy platform/*.tf infrastructure/incus/*.tf
 
   security:secrets:
     deps: ['security:prepare']
@@ -122,11 +107,19 @@ tasks:
 
   security:images:
     desc: Scan container images for vulnerabilities
-    cmd: |
-      scan_status=0
-      operations/scripts/security-scan.py || scan_status=$?
-      operations/scripts/security-report.py || exit $?
-      exit "$scan_status"
+    run: once
+    cmds:
+      # Publish even when the scan fails.
+      - defer:
+          task: security:images:report
+      - task: security:scan
+      - task: security:images:report
+
+  security:images:report:
+    internal: true
+    run: once
+    cmd:
+      task: security:report
 
   security:scan:
     deps: ['security:prepare']

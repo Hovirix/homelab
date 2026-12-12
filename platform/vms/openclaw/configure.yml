@@ -1,0 +1,7 @@
+- name: Configure the dedicated OpenClaw VM
+  hosts: openclaw
+  gather_facts: false
+  roles:
+    - base
+    - browser
+    - openclaw

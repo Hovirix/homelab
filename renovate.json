@@ -19,6 +19,26 @@
     "enabled": true
   },
 
+  "customManagers": [
+    {
+      "customType": "regex",
+      "managerFilePatterns": ["/^platform\\/.*\\.tf$/"],
+      "matchStrings": [
+        "\"ghcr:(?<depName>[^\"\\s:]+):(?<currentValue>[^\"\\s@]+)@(?<currentDigest>sha256:[a-f0-9]{64})\""
+      ],
+      "datasourceTemplate": "docker",
+      "registryUrlTemplate": "https://ghcr.io"
+    },
+    {
+      "customType": "regex",
+      "managerFilePatterns": ["/^platform\\/.*\\.tf$/"],
+      "matchStrings": [
+        "\"docker:(?<depName>[^\"\\s:]+):(?<currentValue>[^\"\\s@]+)@(?<currentDigest>sha256:[a-f0-9]{64})\""
+      ],
+      "datasourceTemplate": "docker"
+    }
+  ],
+
   "docker-compose": {
     "managerFilePatterns": ["/(^|/)stack\\.ya?ml$/"],
     "pinDigests": true

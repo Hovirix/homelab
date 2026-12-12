@@ -9,17 +9,17 @@ description: Use when adding a new app or service to HX Lab, such as "add Minifl
 
 2. Require Authentik SSO and disable regular/local login. Use the `question` tool only for decisions that cannot be inferred from the request or repository: hostname, who gets admin access, persistence/backup requirements, or incompatible upstream choices. If the app cannot support SSO-only authentication, stop and report the incompatibility rather than enable local fallback.
 
-3. Add the smallest working stack under `platform/applications/<app>/stack.yml` and register it in `.doco-cd.yml`. Follow existing Swarm conventions: versioned digest-pinned image, external networks and secrets, Traefik labels, health check, rollback, and no published host ports. Add dependencies only when required by the app.
+3. Define the instance under `platform/` using existing native workload conventions: a digest-pinned image, an explicit network identity, and managed volumes for persistent data.
 
-4. For each needed secret, update `secretspec.toml` under `[profiles.production]` and `[scopes.swarm]`, using the existing generation/composition conventions, and reference its `/run/secrets/` file in the stack using upstream `_FILE` options where available. For PostgreSQL URLs, use a composed secret and URL-safe password (or an upstream-supported non-URL connection format). Doco-cd consumes existing external Swarm secrets; it does not provision them. With explicit approval, run `task secrets:deploy` to provision secrets and render version names before merging the stack references. Never invent ciphertext-derived secret names or commit plaintext. PostgreSQL password rotation remains manual.
+4. For needed secrets, use the existing production SecretSpec and OpenTofu variable conventions. Never commit plaintext. PostgreSQL password rotation remains manual.
 
-5. If using PostgreSQL, update `platform/data/postgres/configs/postgres-reconcile.sh`, its reconcile service secrets in `platform/data/postgres/stack.yml`, and the matching database/role rule in `platform/data/postgres/configs/pg_hba.conf`. Bump affected Swarm config names in the stack when changing immutable configs.
+5. For PostgreSQL, update `platform/files/postgres/initdb/postgres-reconcile.sh` and `platform/files/postgres/pg_hba.conf` for the database and role.
 
-6. Create an Authentik provider/application blueprint under `platform/identity/blueprints/`, mount it and its client secrets in `platform/identity/stack.yml`, and update `memberships.yaml` for the agreed group access. Match upstream callback, scopes, account creation, and admin mapping so the intended users can sign in with SSO from the first deployment. Bump the changed blueprint's Swarm config name. Disable regular/local login using the documented upstream setting; do not add local-login bootstrap credentials.
+6. Create the Authentik provider and application blueprint under `platform/files/authentik/`. Update `memberships.yaml` for the agreed group access and disable local login using the upstream-supported settings.
 
-7. For public ingress, add the hostname to `infrastructure/cloudflare/locals.tf`. If the app needs filesystem state, configure its directory in the shared Incus `swarm` volume through `infrastructure/incus/fcos/common/etc/tmpfiles.d/swarm.conf` and an appropriate bind mount; include it in `platform/backup/files/borgmatic.yaml` if it needs off-site backup. Database-only apps already use the shared PostgreSQL backup; do not add an empty directory. For an exposed app, add an HTTPS probe in `platform/observability/configs/alloy/blackbox.alloy` and its missing-probe expression in `platform/observability/configs/grafana/provisioning/alerting/blackbox.yml`.
+7. For public ingress, update the Cloudflare hostname, native Traefik routes, and HTTPS probes. Add persistent application volumes to the native backup configuration when required; database-only apps use the PostgreSQL backup.
 
-8. Run only relevant checks: `docker stack config -c <new stack>` and changed stacks, `conftest test --quiet --policy security/policy <new stack>` and changed stacks, plus applicable formatting/lint checks. Do not deploy or apply infrastructure unless explicitly requested. Distinguish static checks from live verification.
+8. Run relevant OpenTofu and configuration checks. Do not deploy or apply infrastructure unless explicitly requested. Distinguish static checks from live verification.
 
 9. If new images introduce security blockers, load `assess-image-risk` and follow its assessment, compact table, and approval rules. Adding a service does not authorize risk acceptance or exceptions; keep the CI gate and require explicit approval for scoped exceptions. Missing scans are unverified, not clean.
 

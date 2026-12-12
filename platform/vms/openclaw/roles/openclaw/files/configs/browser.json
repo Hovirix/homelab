@@ -1,0 +1,10 @@
+{
+  "enabled": true,
+  "defaultProfile": "chrome",
+  "profiles": {
+    "chrome": {
+      "cdpUrl": "http://127.0.0.1:9222",
+      "attachOnly": true
+    }
+  }
+}

@@ -1,0 +1,4 @@
+#!/bin/sh
+export SSH_ASKPASS=/etc/borgmatic.d/storagebox-askpass
+export SSH_ASKPASS_REQUIRE=force
+exec ssh -F /etc/borgmatic.d/ssh_config "$@"

@@ -1,0 +1,1402 @@
+{
+  "uid": "homelab-networking",
+  "title": "Networking",
+  "version": 20,
+  "schemaVersion": 39,
+  "editable": false,
+  "timezone": "browser",
+  "refresh": "30s",
+  "time": {
+    "from": "now-24h",
+    "to": "now"
+  },
+  "description": "OpenWrt connectivity, network traffic and Wi-Fi. Internet and AdGuard probes run from native Alloy. Missing telemetry is unknown.",
+  "tags": ["network", "openwrt"],
+  "templating": {
+    "list": [
+      {
+        "name": "router",
+        "label": "Router",
+        "type": "custom",
+        "query": "Primary : openwrt",
+        "multi": false,
+        "includeAll": false,
+        "current": {
+          "text": "Primary",
+          "value": "openwrt"
+        }
+      },
+      {
+        "name": "network",
+        "label": "Network",
+        "type": "query",
+        "datasource": {
+          "type": "prometheus",
+          "uid": "$datasource"
+        },
+        "query": {
+          "query": "label_values(node_openwrt_network_info{job=\"openwrt\",node=\"$router\"}, network)",
+          "refId": "PrometheusVariableQueryEditor-VariableQuery"
+        },
+        "refresh": 1,
+        "sort": 1,
+        "multi": true,
+        "includeAll": true,
+        "allValue": ".+",
+        "current": {
+          "text": "All",
+          "value": "$__all"
+        }
+      },
+      {
+        "name": "radio",
+        "label": "Radio",
+        "type": "query",
+        "query": {
+          "query": "label_values(wifi_network_association_info{job=\"openwrt\",node=\"$router\"}, radio)",
+          "refId": "PrometheusVariableQueryEditor-VariableQuery"
+        },
+        "multi": true,
+        "includeAll": true,
+        "allValue": ".+",
+        "current": {
+          "text": "All",
+          "value": "$__all"
+        },
+        "datasource": {
+          "type": "prometheus",
+          "uid": "$datasource"
+        },
+        "refresh": 1,
+        "sort": 1
+      },
+      {
+        "name": "datasource",
+        "label": "Datasource",
+        "type": "datasource",
+        "query": "prometheus",
+        "regex": "/^metrics$/",
+        "current": {
+          "text": "metrics",
+          "value": "metrics"
+        }
+      }
+    ]
+  },
+  "panels": [
+    {
+      "id": 19,
+      "type": "row",
+      "title": "Router",
+      "gridPos": {
+        "x": 0,
+        "y": 0,
+        "w": 24,
+        "h": 1
+      },
+      "collapsed": false,
+      "panels": []
+    },
+    {
+      "id": 20,
+      "type": "stat",
+      "title": "Uptime",
+      "gridPos": {
+        "x": 0,
+        "y": 1,
+        "w": 6,
+        "h": 3
+      },
+      "transparent": false,
+      "datasource": {
+        "type": "prometheus",
+        "uid": "$datasource"
+      },
+      "targets": [
+        {
+          "refId": "A",
+          "expr": "max((time() - node_boot_time_seconds{job=\"openwrt\",node=\"$router\"}) and (time() - timestamp(node_boot_time_seconds{job=\"openwrt\",node=\"$router\"}) < 120))",
+          "instant": true,
+          "range": false
+        }
+      ],
+      "fieldConfig": {
+        "defaults": {
+          "noValue": "N/A",
+          "unit": "s",
+          "color": {
+            "mode": "fixed",
+            "fixedColor": "#73BF69"
+          },
+          "mappings": [
+            {
+              "type": "value",
+              "options": {
+                "-1": {
+                  "text": "Down",
+                  "color": "#F2495C"
+                }
+              }
+            },
+            {
+              "type": "special",
+              "options": {
+                "match": "null",
+                "result": {
+                  "text": "N/A",
+                  "color": "#8E8E8E"
+                }
+              }
+            }
+          ]
+        },
+        "overrides": []
+      },
+      "options": {
+        "reduceOptions": {
+          "calcs": ["lastNotNull"],
+          "fields": "",
+          "values": false
+        },
+        "orientation": "horizontal",
+        "textMode": "value",
+        "colorMode": "value",
+        "graphMode": "none",
+        "justifyMode": "center",
+        "showPercentChange": false,
+        "text": {
+          "valueSize": 32
+        }
+      }
+    },
+    {
+      "id": 21,
+      "type": "stat",
+      "title": "CPU",
+      "gridPos": {
+        "x": 6,
+        "y": 1,
+        "w": 6,
+        "h": 3
+      },
+      "transparent": false,
+      "datasource": {
+        "type": "prometheus",
+        "uid": "$datasource"
+      },
+      "targets": [
+        {
+          "refId": "A",
+          "expr": "100 * (1 - avg(rate(node_cpu_seconds_total{job=\"openwrt\",node=\"$router\",mode=\"idle\"}[$__rate_interval]) and (time() - timestamp(node_cpu_seconds_total{job=\"openwrt\",node=\"$router\",mode=\"idle\"}) < 120)))",
+          "instant": false,
+          "range": true
+        }
+      ],
+      "fieldConfig": {
+        "defaults": {
+          "noValue": "N/A",
+          "unit": "percent",
+          "decimals": 1,
+          "min": 0,
+          "max": 100,
+          "color": {
+            "mode": "thresholds"
+          },
+          "thresholds": {
+            "mode": "absolute",
+            "steps": [
+              {
+                "color": "#73BF69",
+                "value": null
+              },
+              {
+                "color": "#FADE2A",
+                "value": 80
+              },
+              {
+                "color": "#F2495C",
+                "value": 95
+              }
+            ]
+          }
+        },
+        "overrides": []
+      },
+      "options": {
+        "reduceOptions": {
+          "calcs": ["lastNotNull"],
+          "fields": "",
+          "values": false
+        },
+        "orientation": "horizontal",
+        "textMode": "value",
+        "colorMode": "value",
+        "graphMode": "area",
+        "justifyMode": "center",
+        "showPercentChange": false,
+        "text": {
+          "valueSize": 32
+        }
+      }
+    },
+    {
+      "id": 22,
+      "type": "stat",
+      "title": "RAM",
+      "gridPos": {
+        "x": 12,
+        "y": 1,
+        "w": 6,
+        "h": 3
+      },
+      "transparent": false,
+      "datasource": {
+        "type": "prometheus",
+        "uid": "$datasource"
+      },
+      "targets": [
+        {
+          "refId": "A",
+          "expr": "100 * (1 - max without (collector) (node_memory_MemAvailable_bytes{job=\"openwrt\",node=\"$router\"} and (time() - timestamp(node_memory_MemAvailable_bytes{job=\"openwrt\",node=\"$router\"}) < 120)) / max without (collector) (node_memory_MemTotal_bytes{job=\"openwrt\",node=\"$router\"}))",
+          "instant": false,
+          "range": true
+        }
+      ],
+      "fieldConfig": {
+        "defaults": {
+          "noValue": "N/A",
+          "unit": "percent",
+          "decimals": 1,
+          "min": 0,
+          "max": 100,
+          "color": {
+            "mode": "thresholds"
+          },
+          "thresholds": {
+            "mode": "absolute",
+            "steps": [
+              {
+                "color": "#73BF69",
+                "value": null
+              },
+              {
+                "color": "#FADE2A",
+                "value": 80
+              },
+              {
+                "color": "#F2495C",
+                "value": 95
+              }
+            ]
+          }
+        },
+        "overrides": []
+      },
+      "options": {
+        "reduceOptions": {
+          "calcs": ["lastNotNull"],
+          "fields": "",
+          "values": false
+        },
+        "orientation": "horizontal",
+        "textMode": "value",
+        "colorMode": "value",
+        "graphMode": "area",
+        "justifyMode": "center",
+        "showPercentChange": false,
+        "text": {
+          "valueSize": 32
+        }
+      }
+    },
+    {
+      "id": 26,
+      "type": "stat",
+      "title": "Disk",
+      "description": "OpenWrt writable /overlay filesystem: percentage of capacity unavailable for ordinary writes, including reserved space.",
+      "gridPos": {
+        "x": 18,
+        "y": 1,
+        "w": 6,
+        "h": 3
+      },
+      "datasource": {
+        "type": "prometheus",
+        "uid": "$datasource"
+      },
+      "targets": [
+        {
+          "refId": "A",
+          "expr": "100 * (1 - node_filesystem_avail_bytes{job=\"openwrt\",node=\"$router\",mountpoint=\"/overlay\"} / (node_filesystem_size_bytes{job=\"openwrt\",node=\"$router\",mountpoint=\"/overlay\"} > 0))",
+          "instant": false,
+          "range": true
+        }
+      ],
+      "fieldConfig": {
+        "defaults": {
+          "noValue": "N/A",
+          "unit": "percent",
+          "decimals": 1,
+          "min": 0,
+          "max": 100,
+          "color": {
+            "mode": "thresholds"
+          },
+          "thresholds": {
+            "mode": "absolute",
+            "steps": [
+              { "color": "#73BF69", "value": null },
+              { "color": "#FADE2A", "value": 80 },
+              { "color": "#F2495C", "value": 95 }
+            ]
+          }
+        },
+        "overrides": []
+      },
+      "options": {
+        "reduceOptions": {
+          "calcs": ["lastNotNull"],
+          "fields": "",
+          "values": false
+        },
+        "orientation": "horizontal",
+        "textMode": "value",
+        "colorMode": "value",
+        "graphMode": "area",
+        "justifyMode": "center",
+        "text": {
+          "valueSize": 32
+        }
+      }
+    },
+    {
+      "id": 25,
+      "type": "row",
+      "title": "Connectivity and Wi-Fi",
+      "gridPos": {
+        "x": 0,
+        "y": 11,
+        "w": 24,
+        "h": 1
+      },
+      "collapsed": false,
+      "panels": []
+    },
+    {
+      "id": 9,
+      "type": "state-timeline",
+      "title": "Internet & DNS checks",
+      "gridPos": {
+        "x": 0,
+        "y": 12,
+        "w": 24,
+        "h": 6
+      },
+      "description": "Individual latest outcomes, every 30s, per required target; any fresh collector succeeds = OK, none succeed = FAIL, missing/stale = UNKNOWN. Probes run from Alloy on Incus. DNS Public queries Cloudflare at 1.1.1.1:53; DNS Private queries AdGuard at 10.20.0.1:53. Both validate a public DNS answer, not internal service discovery.",
+      "datasource": {
+        "type": "prometheus",
+        "uid": "${datasource}"
+      },
+      "targets": [
+        {
+          "refId": "A",
+          "expr": "max by (probe_target) (probe_success{job=\"network_probe\",node=\"$router\",probe_target=\"AdGuard DNS\"} and (time() - timestamp(probe_success{job=\"network_probe\",node=\"$router\",probe_target=\"AdGuard DNS\"}) < 120)) or label_replace(vector(-1),\"probe_target\",\"AdGuard DNS\",\"\",\"\")",
+          "legendFormat": "{{probe_target}}"
+        },
+        {
+          "refId": "B",
+          "expr": "max by (probe_target) (probe_success{job=\"network_probe\",node=\"$router\",probe_target=\"Cloudflare DNS\"} and (time() - timestamp(probe_success{job=\"network_probe\",node=\"$router\",probe_target=\"Cloudflare DNS\"}) < 120)) or label_replace(vector(-1),\"probe_target\",\"Cloudflare DNS\",\"\",\"\")",
+          "legendFormat": "{{probe_target}}"
+        },
+        {
+          "refId": "C",
+          "expr": "max by (probe_target) (probe_success{job=\"network_probe\",node=\"$router\",probe_target=\"Cloudflare\"} and (time() - timestamp(probe_success{job=\"network_probe\",node=\"$router\",probe_target=\"Cloudflare\"}) < 120)) or label_replace(vector(-1),\"probe_target\",\"Cloudflare\",\"\",\"\")",
+          "legendFormat": "{{probe_target}}"
+        },
+        {
+          "refId": "D",
+          "expr": "max by (probe_target) (probe_success{job=\"network_probe\",node=\"$router\",probe_target=\"Quad9\"} and (time() - timestamp(probe_success{job=\"network_probe\",node=\"$router\",probe_target=\"Quad9\"}) < 120)) or label_replace(vector(-1),\"probe_target\",\"Quad9\",\"\",\"\")",
+          "legendFormat": "{{probe_target}}"
+        }
+      ],
+      "options": {
+        "mergeValues": true,
+        "showValue": "never",
+        "tooltip": {
+          "mode": "single"
+        },
+        "legend": {
+          "showLegend": false
+        }
+      },
+      "fieldConfig": {
+        "defaults": {
+          "noValue": "UNKNOWN",
+          "mappings": [
+            {
+              "type": "value",
+              "options": {
+                "-1": {
+                  "text": "UNKNOWN",
+                  "color": "gray"
+                },
+                "0": {
+                  "text": "FAIL",
+                  "color": "red"
+                },
+                "1": {
+                  "text": "OK",
+                  "color": "green"
+                }
+              }
+            }
+          ],
+          "custom": {
+            "spanNulls": false
+          }
+        },
+        "overrides": [
+          {
+            "matcher": {
+              "id": "byName",
+              "options": "Cloudflare"
+            },
+            "properties": [
+              {
+                "id": "displayName",
+                "value": "Internet · Cloudflare"
+              }
+            ]
+          },
+          {
+            "matcher": {
+              "id": "byName",
+              "options": "Quad9"
+            },
+            "properties": [
+              {
+                "id": "displayName",
+                "value": "Internet · Quad9"
+              }
+            ]
+          },
+          {
+            "matcher": {
+              "id": "byName",
+              "options": "Cloudflare DNS"
+            },
+            "properties": [
+              {
+                "id": "displayName",
+                "value": "DNS · Public"
+              }
+            ]
+          },
+          {
+            "matcher": {
+              "id": "byName",
+              "options": "AdGuard DNS"
+            },
+            "properties": [
+              {
+                "id": "displayName",
+                "value": "DNS · Private"
+              }
+            ]
+          }
+        ]
+      },
+      "transparent": false
+    },
+    {
+      "id": 15,
+      "type": "table",
+      "title": "Wi-Fi networks",
+      "gridPos": {
+        "x": 0,
+        "y": 43,
+        "w": 24,
+        "h": 5
+      },
+      "description": "OpenWrt Wi-Fi associations for the selected networks and radios. Station count is the current number of associated clients. Missing observations are UNKNOWN.",
+      "datasource": {
+        "type": "prometheus",
+        "uid": "${datasource}"
+      },
+      "targets": [
+        {
+          "refId": "H",
+          "expr": "max by (row,network,ifname,radio,ssid) (label_join((max by (network,radio,ifname,ssid) (wifi_network_association_info{job=\"openwrt\",node=\"$router\",network=~\"${network:regex}\",radio=~\"${radio:regex}\"} and (time() - timestamp(wifi_network_association_info{job=\"openwrt\",node=\"$router\",network=~\"${network:regex}\",radio=~\"${radio:regex}\"}) < 120))), \"row\", \"/\", \"network\", \"radio\", \"ifname\")) or on () label_replace(label_replace(label_replace(label_replace(label_replace(vector(0/0),\"row\",\"__schema__\",\"\",\"\"),\"network\",\"__schema__\",\"\",\"\"),\"radio\",\"UNKNOWN\",\"\",\"\"),\"ifname\",\"UNKNOWN\",\"\",\"\"),\"ssid\",\"UNKNOWN\",\"\",\"\")",
+          "instant": true,
+          "range": false,
+          "format": "table"
+        },
+        {
+          "refId": "I",
+          "expr": "max by (row) (label_join(((max by (network,radio,ifname,ssid) ((wifi_network_association_info{job=\"openwrt\",node=\"$router\",network=~\"${network:regex}\",radio=~\"${radio:regex}\"} and (time() - timestamp(wifi_network_association_info{job=\"openwrt\",node=\"$router\",network=~\"${network:regex}\",radio=~\"${radio:regex}\"}) < 120)))) * on (radio,ifname) group_left () max by (radio,ifname) ((wifi_channel{job=\"openwrt\",node=\"$router\"} and (time() - timestamp(wifi_channel{job=\"openwrt\",node=\"$router\"}) < 120)))), \"row\", \"/\", \"network\", \"radio\", \"ifname\")) or on () label_replace(vector(0/0),\"row\",\"__schema__\",\"\",\"\")",
+          "instant": true,
+          "range": false,
+          "format": "table"
+        },
+        {
+          "refId": "J",
+          "expr": "max by (row,width) (label_join(((max by (network,radio,ifname,ssid) ((wifi_network_association_info{job=\"openwrt\",node=\"$router\",network=~\"${network:regex}\",radio=~\"${radio:regex}\"} and (time() - timestamp(wifi_network_association_info{job=\"openwrt\",node=\"$router\",network=~\"${network:regex}\",radio=~\"${radio:regex}\"}) < 120)))) * on (radio,ifname) group_left (width) max by (radio,ifname,width) ((wifi_channel_info{job=\"openwrt\",node=\"$router\"} and (time() - timestamp(wifi_channel_info{job=\"openwrt\",node=\"$router\"}) < 120)))), \"row\", \"/\", \"network\", \"radio\", \"ifname\")) or on () label_replace(label_replace(vector(0/0),\"row\",\"__schema__\",\"\",\"\"),\"width\",\"UNKNOWN\",\"\",\"\")",
+          "instant": true,
+          "range": false,
+          "format": "table"
+        },
+        {
+          "refId": "K",
+          "expr": "max by (row) (label_join(((max by (network,radio,ifname,ssid) ((wifi_network_association_info{job=\"openwrt\",node=\"$router\",network=~\"${network:regex}\",radio=~\"${radio:regex}\"} and (time() - timestamp(wifi_network_association_info{job=\"openwrt\",node=\"$router\",network=~\"${network:regex}\",radio=~\"${radio:regex}\"}) < 120)))) * on (radio,ifname) group_left () max by (radio,ifname) ((wifi_stations_total{job=\"openwrt\",node=\"$router\"} and (time() - timestamp(wifi_stations_total{job=\"openwrt\",node=\"$router\"}) < 120)))), \"row\", \"/\", \"network\", \"radio\", \"ifname\")) or on () label_replace(vector(0/0),\"row\",\"__schema__\",\"\",\"\")",
+          "instant": true,
+          "range": false,
+          "format": "table"
+        }
+      ],
+      "transformations": [
+        {
+          "id": "joinByField",
+          "options": {
+            "byField": "row",
+            "mode": "outerTabular"
+          }
+        },
+        {
+          "id": "sortBy",
+          "options": {
+            "sort": [
+              {
+                "field": "network",
+                "desc": false
+              }
+            ]
+          }
+        },
+        {
+          "id": "filterByValue",
+          "options": {
+            "type": "include",
+            "match": "all",
+            "filters": [
+              {
+                "fieldName": "network",
+                "config": {
+                  "id": "regex",
+                  "options": {
+                    "value": "^(?!__schema__$)(${network:regex})$"
+                  }
+                }
+              }
+            ]
+          }
+        },
+        {
+          "id": "filterFieldsByName",
+          "options": {
+            "include": {
+              "names": [
+                "network",
+                "ssid",
+                "radio",
+                "ifname",
+                "Value #I",
+                "width",
+                "Value #K"
+              ]
+            }
+          }
+        },
+        {
+          "id": "organize",
+          "options": {
+            "indexByName": {
+              "network": 0,
+              "ssid": 1,
+              "radio": 2,
+              "ifname": 3,
+              "Value #I": 4,
+              "width": 5,
+              "Value #K": 6
+            },
+            "renameByName": {
+              "network": "Network",
+              "ssid": "SSID",
+              "radio": "Radio",
+              "ifname": "Wi-Fi interface",
+              "Value #I": "Channel",
+              "width": "Width (MHz)",
+              "Value #K": "Clients"
+            }
+          }
+        }
+      ],
+      "options": {
+        "showHeader": true,
+        "enablePagination": false,
+        "cellHeight": "sm",
+        "footer": {
+          "show": false
+        },
+        "sortBy": []
+      },
+      "fieldConfig": {
+        "defaults": {
+          "noValue": "UNKNOWN",
+          "custom": {
+            "filterable": true
+          }
+        },
+        "overrides": []
+      },
+      "transparent": false
+    },
+    {
+      "id": 7,
+      "type": "timeseries",
+      "title": "Internet latency",
+      "gridPos": {
+        "x": 0,
+        "y": 18,
+        "w": 24,
+        "h": 7
+      },
+      "description": "ICMP round-trip time to each target, averaged across successful fresh Alloy probes. Failures are gaps, not zero; this does not measure client latency.",
+      "datasource": {
+        "type": "prometheus",
+        "uid": "${datasource}"
+      },
+      "targets": [
+        {
+          "refId": "A",
+          "expr": "1000 * avg by (probe_target) ((probe_icmp_duration_seconds{job=\"network_probe\",node=\"$router\",kind=\"internet\",phase=\"rtt\"} and (time() - timestamp(probe_icmp_duration_seconds{job=\"network_probe\",node=\"$router\",kind=\"internet\",phase=\"rtt\"}) < 120)) and on (probe_target) (probe_success{job=\"network_probe\",node=\"$router\",kind=\"internet\"} == 1 and (time() - timestamp(probe_success{job=\"network_probe\",node=\"$router\",kind=\"internet\"}) < 120)))",
+          "legendFormat": "{{probe_target}}"
+        }
+      ],
+      "options": {
+        "tooltip": {
+          "mode": "multi",
+          "sort": "none"
+        },
+        "legend": {
+          "showLegend": true,
+          "displayMode": "table",
+          "placement": "bottom",
+          "calcs": ["last", "max"]
+        }
+      },
+      "fieldConfig": {
+        "defaults": {
+          "unit": "ms",
+          "min": 0,
+          "noValue": "UNKNOWN",
+          "color": {
+            "mode": "palette-classic-by-name"
+          },
+          "custom": {
+            "drawStyle": "line",
+            "lineWidth": 1,
+            "fillOpacity": 10,
+            "spanNulls": false,
+            "stacking": {
+              "mode": "none"
+            },
+            "lineInterpolation": "linear",
+            "gradientMode": "none",
+            "showPoints": "never",
+            "scaleDistribution": {
+              "type": "linear"
+            },
+            "thresholdsStyle": {
+              "mode": "off"
+            }
+          }
+        },
+        "overrides": [
+          {
+            "matcher": {
+              "id": "byName",
+              "options": "Cloudflare"
+            },
+            "properties": [
+              {
+                "id": "color",
+                "value": {
+                  "mode": "fixed",
+                  "fixedColor": "blue"
+                }
+              }
+            ]
+          },
+          {
+            "matcher": {
+              "id": "byName",
+              "options": "Quad9"
+            },
+            "properties": [
+              {
+                "id": "color",
+                "value": {
+                  "mode": "fixed",
+                  "fixedColor": "orange"
+                }
+              }
+            ]
+          }
+        ]
+      },
+      "transparent": false
+    },
+    {
+      "id": 12,
+      "type": "timeseries",
+      "title": "WAN traffic",
+      "gridPos": {
+        "x": 0,
+        "y": 25,
+        "w": 12,
+        "h": 8
+      },
+      "description": "One accounting boundary: physical WAN eth1; never summed with VLAN/tunnel counters. 30s scrapes, 120s freshness gate; rate over $__rate_interval handles resets, ×8 converts bytes/s to bits/s. Hardware-offloaded traffic may be missing. RX download and TX upload both positive. Network filter cannot hide WAN.",
+      "datasource": {
+        "type": "prometheus",
+        "uid": "${datasource}"
+      },
+      "targets": [
+        {
+          "refId": "A",
+          "expr": "8 * max(rate(node_network_receive_bytes_total{job=\"openwrt\",node=\"$router\",device=\"eth1\"}[$__rate_interval]) and (time() - timestamp(node_network_receive_bytes_total{job=\"openwrt\",node=\"$router\",device=\"eth1\"}) < 120))",
+          "legendFormat": "Download"
+        },
+        {
+          "refId": "B",
+          "expr": "8 * max(rate(node_network_transmit_bytes_total{job=\"openwrt\",node=\"$router\",device=\"eth1\"}[$__rate_interval]) and (time() - timestamp(node_network_transmit_bytes_total{job=\"openwrt\",node=\"$router\",device=\"eth1\"}) < 120))",
+          "legendFormat": "Upload"
+        }
+      ],
+      "options": {
+        "tooltip": {
+          "mode": "multi",
+          "sort": "none"
+        },
+        "legend": {
+          "showLegend": true,
+          "displayMode": "table",
+          "placement": "bottom",
+          "calcs": ["last", "max"]
+        }
+      },
+      "fieldConfig": {
+        "defaults": {
+          "unit": "bps",
+          "min": 0,
+          "color": {
+            "mode": "palette-classic-by-name"
+          },
+          "custom": {
+            "drawStyle": "line",
+            "lineWidth": 1,
+            "fillOpacity": 10,
+            "spanNulls": false,
+            "stacking": {
+              "mode": "none"
+            },
+            "lineInterpolation": "linear",
+            "gradientMode": "none",
+            "showPoints": "never",
+            "scaleDistribution": {
+              "type": "linear"
+            },
+            "thresholdsStyle": {
+              "mode": "off"
+            }
+          }
+        },
+        "overrides": [
+          {
+            "matcher": {
+              "id": "byName",
+              "options": "Download"
+            },
+            "properties": [
+              {
+                "id": "color",
+                "value": {
+                  "mode": "fixed",
+                  "fixedColor": "#5794F2"
+                }
+              }
+            ]
+          },
+          {
+            "matcher": {
+              "id": "byName",
+              "options": "Upload"
+            },
+            "properties": [
+              {
+                "id": "color",
+                "value": {
+                  "mode": "fixed",
+                  "fixedColor": "#56A3A6"
+                }
+              },
+              {
+                "id": "custom.lineStyle",
+                "value": {
+                  "fill": "dash",
+                  "dash": [6, 4]
+                }
+              }
+            ]
+          }
+        ]
+      },
+      "transparent": false
+    },
+    {
+      "id": 13,
+      "type": "timeseries",
+      "title": "VLAN traffic",
+      "gridPos": {
+        "x": 12,
+        "y": 25,
+        "w": 12,
+        "h": 8
+      },
+      "description": "Traffic from each selected VLAN’s OpenWrt accounting device. RX and TX rates are shown in bits/s. Hardware-offloaded traffic may be missing.",
+      "datasource": {
+        "type": "prometheus",
+        "uid": "${datasource}"
+      },
+      "targets": [
+        {
+          "refId": "A",
+          "expr": "8 * max by (network) (max by (device) (rate(node_network_receive_bytes_total{job=\"openwrt\",node=\"$router\"}[$__rate_interval]) and (time() - timestamp(node_network_receive_bytes_total{job=\"openwrt\",node=\"$router\"}) < 120)) * on (device) group_right () max by (network,device) ((node_openwrt_network_traffic_device_info{job=\"openwrt\",node=\"$router\",network=~\"${network:regex}\",network=~\"vlan[0-9]+\"} and (time() - timestamp(node_openwrt_network_traffic_device_info{job=\"openwrt\",node=\"$router\",network=~\"${network:regex}\",network=~\"vlan[0-9]+\"}) < 120))))",
+          "legendFormat": "{{network}} / RX"
+        },
+        {
+          "refId": "B",
+          "expr": "8 * max by (network) (max by (device) (rate(node_network_transmit_bytes_total{job=\"openwrt\",node=\"$router\"}[$__rate_interval]) and (time() - timestamp(node_network_transmit_bytes_total{job=\"openwrt\",node=\"$router\"}) < 120)) * on (device) group_right () max by (network,device) ((node_openwrt_network_traffic_device_info{job=\"openwrt\",node=\"$router\",network=~\"${network:regex}\",network=~\"vlan[0-9]+\"} and (time() - timestamp(node_openwrt_network_traffic_device_info{job=\"openwrt\",node=\"$router\",network=~\"${network:regex}\",network=~\"vlan[0-9]+\"}) < 120))))",
+          "legendFormat": "{{network}} / TX"
+        }
+      ],
+      "options": {
+        "tooltip": {
+          "mode": "multi",
+          "sort": "none"
+        },
+        "legend": {
+          "showLegend": true,
+          "displayMode": "table",
+          "placement": "bottom",
+          "calcs": [
+            "last",
+            "max"
+          ]
+        }
+      },
+      "fieldConfig": {
+        "defaults": {
+          "unit": "bps",
+          "min": 0,
+          "color": {
+            "mode": "palette-classic-by-name"
+          },
+          "custom": {
+            "drawStyle": "line",
+            "lineWidth": 1,
+            "fillOpacity": 10,
+            "spanNulls": false,
+            "stacking": {
+              "mode": "none"
+            },
+            "lineInterpolation": "linear",
+            "gradientMode": "none",
+            "showPoints": "never",
+            "scaleDistribution": {
+              "type": "linear"
+            },
+            "thresholdsStyle": {
+              "mode": "off"
+            }
+          }
+        },
+        "overrides": [
+          {
+            "matcher": {
+              "id": "byRegexp",
+              "options": "/TX$/"
+            },
+            "properties": [
+              {
+                "id": "color",
+                "value": {
+                  "mode": "fixed",
+                  "fixedColor": "#56A3A6"
+                }
+              },
+              {
+                "id": "custom.lineStyle",
+                "value": {
+                  "fill": "dash",
+                  "dash": [
+                    6,
+                    4
+                  ]
+                }
+              }
+            ]
+          },
+          {
+            "matcher": {
+              "id": "byRegexp",
+              "options": "/RX$/"
+            },
+            "properties": [
+              {
+                "id": "color",
+                "value": {
+                  "mode": "fixed",
+                  "fixedColor": "#5794F2"
+                }
+              }
+            ]
+          }
+        ]
+      },
+      "transparent": false
+    },
+    {
+      "id": 14,
+      "type": "table",
+      "title": "Networks",
+      "gridPos": {
+        "x": 0,
+        "y": 33,
+        "w": 24,
+        "h": 10
+      },
+      "description": "OpenWrt logical network state, uptime and traffic. Rates use each network’s preferred accounting device. Missing observations are UNKNOWN.",
+      "datasource": {
+        "type": "prometheus",
+        "uid": "${datasource}"
+      },
+      "targets": [
+        {
+          "refId": "A",
+          "expr": "max by (network) (node_openwrt_network_up{job=\"openwrt\",node=\"$router\"} and (time() - timestamp(node_openwrt_network_up{job=\"openwrt\",node=\"$router\"}) < 120)) or on () label_replace(vector(0/0),\"network\",\"__schema__\",\"\",\"\")",
+          "instant": true,
+          "range": false,
+          "format": "table"
+        },
+        {
+          "refId": "B",
+          "expr": "max by (network,l3_device) (node_openwrt_network_info{job=\"openwrt\",node=\"$router\"} and (time() - timestamp(node_openwrt_network_info{job=\"openwrt\",node=\"$router\"}) < 120)) or on () label_replace(label_replace(vector(0/0),\"network\",\"__schema__\",\"\",\"\"),\"l3_device\",\"UNKNOWN\",\"\",\"\")",
+          "instant": true,
+          "range": false,
+          "format": "table"
+        },
+        {
+          "refId": "C",
+          "expr": "max by (network) (node_openwrt_network_uptime_seconds{job=\"openwrt\",node=\"$router\"} and (time() - timestamp(node_openwrt_network_uptime_seconds{job=\"openwrt\",node=\"$router\"}) < 120)) or on () label_replace(vector(0/0),\"network\",\"__schema__\",\"\",\"\")",
+          "instant": true,
+          "range": false,
+          "format": "table"
+        },
+        {
+          "refId": "D",
+          "expr": "8 * max by (network) (max by (device) (rate(node_network_receive_bytes_total{job=\"openwrt\",node=\"$router\"}[$__rate_interval]) and (time() - timestamp(node_network_receive_bytes_total{job=\"openwrt\",node=\"$router\"}) < 120)) * on (device) group_right () max by (network,device) ((node_openwrt_network_traffic_device_info{job=\"openwrt\",node=\"$router\",network=~\"${network:regex}\"} and (time() - timestamp(node_openwrt_network_traffic_device_info{job=\"openwrt\",node=\"$router\",network=~\"${network:regex}\"}) < 120)))) or on () label_replace(vector(0/0),\"network\",\"__schema__\",\"\",\"\")",
+          "instant": true,
+          "range": false,
+          "format": "table"
+        },
+        {
+          "refId": "E",
+          "expr": "8 * max by (network) (max by (device) (rate(node_network_transmit_bytes_total{job=\"openwrt\",node=\"$router\"}[$__rate_interval]) and (time() - timestamp(node_network_transmit_bytes_total{job=\"openwrt\",node=\"$router\"}) < 120)) * on (device) group_right () max by (network,device) ((node_openwrt_network_traffic_device_info{job=\"openwrt\",node=\"$router\",network=~\"${network:regex}\"} and (time() - timestamp(node_openwrt_network_traffic_device_info{job=\"openwrt\",node=\"$router\",network=~\"${network:regex}\"}) < 120)))) or on () label_replace(vector(0/0),\"network\",\"__schema__\",\"\",\"\")",
+          "instant": true,
+          "range": false,
+          "format": "table"
+        },
+        {
+          "refId": "F",
+          "expr": "max by (network) (max by (device) ((rate(node_network_receive_errs_total{job=\"openwrt\",node=\"$router\"}[$__rate_interval]) and (time() - timestamp(node_network_receive_errs_total{job=\"openwrt\",node=\"$router\"}) < 120)) + (rate(node_network_transmit_errs_total{job=\"openwrt\",node=\"$router\"}[$__rate_interval]) and (time() - timestamp(node_network_transmit_errs_total{job=\"openwrt\",node=\"$router\"}) < 120))) * on (device) group_right () max by (network,device) ((node_openwrt_network_traffic_device_info{job=\"openwrt\",node=\"$router\",network=~\"${network:regex}\"} and (time() - timestamp(node_openwrt_network_traffic_device_info{job=\"openwrt\",node=\"$router\",network=~\"${network:regex}\"}) < 120)))) or on () label_replace(vector(0/0),\"network\",\"__schema__\",\"\",\"\")",
+          "instant": true,
+          "range": false,
+          "format": "table"
+        },
+        {
+          "refId": "G",
+          "expr": "max by (network) (max by (device) ((rate(node_network_receive_drop_total{job=\"openwrt\",node=\"$router\"}[$__rate_interval]) and (time() - timestamp(node_network_receive_drop_total{job=\"openwrt\",node=\"$router\"}) < 120)) + (rate(node_network_transmit_drop_total{job=\"openwrt\",node=\"$router\"}[$__rate_interval]) and (time() - timestamp(node_network_transmit_drop_total{job=\"openwrt\",node=\"$router\"}) < 120))) * on (device) group_right () max by (network,device) ((node_openwrt_network_traffic_device_info{job=\"openwrt\",node=\"$router\",network=~\"${network:regex}\"} and (time() - timestamp(node_openwrt_network_traffic_device_info{job=\"openwrt\",node=\"$router\",network=~\"${network:regex}\"}) < 120)))) or on () label_replace(vector(0/0),\"network\",\"__schema__\",\"\",\"\")",
+          "instant": true,
+          "range": false,
+          "format": "table"
+        }
+      ],
+      "transformations": [
+        {
+          "id": "joinByField",
+          "options": {
+            "byField": "network",
+            "mode": "outerTabular"
+          }
+        },
+        {
+          "id": "sortBy",
+          "options": {
+            "sort": [
+              {
+                "field": "network",
+                "desc": false
+              }
+            ]
+          }
+        },
+        {
+          "id": "filterByValue",
+          "options": {
+            "type": "include",
+            "match": "all",
+            "filters": [
+              {
+                "fieldName": "network",
+                "config": {
+                  "id": "regex",
+                  "options": {
+                    "value": "^(?!__schema__$)(${network:regex})$"
+                  }
+                }
+              }
+            ]
+          }
+        },
+        {
+          "id": "filterFieldsByName",
+          "options": {
+            "include": {
+              "names": [
+                "network",
+                "l3_device",
+                "Value #A",
+                "Value #C",
+                "Value #D",
+                "Value #E",
+                "Value #F",
+                "Value #G"
+              ]
+            }
+          }
+        },
+        {
+          "id": "organize",
+          "options": {
+            "indexByName": {
+              "network": 0,
+              "l3_device": 1,
+              "Value #A": 2,
+              "Value #C": 3,
+              "Value #D": 4,
+              "Value #E": 5,
+              "Value #F": 6,
+              "Value #G": 7
+            },
+            "renameByName": {
+              "network": "Network",
+              "l3_device": "Device",
+              "Value #A": "State",
+              "Value #C": "Uptime",
+              "Value #D": "RX",
+              "Value #E": "TX",
+              "Value #F": "Errors/s",
+              "Value #G": "Drops/s"
+            }
+          }
+        }
+      ],
+      "options": {
+        "showHeader": true,
+        "enablePagination": false,
+        "cellHeight": "sm",
+        "footer": {
+          "show": false
+        },
+        "sortBy": []
+      },
+      "fieldConfig": {
+        "defaults": {
+          "noValue": "UNKNOWN",
+          "custom": {
+            "filterable": true
+          }
+        },
+        "overrides": [
+          {
+            "matcher": {
+              "id": "byName",
+              "options": "State"
+            },
+            "properties": [
+              {
+                "id": "custom.cellOptions",
+                "value": {
+                  "type": "color-text"
+                }
+              },
+              {
+                "id": "mappings",
+                "value": [
+                  {
+                    "type": "value",
+                    "options": {
+                      "-1": {
+                        "text": "UNKNOWN",
+                        "color": "gray"
+                      },
+                      "0": {
+                        "text": "DOWN",
+                        "color": "red"
+                      },
+                      "1": {
+                        "text": "UP",
+                        "color": "green"
+                      }
+                    }
+                  }
+                ]
+              }
+            ]
+          },
+          {
+            "matcher": {
+              "id": "byName",
+              "options": "Uptime"
+            },
+            "properties": [
+              {
+                "id": "unit",
+                "value": "s"
+              }
+            ]
+          },
+          {
+            "matcher": {
+              "id": "byRegexp",
+              "options": "/^(RX|TX)$/"
+            },
+            "properties": [
+              {
+                "id": "unit",
+                "value": "bps"
+              }
+            ]
+          },
+          {
+            "matcher": {
+              "id": "byRegexp",
+              "options": "/\\/s$/"
+            },
+            "properties": [
+              {
+                "id": "unit",
+                "value": "ops"
+              }
+            ]
+          }
+        ]
+      },
+      "transparent": false
+    },
+    {
+      "id": 16,
+      "type": "timeseries",
+      "title": "Wi-Fi signal",
+      "gridPos": {
+        "x": 0,
+        "y": 48,
+        "w": 12,
+        "h": 7
+      },
+      "description": "Signal measured at the AP every 30s, not a connectivity guarantee. -75/-67 dBm are suggested quality boundaries. Disconnections are gaps, never 0 dBm. Router, Network and Radio filters apply. Empty-state legend labels describe conditions encountered within the selected time range: no clients connected, no filter matches or unavailable telemetry. Status series contain no signal measurements.",
+      "datasource": {
+        "type": "prometheus",
+        "uid": "${datasource}"
+      },
+      "targets": [
+        {
+          "refId": "A",
+          "expr": "label_replace((max by (mac,radio,ifname) ((wifi_station_signal_dbm{job=\"openwrt\",node=\"$router\"} and (time() - timestamp(wifi_station_signal_dbm{job=\"openwrt\",node=\"$router\"}) < 120))) and on (radio,ifname) (max by (network,radio,ifname,ssid) ((wifi_network_association_info{job=\"openwrt\",node=\"$router\",network=~\"${network:regex}\",radio=~\"${radio:regex}\"} and (time() - timestamp(wifi_network_association_info{job=\"openwrt\",node=\"$router\",network=~\"${network:regex}\",radio=~\"${radio:regex}\"}) < 120))))) * on (mac) group_left (hostname) (topk by (mac) (1, max by (mac,hostname) ((dnsmasq_dhcp_lease_info{job=\"openwrt\",node=\"$router\",hostname!=\"\"} and (time() - timestamp(dnsmasq_dhcp_lease_info{job=\"openwrt\",node=\"$router\",hostname!=\"\"}) < 120)))) or on (mac) label_replace(group by (mac) ((wifi_station_signal_dbm{job=\"openwrt\",node=\"$router\"} and (time() - timestamp(wifi_station_signal_dbm{job=\"openwrt\",node=\"$router\"}) < 120))),\"hostname\",\"$1\",\"mac\",\"(.+)\")),\"display\",\"$1\",\"hostname\",\"(.+)\") or on () label_replace(0/0 * (((sum(max by (radio,ifname) ((wifi_stations_total{job=\"openwrt\",node=\"$router\"} and (time() - timestamp(wifi_stations_total{job=\"openwrt\",node=\"$router\"}) < 120))) and on (radio,ifname) group by (radio,ifname) (max by (network,radio,ifname,ssid) ((wifi_network_association_info{job=\"openwrt\",node=\"$router\",network=~\"${network:regex}\",radio=~\"${radio:regex}\"} and (time() - timestamp(wifi_network_association_info{job=\"openwrt\",node=\"$router\",network=~\"${network:regex}\",radio=~\"${radio:regex}\"}) < 120))))) == 0) unless on () (group by (radio,ifname) (max by (network,radio,ifname,ssid) ((wifi_network_association_info{job=\"openwrt\",node=\"$router\",network=~\"${network:regex}\",radio=~\"${radio:regex}\"} and (time() - timestamp(wifi_network_association_info{job=\"openwrt\",node=\"$router\",network=~\"${network:regex}\",radio=~\"${radio:regex}\"}) < 120)))) unless on (radio,ifname) max by (radio,ifname) ((wifi_stations_total{job=\"openwrt\",node=\"$router\"} and (time() - timestamp(wifi_stations_total{job=\"openwrt\",node=\"$router\"}) < 120))))) and on () (max((node_scrape_collector_success{job=\"openwrt\",node=\"$router\",collector=\"wifi\"} and (time() - timestamp(node_scrape_collector_success{job=\"openwrt\",node=\"$router\",collector=\"wifi\"}) < 120))) == 1) and on () (max((node_openwrt_scrape_source_success{job=\"openwrt\",node=\"$router\",source=\"wireless\"} and (time() - timestamp(node_openwrt_scrape_source_success{job=\"openwrt\",node=\"$router\",source=\"wireless\"}) < 120))) == 1)),\"display\",\"No clients connected\",\"\",\"\") or on () label_replace(0/0 * (absent(group by (radio,ifname) (max by (network,radio,ifname,ssid) ((wifi_network_association_info{job=\"openwrt\",node=\"$router\",network=~\"${network:regex}\",radio=~\"${radio:regex}\"} and (time() - timestamp(wifi_network_association_info{job=\"openwrt\",node=\"$router\",network=~\"${network:regex}\",radio=~\"${radio:regex}\"}) < 120))))) and on () (max((node_openwrt_scrape_source_success{job=\"openwrt\",node=\"$router\",source=\"wireless\"} and (time() - timestamp(node_openwrt_scrape_source_success{job=\"openwrt\",node=\"$router\",source=\"wireless\"}) < 120))) == 1)),\"display\",\"No matches\",\"\",\"\") or on () label_replace(0/0 * (vector(1)),\"display\",\"Telemetry unavailable\",\"\",\"\")",
+          "legendFormat": "{{display}}"
+        }
+      ],
+      "options": {
+        "tooltip": {
+          "mode": "multi",
+          "sort": "none"
+        },
+        "legend": {
+          "showLegend": true,
+          "displayMode": "table",
+          "placement": "bottom",
+          "calcs": [
+            "last",
+            "max"
+          ]
+        }
+      },
+      "fieldConfig": {
+        "defaults": {
+          "unit": "dBm",
+          "noValue": "—",
+          "min": -100,
+          "max": -20,
+          "color": {
+            "mode": "palette-classic-by-name"
+          },
+          "thresholds": {
+            "mode": "absolute",
+            "steps": [
+              {
+                "value": null,
+                "color": "green"
+              },
+              {
+                "value": -75,
+                "color": "red"
+              },
+              {
+                "value": -67,
+                "color": "yellow"
+              }
+            ]
+          },
+          "custom": {
+            "drawStyle": "line",
+            "lineWidth": 1,
+            "fillOpacity": 10,
+            "spanNulls": false,
+            "stacking": {
+              "mode": "none"
+            },
+            "thresholdsStyle": {
+              "mode": "off"
+            },
+            "lineInterpolation": "linear",
+            "gradientMode": "none",
+            "showPoints": "never",
+            "scaleDistribution": {
+              "type": "linear"
+            }
+          }
+        },
+        "overrides": [
+          {
+            "matcher": {
+              "id": "byRegexp",
+              "options": "/^(No clients connected|No matches|Telemetry unavailable)$/"
+            },
+            "properties": [
+              {
+                "id": "color",
+                "value": {
+                  "mode": "fixed",
+                  "fixedColor": "gray"
+                }
+              }
+            ]
+          }
+        ]
+      },
+      "transparent": false
+    },
+    {
+      "id": 17,
+      "type": "barchart",
+      "title": "Top Wi-Fi clients",
+      "gridPos": {
+        "x": 12,
+        "y": 48,
+        "w": 12,
+        "h": 7
+      },
+      "description": "Top 10 associated Wi-Fi clients by current combined receive and transmit throughput, not negotiated link speed. Hostnames come from DHCP when available; otherwise MAC addresses are shown.",
+      "datasource": {
+        "type": "prometheus",
+        "uid": "${datasource}"
+      },
+      "targets": [
+        {
+          "refId": "A",
+          "expr": "label_replace((topk(10, max by (mac,radio,ifname) (8 * (rate(wifi_station_receive_bytes_total{job=\"openwrt\",node=\"$router\"}[$__rate_interval]) + rate(wifi_station_transmit_bytes_total{job=\"openwrt\",node=\"$router\"}[$__rate_interval]))) and on (mac,radio,ifname) max by (mac,radio,ifname) ((wifi_station_signal_dbm{job=\"openwrt\",node=\"$router\"} and (time() - timestamp(wifi_station_signal_dbm{job=\"openwrt\",node=\"$router\"}) < 120))) and on (radio,ifname) (max by (network,radio,ifname,ssid) ((wifi_network_association_info{job=\"openwrt\",node=\"$router\",network=~\"${network:regex}\",radio=~\"${radio:regex}\"} and (time() - timestamp(wifi_network_association_info{job=\"openwrt\",node=\"$router\",network=~\"${network:regex}\",radio=~\"${radio:regex}\"}) < 120)))))) * on (mac) group_left (hostname) (topk by (mac) (1, max by (mac,hostname) ((dnsmasq_dhcp_lease_info{job=\"openwrt\",node=\"$router\",hostname!=\"\"} and (time() - timestamp(dnsmasq_dhcp_lease_info{job=\"openwrt\",node=\"$router\",hostname!=\"\"}) < 120)))) or on (mac) label_replace(group by (mac) ((wifi_station_signal_dbm{job=\"openwrt\",node=\"$router\"} and (time() - timestamp(wifi_station_signal_dbm{job=\"openwrt\",node=\"$router\"}) < 120))),\"hostname\",\"$1\",\"mac\",\"(.+)\")),\"display\",\"$1\",\"hostname\",\"(.+)\") or on () label_replace(0/0 * (((sum(max by (radio,ifname) ((wifi_stations_total{job=\"openwrt\",node=\"$router\"} and (time() - timestamp(wifi_stations_total{job=\"openwrt\",node=\"$router\"}) < 120))) and on (radio,ifname) group by (radio,ifname) (max by (network,radio,ifname,ssid) ((wifi_network_association_info{job=\"openwrt\",node=\"$router\",network=~\"${network:regex}\",radio=~\"${radio:regex}\"} and (time() - timestamp(wifi_network_association_info{job=\"openwrt\",node=\"$router\",network=~\"${network:regex}\",radio=~\"${radio:regex}\"}) < 120))))) == 0) unless on () (group by (radio,ifname) (max by (network,radio,ifname,ssid) ((wifi_network_association_info{job=\"openwrt\",node=\"$router\",network=~\"${network:regex}\",radio=~\"${radio:regex}\"} and (time() - timestamp(wifi_network_association_info{job=\"openwrt\",node=\"$router\",network=~\"${network:regex}\",radio=~\"${radio:regex}\"}) < 120)))) unless on (radio,ifname) max by (radio,ifname) ((wifi_stations_total{job=\"openwrt\",node=\"$router\"} and (time() - timestamp(wifi_stations_total{job=\"openwrt\",node=\"$router\"}) < 120))))) and on () (max((node_scrape_collector_success{job=\"openwrt\",node=\"$router\",collector=\"wifi\"} and (time() - timestamp(node_scrape_collector_success{job=\"openwrt\",node=\"$router\",collector=\"wifi\"}) < 120))) == 1) and on () (max((node_openwrt_scrape_source_success{job=\"openwrt\",node=\"$router\",source=\"wireless\"} and (time() - timestamp(node_openwrt_scrape_source_success{job=\"openwrt\",node=\"$router\",source=\"wireless\"}) < 120))) == 1)),\"display\",\"No clients connected\",\"\",\"\") or on () label_replace(0/0 * (absent(group by (radio,ifname) (max by (network,radio,ifname,ssid) ((wifi_network_association_info{job=\"openwrt\",node=\"$router\",network=~\"${network:regex}\",radio=~\"${radio:regex}\"} and (time() - timestamp(wifi_network_association_info{job=\"openwrt\",node=\"$router\",network=~\"${network:regex}\",radio=~\"${radio:regex}\"}) < 120))))) and on () (max((node_openwrt_scrape_source_success{job=\"openwrt\",node=\"$router\",source=\"wireless\"} and (time() - timestamp(node_openwrt_scrape_source_success{job=\"openwrt\",node=\"$router\",source=\"wireless\"}) < 120))) == 1)),\"display\",\"No matches\",\"\",\"\") or on () label_replace(0/0 * (vector(1)),\"display\",\"Telemetry unavailable\",\"\",\"\")",
+          "legendFormat": "{{display}}",
+          "instant": true,
+          "format": "table"
+        }
+      ],
+      "transformations": [
+        {
+          "id": "filterFieldsByName",
+          "options": {
+            "include": {
+              "names": [
+                "display",
+                "Value"
+              ]
+            }
+          }
+        }
+      ],
+      "options": {
+        "orientation": "horizontal",
+        "xField": "display",
+        "showValue": "always",
+        "legend": {
+          "showLegend": false
+        },
+        "tooltip": {
+          "mode": "single"
+        }
+      },
+      "fieldConfig": {
+        "defaults": {
+          "unit": "bps",
+          "min": 0,
+          "noValue": "—",
+          "color": {
+            "mode": "fixed",
+            "fixedColor": "blue"
+          },
+          "mappings": [
+            {
+              "type": "special",
+              "options": {
+                "match": "nan",
+                "result": {
+                  "text": " ",
+                  "color": "gray"
+                }
+              }
+            }
+          ]
+        },
+        "overrides": [
+          {
+            "matcher": {
+              "id": "byRegexp",
+              "options": "/^(No clients connected|No matches|Telemetry unavailable)$/"
+            },
+            "properties": [
+              {
+                "id": "color",
+                "value": {
+                  "mode": "fixed",
+                  "fixedColor": "gray"
+                }
+              }
+            ]
+          }
+        ]
+      },
+      "transparent": false
+    }
+  ],
+  "style": "dark"
+}

@@ -6,16 +6,16 @@ HX Lab is a desired-state homelab repository treated as production.
 
 - `infrastructure/` manages infrastructure.
 - `infrastructure/incusos/` contains IncusOS installation seeds.
-- `platform/backup/` configures the backup container with Ansible.
-- `platform/` contains Docker Swarm desired state.
+- `platform/` manages native Incus workloads and their files.
+- `platform/vms/` contains guest provisioning playbooks.
 - `operations/` contains Task workflows and worker scripts.
 - `secrets/` contains encrypted production secrets.
 
 - Infra = IncusOS, Fedora CoreOS, Cloudflare, Hetzner (backups)
-- Platform = Docker Swarm
+- Platform = native Incus in the `homelab` project
 - Operations = Taskfile
 
-Storage is shared between swarm nodes (Virtiofs under ZFS).
+The native platform uses independent ZFS volumes in the `data` pool. The legacy shared Swarm volume is retained for recovery.
 Networking is managed separately at `https://github.com/hovirix/netlab`.
 
 ## Philosophy
@@ -31,7 +31,8 @@ Networking is managed separately at `https://github.com/hovirix/netlab`.
 - Strictly minimal code
 - Repetition and clarity > abstraction
 - Upstream implementations > custom glue code
-- Taskfiles call the script directly no need for bash python prefix before or path fidings in worker scripts.
+- Taskfiles call executable workers directly, without a `bash` or `python` prefix.
+- Set working directories with Task's `dir` and register cleanup with `defer`. Workers should not locate the repository, change directories, or install cleanup traps.
 - Task should orchestrate workers; workers should not call each other.
 
 ## Operator UX

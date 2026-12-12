@@ -1,0 +1,57 @@
+version: "3"
+
+vars:
+  MENU_GROUP: PLATFORM
+  MENU_ORDER: 4
+
+tasks:
+  tofu:
+    internal: true
+    requires:
+      vars: [INCUS_REMOTE, INCUS_PROJECT]
+    dir: platform
+    cmds:
+      - secretspec run -P production -S platform -- tofu init -input=false -lockfile=readonly -reconfigure
+      - secretspec run -P production -S platform -- tofu {{.ACTION}} -input=false {{.ARGS | default ""}}
+
+  plan:
+    desc: Preview platform changes
+    cmd:
+      task: tofu
+      vars:
+        ACTION: plan
+
+  apply:
+    desc: Apply platform changes
+    prompt: Apply platform changes?
+    cmds:
+      - task: tofu
+        vars:
+          ACTION: apply
+          ARGS: -auto-approve
+
+  destroy:
+    desc: Destroy managed platform resources
+    prompt: Destroy managed platform resources?
+    cmd:
+      task: tofu
+      vars:
+        ACTION: destroy
+        ARGS: -auto-approve
+
+  logs:
+    desc: Show an instance console log
+    requires:
+      vars: [INCUS_REMOTE, INCUS_PROJECT]
+    summary: "Usage: task platform:logs -- INSTANCE"
+    preconditions:
+      - sh: test -n {{.CLI_ARGS | shellQuote}}
+        msg: "Usage: task platform:logs -- INSTANCE"
+    cmd: incus console --show-log -- {{.CLI_ARGS | shellQuote}}
+
+  vm:configure:
+    desc: Configure the OpenClaw VM
+    requires:
+      vars: [INCUS_REMOTE, INCUS_PROJECT]
+    dir: platform/vms/openclaw
+    cmd: ansible-playbook -i inventory.yml configure.yml

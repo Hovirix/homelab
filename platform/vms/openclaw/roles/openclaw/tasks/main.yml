@@ -1,0 +1,163 @@
+- name: Check OpenClaw mount
+  ansible.builtin.command:
+    argv: [findmnt, --noheadings, --output, "SOURCE,FSTYPE", --mountpoint, /home/ubuntu/.openclaw]
+  register: openclaw_mount
+  changed_when: false
+  failed_when: >-
+    openclaw_mount.rc not in [0, 1] or (openclaw_mount.rc == 0 and openclaw_mount.stdout.split() != ['incus_state', 'virtiofs'])
+  check_mode: false
+
+- name: Prevent mounting over existing data
+  ansible.builtin.command:
+    argv: [find, /home/ubuntu, -maxdepth, "2", -path, "/home/ubuntu/.openclaw/*", -print, -quit]
+  register: openclaw_contents
+  changed_when: false
+  failed_when: openclaw_contents.rc != 0 or openclaw_contents.stdout != ''
+  check_mode: false
+  when: openclaw_mount.rc != 0
+
+- name: Mount OpenClaw volume
+  ansible.posix.mount:
+    path: /home/ubuntu/.openclaw
+    src: incus_state
+    fstype: virtiofs
+    state: mounted
+  when: not ansible_check_mode
+
+- name: Set ownership of mounted OpenClaw state
+  ansible.builtin.file:
+    path: /home/ubuntu/.openclaw
+    state: directory
+    owner: ubuntu
+    group: ubuntu
+    recurse: true
+    follow: false
+  when: not ansible_check_mode
+
+- name: Set OpenClaw directory permissions
+  ansible.builtin.file:
+    path: /home/ubuntu/.openclaw
+    state: directory
+    owner: ubuntu
+    group: ubuntu
+    mode: "0700"
+  when: not ansible_check_mode
+
+- name: Download Node.js 24.22.1
+  ansible.builtin.get_url:
+    url: https://nodejs.org/dist/v24.22.1/node-v24.22.1-linux-x64.tar.xz
+    dest: /var/cache/node-v24.22.1-linux-x64.tar.xz
+    checksum: sha256:6c172a9ab6718f7b801fb5a7bd486af2ee5e32758086a04b84fcce2aa77095e6
+    mode: "0644"
+
+- name: Install Node.js
+  ansible.builtin.unarchive:
+    src: /var/cache/node-v24.22.1-linux-x64.tar.xz
+    dest: /opt
+    remote_src: true
+    creates: /opt/node-v24.22.1-linux-x64/bin/node
+  when: not ansible_check_mode
+
+- name: Link Node.js binaries
+  ansible.builtin.file:
+    src: "/opt/node-v24.22.1-linux-x64/bin/{{ item }}"
+    dest: "/usr/local/bin/{{ item }}"
+    state: link
+  loop: [node, npm, npx]
+  notify: Restart OpenClaw
+  when: not ansible_check_mode
+
+- name: Install OpenClaw
+  community.general.npm:
+    name: openclaw
+    version: 2026.12.10
+    global: true
+    state: present
+  become: true
+  become_user: ubuntu
+  environment:
+    HOME: /home/ubuntu
+    PATH: /usr/local/bin:/usr/bin:/bin
+    NPM_CONFIG_PREFIX: /home/ubuntu/.local
+    NPM_CONFIG_ALLOW_SCRIPTS: openclaw
+  notify: Restart OpenClaw
+  when: not ansible_check_mode
+
+- name: Install OpenClaw service
+  ansible.builtin.copy:
+    src: openclaw-gateway.service
+    dest: /etc/systemd/system/openclaw-gateway.service
+    mode: "0644"
+  notify: Restart OpenClaw
+
+- name: List installed plugins
+  ansible.builtin.command: /home/ubuntu/.local/bin/openclaw plugins list --json
+  become: true
+  become_user: ubuntu
+  environment: "{{ openclaw_user_environment }}"
+  register: openclaw_plugins
+  changed_when: false
+  when: not ansible_check_mode
+
+- name: Update pinned OpenClaw plugins offline
+  vars:
+    installed_versions: >-
+      {{ (openclaw_plugins.stdout | from_json).plugins
+         | selectattr('version', 'defined')
+         | items2dict(key_name='id', value_name='version') }}
+    required_versions: "{{ openclaw_required_plugins | items2dict(key_name='id', value_name='version') }}"
+  when:
+    - not ansible_check_mode
+    - (required_versions | dictsort | difference(installed_versions | dictsort)) | length > 0
+  block:
+    - name: Stop OpenClaw for offline plugin installation
+      ansible.builtin.systemd_service:
+        name: openclaw-gateway.service
+        daemon_reload: true
+        state: stopped
+      register: openclaw_gateway_stop
+
+    - name: Install pinned plugins
+      ansible.builtin.command:
+        argv:
+          - /home/ubuntu/.local/bin/openclaw
+          - plugins
+          - install
+          - "{{ item.package }}@{{ item.version }}"
+          - --force
+          - --no-enable
+          - --accept-capabilities
+      become: true
+      become_user: ubuntu
+      environment: "{{ openclaw_user_environment }}"
+      register: openclaw_plugin_install
+      loop: "{{ openclaw_required_plugins }}"
+      loop_control:
+        label: "{{ item.id }}"
+      when: installed_versions.get(item.id) != item.version
+      changed_when: true
+  always:
+    - name: Restore OpenClaw after a failed plugin installation
+      ansible.builtin.systemd_service:
+        name: openclaw-gateway.service
+        state: started
+      when: openclaw_gateway_stop is changed and openclaw_plugin_install is failed
+
+- name: Deploy OpenClaw configuration
+  ansible.builtin.copy:
+    src: configs/
+    dest: /home/ubuntu/.openclaw/
+    owner: ubuntu
+    group: ubuntu
+    mode: "0600"
+    directory_mode: "0700"
+  notify: Restart OpenClaw
+  when: not ansible_check_mode
+
+- name: Enable and start OpenClaw
+  ansible.builtin.systemd_service:
+    name: openclaw-gateway.service
+    daemon_reload: true
+    enabled: true
+    state: started
+  when: not ansible_check_mode

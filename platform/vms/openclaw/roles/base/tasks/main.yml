@@ -1,0 +1,37 @@
+- name: Install development tools
+  ansible.builtin.apt:
+    name:
+      - ca-certificates
+      - build-essential
+      - curl
+      - gh
+      - git
+      - jq
+      - python3
+      - python3-pip
+      - python3-venv
+    update_cache: true
+    cache_valid_time: 3600
+    state: present
+
+- name: Look up the desktop account UID
+  ansible.builtin.getent:
+    database: passwd
+    key: ubuntu
+
+- name: Remove direct sudo grants from the desktop account
+  ansible.builtin.lineinfile:
+    path: "{{ item }}"
+    regexp: '^\s*ubuntu\s+'
+    state: absent
+    validate: /usr/sbin/visudo -cf %s
+  loop: [/etc/sudoers.d/90-incus, /etc/sudoers.d/90-cloud-init-users]
+
+- name: Verify the desktop account has no sudo access
+  ansible.builtin.command: sudo -l -U ubuntu
+  environment:
+    LC_ALL: C
+  register: base_desktop_sudo
+  changed_when: false
+  failed_when: "'User ubuntu is not allowed to run sudo' not in (base_desktop_sudo.stdout ~ base_desktop_sudo.stderr)"
+  when: not ansible_check_mode

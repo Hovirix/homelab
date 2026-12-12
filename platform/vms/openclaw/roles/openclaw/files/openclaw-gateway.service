@@ -1,0 +1,28 @@
+[Unit]
+Description=OpenClaw Gateway
+ConditionPathIsMountPoint=/home/ubuntu/.openclaw
+RequiresMountsFor=/home/ubuntu/.openclaw
+After=network-online.target
+StartLimitIntervalSec=300
+StartLimitBurst=10
+
+[Service]
+User=ubuntu
+ExecStart=/home/ubuntu/.local/bin/openclaw gateway
+Environment=HOME=/home/ubuntu PATH=/home/ubuntu/.local/bin:/usr/local/bin:/usr/bin:/bin
+Environment=OPENCLAW_SERVICE_MARKER=openclaw OPENCLAW_SERVICE_KIND=gateway
+Environment=OPENCLAW_NO_AUTO_UPDATE=1
+EnvironmentFile=-/home/ubuntu/.openclaw/gateway.systemd.env
+Restart=always
+RestartSec=5
+RestartPreventExitStatus=78
+SuccessExitStatus=0 143
+TimeoutStartSec=30
+TimeoutStopSec=330
+KillMode=mixed
+OOMPolicy=continue
+Delegate=yes
+DelegateSubgroup=gateway
+
+[Install]
+WantedBy=multi-user.target

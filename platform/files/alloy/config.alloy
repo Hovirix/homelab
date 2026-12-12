@@ -1,0 +1,171 @@
+prometheus.remote_write "native" {
+	endpoint {
+		url = "http://victoriametrics.homelab.internal:8428/api/v1/write"
+	}
+}
+
+prometheus.scrape "incus" {
+	targets      = [{__address__ = "10.20.0.11:8443", instance = "incus.home.hovirix.dev:8443", job = "incus"}]
+	scheme       = "https"
+	metrics_path = "/1.0/metrics"
+	forward_to   = [prometheus.remote_write.native.receiver]
+
+	tls_config {
+		server_name = "incus.home.hovirix.dev"
+		cert_file   = "/run/secrets/incus_metrics_cert"
+		key_file    = "/run/secrets/incus_metrics_key"
+	}
+}
+
+prometheus.scrape "services" {
+	targets = [
+		{__address__ = "miniflux.homelab.internal:8080", job = "miniflux"},
+		{__address__ = "traefik.homelab.internal:8082", job = "traefik"},
+		{__address__ = "loki.homelab.internal:3100", job = "loki"},
+		{__address__ = "victoriametrics.homelab.internal:8428", job = "victoriametrics"},
+		{__address__ = "grafana.homelab.internal:3000", job = "grafana"},
+		{__address__ = "postgres-exporter.homelab.internal:9187", job = "postgres-exporter"},
+		{__address__ = "valkey-exporter.homelab.internal:9121", job = "valkey-exporter"},
+		{__address__ = "cloudflared.homelab.internal:2000", job = "cloudflared"},
+		{__address__ = "127.0.0.1:12345", job = "alloy"},
+	]
+	forward_to = [prometheus.remote_write.native.receiver]
+}
+
+prometheus.scrape "openwrt" {
+	targets    = [{__address__ = "10.20.0.1:9101", job = "openwrt", node = "openwrt"}]
+	forward_to = [prometheus.remote_write.native.receiver]
+}
+
+local.file "blackbox" {
+	filename = "/etc/alloy/blackbox.yml"
+}
+
+prometheus.exporter.blackbox "native" {
+	config = local.file.blackbox.content
+
+	target {
+		name    = "cloudflare"
+		address = "1.1.1.1"
+		module  = "icmp_ipv4"
+		labels  = {node = "openwrt", kind = "internet", probe_target = "Cloudflare"}
+	}
+
+	target {
+		name    = "quad9"
+		address = "9.9.9.9"
+		module  = "icmp_ipv4"
+		labels  = {node = "openwrt", kind = "internet", probe_target = "Quad9"}
+	}
+
+	target {
+		name    = "dns_public"
+		address = "1.1.1.1:53"
+		module  = "dns_public"
+		labels  = {node = "openwrt", kind = "dns", probe_target = "Cloudflare DNS"}
+	}
+
+	target {
+		name    = "dns_private"
+		address = "10.20.0.1:53"
+		module  = "dns_public"
+		labels  = {node = "openwrt", kind = "dns", probe_target = "AdGuard DNS"}
+	}
+
+	// Dial Traefik internally while preserving each service's Host header and TLS SNI.
+	target {
+		name    = "authentik"
+		address = "https://traefik.homelab.internal/-/health/ready/"
+		module  = "https"
+		labels  = {service = "authentik", path = "lab", __param_hostname = "authentik.hovirix.dev"}
+	}
+
+	target {
+		name    = "grafana"
+		address = "https://traefik.homelab.internal/api/health"
+		module  = "https"
+		labels  = {service = "grafana", path = "lab", __param_hostname = "grafana.hovirix.dev"}
+	}
+
+	target {
+		name    = "immich"
+		address = "https://traefik.homelab.internal/api/server/ping"
+		module  = "https"
+		labels  = {service = "immich", path = "lab", __param_hostname = "immich.hovirix.dev"}
+	}
+
+	target {
+		name    = "mail-archiver"
+		address = "https://traefik.homelab.internal/Auth/Login"
+		module  = "https"
+		labels  = {service = "mail-archiver", path = "lab", __param_hostname = "mail-archiver.hovirix.dev"}
+	}
+
+	target {
+		name    = "miniflux"
+		address = "https://traefik.homelab.internal/healthcheck"
+		module  = "https"
+		labels  = {service = "miniflux", path = "lab", __param_hostname = "miniflux.hovirix.dev"}
+	}
+
+	target {
+		name    = "ntfy"
+		address = "https://traefik.homelab.internal/v1/health"
+		module  = "https"
+		labels  = {service = "ntfy", path = "lab", __param_hostname = "ntfy.hovirix.dev"}
+	}
+
+	target {
+		name    = "paperless"
+		address = "https://traefik.homelab.internal/accounts/login/"
+		module  = "https"
+		labels  = {service = "paperless", path = "lab", __param_hostname = "paperless.hovirix.dev"}
+	}
+
+	target {
+		name    = "vaultwarden"
+		address = "https://traefik.homelab.internal/alive"
+		module  = "https"
+		labels  = {service = "vaultwarden", path = "lab", __param_hostname = "vaultwarden.hovirix.dev"}
+	}
+}
+
+discovery.relabel "blackbox" {
+	targets = prometheus.exporter.blackbox.native.targets
+
+	rule {
+		source_labels = ["path"]
+		regex         = "lab"
+		target_label  = "job"
+		replacement   = "blackbox"
+	}
+
+	rule {
+		source_labels = ["kind"]
+		regex         = ".+"
+		target_label  = "job"
+		replacement   = "network_probe"
+	}
+}
+
+prometheus.scrape "blackbox" {
+	targets    = discovery.relabel.blackbox.output
+	forward_to = [prometheus.remote_write.native.receiver]
+}
+
+loki.source.syslog "openwrt" {
+	listener {
+		address       = "0.0.0.0:1514"
+		protocol      = "tcp"
+		syslog_format = "rfc3164"
+		labels        = {job = "openwrt", service_name = "openwrt"}
+	}
+
+	forward_to = [loki.write.native.receiver]
+}
+
+loki.write "native" {
+	endpoint {
+		url = "http://loki.homelab.internal:3100/loki/api/v1/push"
+	}
+}
