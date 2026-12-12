@@ -4,7 +4,7 @@ resource "incus_instance" "postgres" {
   name     = "postgres"
   project  = local.project
   profiles = [incus_profile.homelab.name]
-  image    = "ghcr:hovirix/postgres:18.7@sha256:1e27e239b6897e50bbb62a7bcae667e01f51e894dccb207cdbffae16d826d06f"
+  image    = "ghcr:hovirix/postgres:18.7@sha256:e26e4a4233f3f918cddb7eefee5d8563952fddb705c4d9085ae83dce959e896b"
 
   config = {
     "limits.cpu"                                  = "4"

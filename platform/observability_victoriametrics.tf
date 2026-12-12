@@ -4,7 +4,7 @@ resource "incus_instance" "victoriametrics" {
   name     = "victoriametrics"
   project  = local.project
   profiles = [incus_profile.homelab.name]
-  image    = "docker:victoriametrics/victoria-metrics:v1.157.0@sha256:322a7a92fdcc269280e9c38af94c83bc76827a31b792acbc60e44394e7f29c20"
+  image    = "docker:victoriametrics/victoria-metrics:v1.158.0@sha256:ba4d76cc1259e3cd11333778b303a9ba3e0929c7d6331888596abb056b31e4af"
   config = {
     "limits.cpu"     = "2"
     "limits.memory"  = "2GiB"

@@ -6,7 +6,7 @@ resource "incus_instance" "grafana" {
   name     = "grafana"
   project  = local.project
   profiles = [incus_profile.homelab.name]
-  image    = "docker:grafana/grafana:13.3.2@sha256:81556409ba48b2b922e0adb69a2511337d8ba7578f11962eefa6149a2d815101"
+  image    = "docker:grafana/grafana:13.4.0@sha256:0dcf4655bb133fe9f477dadc16c89b28d3da234b4598221ea693c391ac0d68b2"
 
   config = {
     "limits.cpu"                                                   = "2"

@@ -6,7 +6,7 @@ resource "incus_instance" "mail_archiver" {
   name     = "mail-archiver"
   project  = local.project
   profiles = [incus_profile.homelab.name]
-  image    = "docker:s1t5/mailarchiver:2611.3@sha256:5d1e1a2b210f92186aade29bfecbac9001733ae9f51ea7a8375c9d23df24caaa"
+  image    = "docker:s1t5/mailarchiver:2611.3.1@sha256:e626ba5f9a08041d7d01715876d7110d1a981b76351aa29a7251cd1eb589d99c"
 
   config = {
     "limits.cpu"                                       = "2"

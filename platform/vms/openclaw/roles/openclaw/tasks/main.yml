@@ -70,7 +70,7 @@
 - name: Install OpenClaw
   community.general.npm:
     name: openclaw
-    version: 2026.12.3
+    version: 2026.12.10
     global: true
     state: present
   become: true
