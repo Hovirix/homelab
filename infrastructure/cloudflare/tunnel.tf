@@ -1,13 +1,14 @@
-resource "cloudflare_dns_record" "apps" {
-  for_each = local.hostnames
-
-  zone_id = local.zone_id
-  name    = each.key
-  type    = "CNAME"
-  content = "${cloudflare_zero_trust_tunnel_cloudflared.homelab.id}.cfargotunnel.com"
-  proxied = true
-  ttl     = 1
-}
+# Public app ingress is temporarily disabled while vulnerabilities are reviewed.
+# resource "cloudflare_dns_record" "apps" {
+#   for_each = local.hostnames
+#
+#   zone_id = local.zone_id
+#   name    = each.key
+#   type    = "CNAME"
+#   content = "${cloudflare_zero_trust_tunnel_cloudflared.homelab.id}.cfargotunnel.com"
+#   proxied = true
+#   ttl     = 1
+# }
 
 resource "cloudflare_dns_record" "private_apps" {
   # Explicit records for public apps take precedence over this wildcard.
@@ -36,13 +37,14 @@ resource "cloudflare_zero_trust_tunnel_cloudflared_config" "homelab" {
 
   config = {
     ingress = concat([
-      for hostname in local.hostnames : {
-        hostname = hostname
-        service  = "https://traefik.homelab.internal:443"
-        origin_request = {
-          origin_server_name = local.domain
-        }
-      }
+      # Uncomment with the public DNS records to restore public ingress.
+      # for hostname in local.hostnames : {
+      #   hostname = hostname
+      #   service  = "https://traefik.homelab.internal:443"
+      #   origin_request = {
+      #     origin_server_name = local.domain
+      #   }
+      # }
       ], [
       {
         service = "http_status:404"
