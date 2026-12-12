@@ -4,8 +4,7 @@
   register: openclaw_mount
   changed_when: false
   failed_when: >-
-    openclaw_mount.rc not in [0, 1] or
-    (openclaw_mount.rc == 0 and openclaw_mount.stdout.split() != ['incus_state', 'virtiofs'])
+    openclaw_mount.rc not in [0, 1] or (openclaw_mount.rc == 0 and openclaw_mount.stdout.split() != ['incus_state', 'virtiofs'])
   check_mode: false
 
 - name: Prevent mounting over existing data
