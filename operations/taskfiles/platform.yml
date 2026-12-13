@@ -49,6 +49,12 @@ tasks:
         msg: "Usage: task platform:logs -- INSTANCE"
     cmd: incus console --show-log -- {{.CLI_ARGS | shellQuote}}
 
+  pgsql:reconcile:
+    desc: Reconcile PostgreSQL roles and databases
+    requires:
+      vars: [INCUS_REMOTE, INCUS_PROJECT]
+    cmd: incus exec postgres -- /docker-entrypoint-initdb.d/initialize.sh
+
   vm:configure:
     desc: Configure the OpenClaw VM
     requires:
