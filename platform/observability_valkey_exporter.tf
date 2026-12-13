@@ -4,7 +4,7 @@ resource "incus_instance" "valkey_exporter" {
   name     = "valkey-exporter"
   project  = local.project
   profiles = [incus_profile.homelab.name]
-  image    = "docker:oliver006/redis_exporter:v1.99.0@sha256:2c0cdc2452096b5af460d870e72fa6ee2ebb971780f443a616885685d2c0ebad"
+  image    = "docker:oliver006/redis_exporter:v1.100.0@sha256:726d1dfe7f19aba7118541081a4991e367f6e6fda012756ab3cea3a3a9852ea9"
 
   config = {
     "limits.cpu"             = "1"
