@@ -45,9 +45,7 @@ http:
       priority: 100
     omniroute-api:
       rule: >-
-        Host(`omniroute.hovirix.dev`) &&
-        ((Method(`GET`) && (Path(`/healthz`) || Path(`/v1/models`))) ||
-        (Method(`POST`) && (Path(`/v1/chat/completions`) || Path(`/v1/responses`))))
+        Host(`omniroute.hovirix.dev`) && ((Method(`GET`) && (Path(`/healthz`) || Path(`/v1/models`))) || (Method(`POST`) && (Path(`/v1/chat/completions`) || Path(`/v1/responses`))))
       entryPoints: [websecure]
       service: omniroute
       priority: 90
