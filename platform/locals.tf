@@ -23,6 +23,7 @@ locals {
     grafana                   = 28
     "postgres-exporter"       = 29
     "valkey-exporter"         = 30
+    omniroute                 = 31
   }
 
   addresses = {

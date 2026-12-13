@@ -38,6 +38,23 @@ http:
       entryPoints: [websecure]
       middlewares: [openclaw-headers, openclaw-auth]
       service: openclaw
+    omniroute-outpost:
+      rule: "Host(`omniroute.hovirix.dev`) && PathPrefix(`/outpost.goauthentik.io/`)"
+      entryPoints: [websecure]
+      service: authentik
+      priority: 100
+    omniroute-api:
+      rule: >-
+        Host(`omniroute.hovirix.dev`) && ((Method(`GET`) && (Path(`/healthz`) || Path(`/v1/models`))) || (Method(`POST`) && (Path(`/v1/chat/completions`) || Path(`/v1/responses`))))
+      entryPoints: [websecure]
+      service: omniroute
+      priority: 90
+    omniroute:
+      rule: "Host(`omniroute.hovirix.dev`)"
+      entryPoints: [websecure]
+      middlewares: [omniroute-auth]
+      service: omniroute
+      priority: 10
     grafana:
       rule: "Host(`grafana.hovirix.dev`) && !PathPrefix(`/metrics`)"
       entryPoints: [websecure]
@@ -57,6 +74,9 @@ http:
       forwardAuth:
         address: http://authentik.homelab.internal:9000/outpost.goauthentik.io/auth/traefik
         authResponseHeaders: [X-authentik-username, X-OpenClaw-Scopes]
+    omniroute-auth:
+      forwardAuth:
+        address: http://authentik.homelab.internal:9000/outpost.goauthentik.io/auth/traefik
   services:
     authentik:
       loadBalancer:
@@ -90,6 +110,10 @@ http:
       loadBalancer:
         servers:
           - url: http://openclaw.homelab.internal:18789
+    omniroute:
+      loadBalancer:
+        servers:
+          - url: http://omniroute.homelab.internal:20128
     grafana:
       loadBalancer:
         servers:

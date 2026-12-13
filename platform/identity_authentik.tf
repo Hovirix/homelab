@@ -74,6 +74,8 @@ locals {
     "environment.MAIL_ARCHIVER_CLIENT_SECRET"  = var.mail_archiver_client_secret
     "environment.MINIFLUX_CLIENT_ID"           = var.miniflux_client_id
     "environment.MINIFLUX_CLIENT_SECRET"       = var.miniflux_client_secret
+    "environment.OMNIROUTE_CLIENT_ID"          = var.omniroute_client_id
+    "environment.OMNIROUTE_CLIENT_SECRET"      = var.omniroute_client_secret
     "environment.PAPERLESS_CLIENT_ID"          = var.paperless_client_id
     "environment.PAPERLESS_CLIENT_SECRET"      = var.paperless_client_secret
     "environment.VAULTWARDEN_CLIENT_ID"        = var.vaultwarden_client_id

@@ -85,6 +85,7 @@ groups:
                 or absent_over_time(probe_success{job="blackbox",path="lab",service="mail-archiver"}[3m])
                 or absent_over_time(probe_success{job="blackbox",path="lab",service="miniflux"}[3m])
                 or absent_over_time(probe_success{job="blackbox",path="lab",service="ntfy"}[3m])
+                or absent_over_time(probe_success{job="blackbox",path="lab",service="omniroute"}[3m])
                 or absent_over_time(probe_success{job="blackbox",path="lab",service="paperless"}[3m])
                 or absent_over_time(probe_success{job="blackbox",path="lab",service="vaultwarden"}[3m])
               instant: true

@@ -1,6 +1,12 @@
 source_directories:
   - /mnt/applications
 
+exclude_patterns:
+  - sh:/mnt/applications/omniroute/storage.sqlite
+  - sh:/mnt/applications/omniroute/storage.sqlite-wal
+  - sh:/mnt/applications/omniroute/storage.sqlite-shm
+  - sh:/mnt/applications/omniroute/storage.sqlite-journal
+
 repositories:
   - path: ssh://u683062-sub1@u683062.your-storagebox.de:23/./homelab
 
@@ -25,6 +31,10 @@ postgresql_databases:
     hostname: postgres.homelab.internal
     username: postgres
     password: "{credential container postgres_password}"
+
+sqlite_databases:
+  - name: omniroute
+    path: /mnt/applications/omniroute/storage.sqlite
 
 commands:
   - after: action

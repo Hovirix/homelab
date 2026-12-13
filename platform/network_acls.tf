@@ -79,6 +79,10 @@ locals {
     # OpenClaw
     { from = "openclaw", to = "internet", port = "80,443" },
 
+    # OmniRoute
+    { from = "omniroute", to = "traefik", port = "443" },
+    { from = "omniroute", to = "internet", port = "443" },
+
     # Paperless
     { from = "paperless", to = "postgres", port = "5432" },
     { from = "paperless", to = "valkey", port = "6379" },
@@ -98,6 +102,7 @@ locals {
     { from = "traefik", to = "paperless", port = "8000" },
     { from = "traefik", to = "mail-archiver", port = "5000" },
     { from = "traefik", to = "openclaw", port = "18789" },
+    { from = "traefik", to = "omniroute", port = "20128" },
     { from = "traefik", to = "grafana", port = "3000" },
     { from = "traefik", to = "loki", port = "3100" },
     { from = "traefik", to = "internet", port = "443" },

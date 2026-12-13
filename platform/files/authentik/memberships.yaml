@@ -24,6 +24,11 @@ entries:
   - model: authentik_blueprints.metaapplyblueprint
     attrs:
       identifiers:
+        name: OmniRoute
+
+  - model: authentik_blueprints.metaapplyblueprint
+    attrs:
+      identifiers:
         name: Grafana
 
   - model: authentik_blueprints.metaapplyblueprint
@@ -111,6 +116,7 @@ entries:
     attrs:
       providers:
         - !KeyOf openclaw-provider
+        - !Find [authentik_providers_proxy.proxyprovider, [name, OmniRoute Dashboard]]
       config:
         authentik_host: https://authentik.hovirix.dev
 
@@ -137,3 +143,4 @@ entries:
         - !Find [authentik_core.group, [name, immich-admins]]
         - !Find [authentik_core.group, [name, vaultwarden-users]]
         - !Find [authentik_core.group, [name, openclaw-admins]]
+        - !Find [authentik_core.group, [name, omniroute-admins]]
