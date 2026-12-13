@@ -116,6 +116,13 @@ prometheus.exporter.blackbox "native" {
 	}
 
 	target {
+		name    = "omniroute"
+		address = "https://traefik.homelab.internal/healthz"
+		module  = "https"
+		labels  = {service = "omniroute", path = "lab", __param_hostname = "omniroute.hovirix.dev"}
+	}
+
+	target {
 		name    = "paperless"
 		address = "https://traefik.homelab.internal/accounts/login/"
 		module  = "https"

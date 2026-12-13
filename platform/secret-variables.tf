@@ -138,6 +138,36 @@ variable "ntfy_web_push_keys" {
   sensitive = true
 }
 
+variable "omniroute_api_key_secret" {
+  type      = string
+  sensitive = true
+}
+
+variable "omniroute_client_id" {
+  type      = string
+  sensitive = true
+}
+
+variable "omniroute_client_secret" {
+  type      = string
+  sensitive = true
+}
+
+variable "omniroute_initial_password" {
+  type      = string
+  sensitive = true
+}
+
+variable "omniroute_jwt_secret" {
+  type      = string
+  sensitive = true
+}
+
+variable "omniroute_storage_encryption_key" {
+  type      = string
+  sensitive = true
+}
+
 variable "paperless_admin_email" {
   type      = string
   sensitive = true

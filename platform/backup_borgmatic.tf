@@ -58,6 +58,7 @@ resource "incus_instance" "borgmatic" {
     for_each = {
       immich          = incus_storage_volume.immich["immich"].name
       mail-archiver   = incus_storage_volume.mail_archiver.name
+      omniroute       = incus_storage_volume.omniroute.name
       openclaw        = incus_storage_volume.openclaw.name
       paperless-data  = incus_storage_volume.paperless["data"].name
       paperless-media = incus_storage_volume.paperless["media"].name

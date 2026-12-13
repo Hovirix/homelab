@@ -356,6 +356,19 @@ def restore_files(volume, point, run):
             "--destination",
             destination,
         )
+        if volume.name == "omniroute":
+            database = f"{destination}/storage.sqlite"
+            borgmatic(
+                "restore",
+                "--archive",
+                point,
+                "--data-source",
+                "omniroute",
+                "--restore-path",
+                database,
+            )
+            remote(BACKUP, "chmod", "0600", database)
+            remote(BACKUP, "chown", "1000:1000", database)
 
 
 def restore_database(plan):
