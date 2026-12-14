@@ -4,7 +4,7 @@ resource "incus_instance" "alloy" {
   name     = "alloy"
   project  = local.project
   profiles = [incus_profile.homelab.name]
-  image    = "docker:grafana/alloy:v1.22.1@sha256:74a1164f67d9ca7aa08e2d83cbe757bfcc1347376f89b90ac41ab1b668881ee9"
+  image    = "docker:grafana/alloy:v1.23.0@sha256:b209f37fad4426ba7ce4bc9911a5b4db3d369502543558845c7d3699fd48fb74"
   config = {
     "limits.cpu"     = "2"
     "limits.memory"  = "1GiB"
