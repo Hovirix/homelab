@@ -4,7 +4,7 @@
   "description": "IncusOS, Incus instances, storage, SMART and Borgmatic backups.",
   "tags": ["infrastructure", "incus"],
   "schemaVersion": 39,
-  "version": 22,
+  "version": 23,
   "editable": false,
   "timezone": "browser",
   "refresh": "30s",
@@ -14,12 +14,6 @@
   },
   "templating": {
     "list": [
-      {
-        "name": "inventory",
-        "type": "constant",
-        "hide": 2,
-        "query": "label_set(vector(1), \"name\", \"postgres\", \"type\", \"Container\") or label_set(vector(1), \"name\", \"miniflux\", \"type\", \"Container\") or label_set(vector(1), \"name\", \"traefik\", \"type\", \"Container\") or label_set(vector(1), \"name\", \"cloudflared\", \"type\", \"Container\") or label_set(vector(1), \"name\", \"valkey\", \"type\", \"Container\") or label_set(vector(1), \"name\", \"authentik\", \"type\", \"Container\") or label_set(vector(1), \"name\", \"authentik-worker\", \"type\", \"Container\") or label_set(vector(1), \"name\", \"immich\", \"type\", \"Container\") or label_set(vector(1), \"name\", \"immich-machine-learning\", \"type\", \"Container\") or label_set(vector(1), \"name\", \"vaultwarden\", \"type\", \"Container\") or label_set(vector(1), \"name\", \"ntfy\", \"type\", \"Container\") or label_set(vector(1), \"name\", \"paperless\", \"type\", \"Container\") or label_set(vector(1), \"name\", \"mail-archiver\", \"type\", \"Container\") or label_set(vector(1), \"name\", \"openclaw\", \"type\", \"Virtual machine\") or label_set(vector(1), \"name\", \"borgmatic\", \"type\", \"Container\") or label_set(vector(1), \"name\", \"victoriametrics\", \"type\", \"Container\") or label_set(vector(1), \"name\", \"loki\", \"type\", \"Container\") or label_set(vector(1), \"name\", \"alloy\", \"type\", \"Container\") or label_set(vector(1), \"name\", \"grafana\", \"type\", \"Container\") or label_set(vector(1), \"name\", \"postgres-exporter\", \"type\", \"Container\") or label_set(vector(1), \"name\", \"valkey-exporter\", \"type\", \"Container\")"
-      },
       {
         "name": "instance",
         "label": "Instance",
@@ -298,14 +292,14 @@
     {
       "id": 63,
       "type": "stat",
-      "title": "Instances (running / expected)",
+      "title": "Instances (running / total)",
       "gridPos": {
         "x": 14,
         "y": 1,
         "w": 5,
         "h": 3
       },
-      "description": "Expected instances reporting boot metrics. This does not measure application health.",
+      "description": "Instances reporting boot metrics out of all containers and VMs in the homelab project, including stopped instances. This does not measure application health.",
       "transparent": false,
       "datasource": {
         "type": "prometheus",
@@ -314,7 +308,7 @@
       "targets": [
         {
           "refId": "A",
-          "expr": "WITH (expected = (${inventory:raw}), scrape = max(up{job=\"incus\"} and (time() - timestamp(up{job=\"incus\"}) < 120)) or vector(0), reporting = expected and on(name) incus_boot_time_seconds{job=\"incus\",project=\"homelab\"}, running = count(reporting) or vector(0), total = count(expected), health = scrape * (1 + (running == bool total)), running_count = (count_values(\"running\", running) and on() (scrape == 1)) or (label_set(vector(1), \"running\", \"N/A\") and on() (scrape == 0)), counts = running_count * on() group_left(expected_count) count_values(\"expected_count\", total)) label_join(health * on() group_right() counts, \"summary\", \" / \", \"running\", \"expected_count\")",
+          "expr": "WITH (scrape = up{job=\"incus\"} == 1 and (time() - timestamp(up{job=\"incus\"}) < 120), running = count(group by (name) (incus_boot_time_seconds{job=\"incus\",project=\"homelab\"})) or vector(0), project_total = sum(max by (resource) (incus_project_resources_total{job=\"incus\",project=\"homelab\",resource=~\"containers|virtual-machines\"})), counts = count_values(\"running\", running) * on() group_left(total) count_values(\"total\", project_total)) (label_join(counts, \"summary\", \" / \", \"running\", \"total\") and on() scrape) or on() label_set(vector(1), \"summary\", \"Unknown\")",
           "instant": true,
           "range": false
         }
@@ -356,7 +350,7 @@
             {
               "type": "regex",
               "options": {
-                "pattern": "^N/A / ",
+                "pattern": "^Unknown$",
                 "result": {
                   "color": "#8E8E8E"
                 }
@@ -1671,7 +1665,7 @@
         "w": 24,
         "h": 12
       },
-      "description": "Gauges show use relative to effective CPU cores, reported RAM and root-filesystem size. RAM used is total minus available, not an additional cache segment. Root-filesystem size can include shared pool space. Running indicates telemetry, not application health.",
+      "description": "Shows instances reporting boot metrics. Gauges show use relative to effective CPU cores, reported RAM and root-filesystem size. RAM used is total minus available, not an additional cache segment. Root-filesystem size can include shared pool space. Running indicates telemetry, not application health.",
       "transparent": false,
       "datasource": {
         "type": "prometheus",
@@ -1680,7 +1674,7 @@
       "targets": [
         {
           "refId": "A",
-          "expr": "WITH (expected = (${inventory:raw}), reporting = expected and on(name) max by (name) (incus_boot_time_seconds{job=\"incus\",project=\"homelab\"}), scrape = (up{job=\"incus\"} == 1 and (time() - timestamp(up{job=\"incus\"}) < 120))) ((reporting * 2 or on(name) expected * 0) and on() scrape) or (expected unless on() scrape)",
+          "expr": "(2 + 0 * max by (name, type) (incus_boot_time_seconds{job=\"incus\",project=\"homelab\"})) and on() (up{job=\"incus\"} == 1 and (time() - timestamp(up{job=\"incus\"}) < 120))",
           "instant": true,
           "range": false,
           "format": "table"
@@ -1872,7 +1866,10 @@
                   {
                     "type": "value",
                     "options": {
-                      "Virtual machine": {
+                      "container": {
+                        "text": "Container"
+                      },
+                      "virtual-machine": {
                         "text": "VM"
                       }
                     }
@@ -1899,14 +1896,6 @@
                   {
                     "type": "value",
                     "options": {
-                      "0": {
-                        "text": "Not reporting",
-                        "color": "#F2495C"
-                      },
-                      "1": {
-                        "text": "Unknown",
-                        "color": "#8E8E8E"
-                      },
                       "2": {
                         "text": "Running",
                         "color": "#73BF69"
