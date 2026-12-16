@@ -60,7 +60,7 @@ entries:
 
   - model: authentik_policies.policybinding
     identifiers:
-      target: !Find [authentik_flows.flow, [slug, default-authentication-flow]]
+      target: !Find [authentik_policies.policybindingmodel, [flow__slug, default-authentication-flow]]
       policy: !KeyOf deny-legacy-login
       order: 0
     attrs:
