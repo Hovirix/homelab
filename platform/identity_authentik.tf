@@ -77,7 +77,6 @@ locals {
     "environment.OMNIROUTE_CLIENT_ID"          = var.omniroute_client_id
     "environment.OMNIROUTE_CLIENT_SECRET"      = var.omniroute_client_secret
     "environment.PAPERLESS_CLIENT_ID"          = var.paperless_client_id
-    "environment.PAPERLESS_CLIENT_SECRET"      = var.paperless_client_secret
     "environment.VAULTWARDEN_CLIENT_ID"        = var.vaultwarden_client_id
     "environment.VAULTWARDEN_CLIENT_SECRET"    = var.vaultwarden_client_secret
   }

@@ -32,7 +32,6 @@ resource "incus_instance" "paperless" {
           provider_id = "authentik"
           name        = "authentik"
           client_id   = var.paperless_client_id
-          secret      = var.paperless_client_secret
           settings = {
             oauth_pkce_enabled = true
             server_url         = "https://authentik.hovirix.dev/application/o/paperless/.well-known/openid-configuration"
