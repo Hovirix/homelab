@@ -11,13 +11,125 @@ entries:
       name: default-authentication-mfa-validation
     attrs:
       device_classes:
-        - totp
         - webauthn
-      not_configured_action: configure
-      configuration_stages:
-        - !Find
-          - authentik_stages_authenticator_totp.authenticatortotpstage
-          - [name, default-authenticator-totp-setup]
-        - !Find
-          - authentik_stages_authenticator_webauthn.authenticatorwebauthnstage
-          - [name, default-authenticator-webauthn-setup]
+      not_configured_action: deny
+      configuration_stages: []
+      last_auth_threshold: seconds=0
+      webauthn_user_verification: required
+
+  - model: authentik_stages_authenticator_webauthn.authenticatorwebauthnstage
+    identifiers:
+      name: default-authenticator-webauthn-setup
+    attrs:
+      resident_key_requirement: required
+      user_verification: required
+
+  - model: authentik_flows.flow
+    id: passkey-login
+    identifiers:
+      slug: passkey-login
+    attrs:
+      designation: authentication
+      name: Passkey login
+      title: Sign in with a passkey
+
+  - model: authentik_flows.flowstagebinding
+    identifiers:
+      target: !KeyOf passkey-login
+      stage: !Find [authentik_stages_authenticator_validate.authenticatorvalidatestage, [name, default-authentication-mfa-validation]]
+      order: 10
+
+  - model: authentik_flows.flowstagebinding
+    identifiers:
+      target: !KeyOf passkey-login
+      stage: !Find [authentik_stages_user_login.userloginstage, [name, default-authentication-login]]
+      order: 100
+
+  - model: authentik_brands.brand
+    identifiers:
+      domain: authentik-default
+    attrs:
+      flow_authentication: !KeyOf passkey-login
+
+  - model: authentik_policies_expression.expressionpolicy
+    id: deny-legacy-login
+    identifiers:
+      name: Deny legacy password login
+    attrs:
+      expression: return False
+
+  - model: authentik_policies.policybinding
+    identifiers:
+      target: !Find [authentik_flows.flow, [slug, default-authentication-flow]]
+      policy: !KeyOf deny-legacy-login
+      order: 0
+    attrs:
+      failure_result: false
+
+  - model: authentik_flows.flow
+    id: invite-enrollment
+    identifiers:
+      slug: invite-enrollment
+    attrs:
+      designation: enrollment
+      authentication: require_unauthenticated
+      name: Invite enrollment
+      title: Create your account
+
+  - model: authentik_stages_invitation.invitationstage
+    id: invitation
+    identifiers:
+      name: invite-enrollment
+    attrs:
+      continue_flow_without_invitation: false
+
+  - model: authentik_stages_prompt.prompt
+    id: username
+    identifiers:
+      name: invite-enrollment-username
+    attrs:
+      field_key: username
+      label: Username
+      type: username
+      required: true
+      order: 0
+
+  - model: authentik_stages_prompt.promptstage
+    id: choose-username
+    identifiers:
+      name: invite-enrollment-choose-username
+    attrs:
+      fields:
+        - !KeyOf username
+
+  - model: authentik_stages_user_write.userwritestage
+    id: create-user
+    identifiers:
+      name: invite-enrollment-create-user
+    attrs:
+      user_creation_mode: always_create
+      user_type: external
+
+  - model: authentik_flows.flowstagebinding
+    identifiers:
+      target: !KeyOf invite-enrollment
+      stage: !KeyOf invitation
+      order: 10
+
+  - model: authentik_flows.flowstagebinding
+    identifiers:
+      target: !KeyOf invite-enrollment
+      stage: !KeyOf choose-username
+      order: 20
+
+  - model: authentik_flows.flowstagebinding
+    identifiers:
+      target: !KeyOf invite-enrollment
+      stage: !KeyOf create-user
+      order: 30
+
+  - model: authentik_flows.flowstagebinding
+    identifiers:
+      target: !KeyOf invite-enrollment
+      stage: !Find [authentik_stages_authenticator_webauthn.authenticatorwebauthnstage, [name, default-authenticator-webauthn-setup]]
+      order: 40
