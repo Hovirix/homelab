@@ -4,7 +4,7 @@ resource "incus_instance" "cloudflared" {
   name     = "cloudflared"
   project  = local.project
   profiles = [incus_profile.homelab.name]
-  image    = "docker:cloudflare/cloudflared:2026.12.0@sha256:cfe98613e211b393c5dd7dfd7adc4d302a16d87d7601b5f193edf343cc1e0254"
+  image    = "docker:cloudflare/cloudflared:2026.12.1@sha256:f982e967f083fdb1c6da08954f21e839e117c269f914ec84bfb364f944788cc7"
 
   config = {
     "limits.cpu"               = "1"
