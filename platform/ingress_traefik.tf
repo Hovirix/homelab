@@ -4,7 +4,7 @@ resource "incus_instance" "traefik" {
   name     = "traefik"
   project  = local.project
   profiles = [incus_profile.homelab.name]
-  image    = "docker:library/traefik:v3.8@sha256:941d9c397e4e3a22376d0c7d188c441375f42ff6314330a67ab9ea5a21c32968"
+  image    = "docker:library/traefik:v3.8@sha256:1701c98c915dcfb1e7b38d2aac9b0ac9e0383c7f6fbc5a41bea5a8b5bef183ec"
 
   config = {
     "limits.cpu"                   = "2"
