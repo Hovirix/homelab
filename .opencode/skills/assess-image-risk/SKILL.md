@@ -9,9 +9,9 @@ Assess and recommend only. Do not edit exceptions, approve or merge PRs, trigger
 
 ## Assessment
 
-1. Read `.github/workflows/security.yml`, `operations/scripts/security-scan.py`, `operations/scripts/security-report.py`, `security/trivy.yaml`, and the deployment's existing `security/ignore/<deployment>.yaml`. Keep the gate: introduced, unexcepted, fixable HIGH/CRITICAL findings block merging; inherited findings remain backlog. Never bypass failed checks.
+1. Read `.github/workflows/security.yml`, `operations/scripts/security-images.py`, `security/trivy.yaml`, and the workload's `security/ignore/incus_instance.<resource>.yaml` if present. Keep the gate: introduced, unexcepted, fixable HIGH/CRITICAL findings block merging; inherited findings remain backlog. Never bypass failed checks.
 
-2. Verify the reviewed head/base or merge tree, current/proposed image digests, and complete `image-security` artifacts: `summary.md`, `manifest.json`, `database.json`, and raw scans. Comparisons require a shared scanner database snapshot. Missing, stale, failed, or ambiguous scans mean **Investigate**, not zero findings or approval.
+2. Start from the PR's image security summary and blocker table. Use the linked run's `image-security` artifact (`summary.md`, `manifest.json`, `database.json`, and raw scans) to verify the reviewed head/base or merge tree and current/proposed image digests. Comparisons require a shared scanner database snapshot. Missing, stale, failed, or ambiguous scans mean **Investigate**, not zero findings or approval.
 
 3. Classify each deployment as **Upgrade**, **New service**, or **Relocation**. For relocation, verify the same image digest and prior deployment; review changed consumers, networks, mounts, secrets, and privileges separately. Report the actual CI gate even if deployment identity makes unchanged findings appear introduced. Do not silently rewrite the baseline; propose a separate scanner fix if needed.
 
@@ -25,7 +25,7 @@ Assess and recommend only. Do not edit exceptions, approve or merge PRs, trigger
 
 ## Exceptions
 
-After explicit owner approval of the exact scope, reuse `security/ignore/<deployment>.yaml`; do not add a bypass workflow or scoring system. Use existing fields: `id`, `owner`, `statement`, `expired_at`, and exact versioned `purls` or narrow `paths` as supported by Trivy. Put the reviewed digest, PR/advisory links, residual risk, and reassessment trigger in `statement`. Propose a 30-day expiry by default, show the exact date, and never renew automatically. Rerun the relevant scan and gate after changes; approval alone does not make CI pass.
+After explicit owner approval of the exact scope, update `security/ignore/incus_instance.<resource>.yaml`; do not add a bypass workflow or scoring system. Use `id`, `owner`, `statement`, `expired_at` (unquoted `YYYY-MM-DD`), and exact versioned `purls` or narrow `paths` as supported by Trivy. Put the reviewed digest, PR/advisory links, residual risk, and reassessment trigger in `statement`. Propose a 30-day expiry by default, show the exact date, and never renew automatically. Rerun the relevant scan and gate after changes; approval alone does not make CI pass.
 
 Disclose the limits: exceptions are not digest-bound, and unchanged deployments are not necessarily reassessed on every PR. Recording a digest or trigger in prose does not enforce either. Reassess on image, exposure, privilege, or advisory changes; merging never authorizes deployment.
 
