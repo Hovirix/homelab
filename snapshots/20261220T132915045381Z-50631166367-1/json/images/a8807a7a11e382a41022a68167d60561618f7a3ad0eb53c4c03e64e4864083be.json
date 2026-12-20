@@ -1,0 +1,2019 @@
+{
+  "SchemaVersion": 2,
+  "Trivy": {
+    "Version": "0.74.0"
+  },
+  "ReportID": "01a293a4-06d4-77f3-8544-8b0eb01945d6",
+  "CreatedAt": "2026-12-20T13:28:50.132522172Z",
+  "ArtifactID": "sha256:9940a4769563cb28ca5615c18b79323ed67124b85ab46a90151e3e5c4d25c41f",
+  "ArtifactName": "docker.io/victoriametrics/victoria-metrics:v1.158.0@sha256:ba4d76cc1259e3cd11333778b303a9ba3e0929c7d6331888596abb056b31e4af",
+  "ArtifactType": "container_image",
+  "Metadata": {
+    "Size": 37628416,
+    "OS": {
+      "Family": "alpine",
+      "Name": "3.25.0"
+    },
+    "ImageID": "sha256:f5b20e316c5438616c3b3188e3fac1d8a0ef4ef969a88bbfac281e26247e04d3",
+    "DiffIDs": [
+      "sha256:f06a042ab2cdded37f93960b6115f8f9353d0fdb3648c09731744a180e847cd7",
+      "sha256:391224769883be31065f43a3ac71f0038f04f98210ba7f14e1a85565f486da6b",
+      "sha256:5e06f3114adf5df6f842e6030b78dcb16238d8569ec494bcb530dc74dd93ba83"
+    ],
+    "RepoDigests": [
+      "victoriametrics/victoria-metrics@sha256:ba4d76cc1259e3cd11333778b303a9ba3e0929c7d6331888596abb056b31e4af"
+    ],
+    "Reference": "victoriametrics/victoria-metrics@sha256:ba4d76cc1259e3cd11333778b303a9ba3e0929c7d6331888596abb056b31e4af",
+    "ImageConfig": {
+      "architecture": "amd64",
+      "created": "2026-12-04T14:06:26.202159359Z",
+      "history": [
+        {
+          "created": "2026-12-04T01:25:37.117036296Z",
+          "created_by": "ADD alpine-minirootfs-3.25.0-x86_64.tar.gz / # buildkit",
+          "comment": "buildkit.dockerfile.v0"
+        },
+        {
+          "created": "2026-12-04T01:25:37.117036296Z",
+          "created_by": "CMD [\"/bin/sh\"]",
+          "comment": "buildkit.dockerfile.v0",
+          "empty_layer": true
+        },
+        {
+          "created": "2026-12-04T14:06:26.018280089Z",
+          "created_by": "COPY /etc/ssl/certs/ca-certificates.crt /etc/ssl/certs/ca-certificates.crt # buildkit",
+          "comment": "buildkit.dockerfile.v0"
+        },
+        {
+          "created": "2026-12-04T14:06:26.202159359Z",
+          "created_by": "EXPOSE [8428/tcp]",
+          "comment": "buildkit.dockerfile.v0",
+          "empty_layer": true
+        },
+        {
+          "created": "2026-12-04T14:06:26.202159359Z",
+          "created_by": "ENTRYPOINT [\"/victoria-metrics-prod\"]",
+          "comment": "buildkit.dockerfile.v0",
+          "empty_layer": true
+        },
+        {
+          "created": "2026-12-04T14:06:26.202159359Z",
+          "created_by": "ARG TARGETARCH=amd64",
+          "comment": "buildkit.dockerfile.v0",
+          "empty_layer": true
+        },
+        {
+          "created": "2026-12-04T14:06:26.202159359Z",
+          "created_by": "ARG BINARY_SUFFIX=",
+          "comment": "buildkit.dockerfile.v0",
+          "empty_layer": true
+        },
+        {
+          "created": "2026-12-04T14:06:26.202159359Z",
+          "created_by": "COPY victoria-metrics-linux-amd64-prod ./victoria-metrics-prod # buildkit",
+          "comment": "buildkit.dockerfile.v0"
+        }
+      ],
+      "os": "linux",
+      "rootfs": {
+        "type": "layers",
+        "diff_ids": [
+          "sha256:f06a042ab2cdded37f93960b6115f8f9353d0fdb3648c09731744a180e847cd7",
+          "sha256:391224769883be31065f43a3ac71f0038f04f98210ba7f14e1a85565f486da6b",
+          "sha256:5e06f3114adf5df6f842e6030b78dcb16238d8569ec494bcb530dc74dd93ba83"
+        ]
+      },
+      "config": {
+        "Entrypoint": [
+          "/victoria-metrics-prod"
+        ],
+        "Env": [
+          "PATH=/usr/local/sbin:/usr/local/bin:/usr/sbin:/usr/bin:/sbin:/bin"
+        ],
+        "Labels": {
+          "org.opencontainers.image.created": "2026-12-04T14:06:07Z",
+          "org.opencontainers.image.documentation": "https://docs.victoriametrics.com/",
+          "org.opencontainers.image.source": "https://github.com/VictoriaMetrics/VictoriaMetrics",
+          "org.opencontainers.image.title": "victoria-metrics",
+          "org.opencontainers.image.vendor": "VictoriaMetrics",
+          "org.opencontainers.image.version": "v1.158.0"
+        },
+        "WorkingDir": "/",
+        "ExposedPorts": {
+          "8428/tcp": {}
+        }
+      }
+    },
+    "Layers": [
+      {
+        "Size": 8745472,
+        "Digest": "sha256:916b0eb93fdee80c2fba4dbe91e5d1bec47c7d8424a3a15ad7f7526b3032a30b",
+        "DiffID": "sha256:f06a042ab2cdded37f93960b6115f8f9353d0fdb3648c09731744a180e847cd7"
+      },
+      {
+        "Size": 182272,
+        "Digest": "sha256:a14cfa897cbf47c96bf09b7a6a3ec7048955ac0d729cf79b31a7a5a13b6a7f8c",
+        "DiffID": "sha256:391224769883be31065f43a3ac71f0038f04f98210ba7f14e1a85565f486da6b"
+      },
+      {
+        "Size": 28700672,
+        "Digest": "sha256:3ea0a05b4edb3b95a104c99457d853327bc51839c82eae22e57582a6b0aa3cee",
+        "DiffID": "sha256:5e06f3114adf5df6f842e6030b78dcb16238d8569ec494bcb530dc74dd93ba83"
+      }
+    ]
+  },
+  "Results": [
+    {
+      "Target": "docker.io/victoriametrics/victoria-metrics:v1.158.0@sha256:ba4d76cc1259e3cd11333778b303a9ba3e0929c7d6331888596abb056b31e4af (alpine 3.25.0)",
+      "Class": "os-pkgs",
+      "Type": "alpine",
+      "Packages": [
+        {
+          "ID": "alpine-baselayout@3.8.0-r0",
+          "Name": "alpine-baselayout",
+          "Identifier": {
+            "PURL": "pkg:apk/alpine/alpine-baselayout@3.8.0-r0?arch=x86_64\u0026distro=3.25.0",
+            "UID": "387c7dcb8795a2d9"
+          },
+          "Version": "3.8.0-r0",
+          "Arch": "x86_64",
+          "SrcName": "alpine-baselayout",
+          "SrcVersion": "3.8.0-r0",
+          "Licenses": [
+            "GPL-2.0-only"
+          ],
+          "Maintainer": "Natanael Copa \u003cncopa@alpinelinux.org\u003e",
+          "DependsOn": [
+            "alpine-baselayout-data@3.8.0-r0",
+            "busybox-binsh@1.38.0-r9"
+          ],
+          "Layer": {
+            "Digest": "sha256:916b0eb93fdee80c2fba4dbe91e5d1bec47c7d8424a3a15ad7f7526b3032a30b",
+            "DiffID": "sha256:f06a042ab2cdded37f93960b6115f8f9353d0fdb3648c09731744a180e847cd7"
+          },
+          "Digest": "sha1:7f183fb7e1aac01c4738f63a2de014536bbb7cd2",
+          "InstalledFiles": [
+            "etc/motd",
+            "etc/crontabs/root",
+            "etc/modprobe.d/aliases.conf",
+            "etc/modprobe.d/blacklist.conf",
+            "etc/modprobe.d/i386.conf",
+            "etc/profile.d/20locale.sh",
+            "etc/profile.d/README",
+            "etc/profile.d/color_prompt.sh.disabled",
+            "usr/lib/sysctl.d/00-alpine.conf",
+            "var/lock",
+            "var/run",
+            "var/spool/mail",
+            "var/spool/cron/crontabs"
+          ],
+          "AnalyzedBy": "apk"
+        },
+        {
+          "ID": "alpine-baselayout-data@3.8.0-r0",
+          "Name": "alpine-baselayout-data",
+          "Identifier": {
+            "PURL": "pkg:apk/alpine/alpine-baselayout-data@3.8.0-r0?arch=x86_64\u0026distro=3.25.0",
+            "UID": "f4d3c6d575b41211"
+          },
+          "Version": "3.8.0-r0",
+          "Arch": "x86_64",
+          "SrcName": "alpine-baselayout",
+          "SrcVersion": "3.8.0-r0",
+          "Licenses": [
+            "GPL-2.0-only"
+          ],
+          "Maintainer": "Natanael Copa \u003cncopa@alpinelinux.org\u003e",
+          "Layer": {
+            "Digest": "sha256:916b0eb93fdee80c2fba4dbe91e5d1bec47c7d8424a3a15ad7f7526b3032a30b",
+            "DiffID": "sha256:f06a042ab2cdded37f93960b6115f8f9353d0fdb3648c09731744a180e847cd7"
+          },
+          "Digest": "sha1:83e56390c6f4cc5b6dedbe3f5b3692a251f7adda",
+          "InstalledFiles": [
+            "etc/fstab",
+            "etc/group",
+            "etc/hostname",
+            "etc/hosts",
+            "etc/inittab",
+            "etc/modules",
+            "etc/mtab",
+            "etc/nsswitch.conf",
+            "etc/passwd",
+            "etc/profile",
+            "etc/protocols",
+            "etc/services",
+            "etc/shadow",
+            "etc/shells",
+            "etc/sysctl.conf"
+          ],
+          "AnalyzedBy": "apk"
+        },
+        {
+          "ID": "alpine-keys@2.6-r0",
+          "Name": "alpine-keys",
+          "Identifier": {
+            "PURL": "pkg:apk/alpine/alpine-keys@2.6-r0?arch=x86_64\u0026distro=3.25.0",
+            "UID": "60ae758845534de4"
+          },
+          "Version": "2.6-r0",
+          "Arch": "x86_64",
+          "SrcName": "alpine-keys",
+          "SrcVersion": "2.6-r0",
+          "Licenses": [
+            "MIT"
+          ],
+          "Maintainer": "Natanael Copa \u003cncopa@alpinelinux.org\u003e",
+          "Layer": {
+            "Digest": "sha256:916b0eb93fdee80c2fba4dbe91e5d1bec47c7d8424a3a15ad7f7526b3032a30b",
+            "DiffID": "sha256:f06a042ab2cdded37f93960b6115f8f9353d0fdb3648c09731744a180e847cd7"
+          },
+          "Digest": "sha1:d6cf606cb7edc22858bf360411a2010b88d76de6",
+          "InstalledFiles": [
+            "etc/apk/keys/alpine-devel@lists.alpinelinux.org-4a6a0840.rsa.pub",
+            "etc/apk/keys/alpine-devel@lists.alpinelinux.org-5261cecb.rsa.pub",
+            "etc/apk/keys/alpine-devel@lists.alpinelinux.org-6165ee59.rsa.pub",
+            "usr/share/apk/keys/alpine-devel@lists.alpinelinux.org-4a6a0840.rsa.pub",
+            "usr/share/apk/keys/alpine-devel@lists.alpinelinux.org-5243ef4b.rsa.pub",
+            "usr/share/apk/keys/alpine-devel@lists.alpinelinux.org-524d27bb.rsa.pub",
+            "usr/share/apk/keys/alpine-devel@lists.alpinelinux.org-5261cecb.rsa.pub",
+            "usr/share/apk/keys/alpine-devel@lists.alpinelinux.org-58199dcc.rsa.pub",
+            "usr/share/apk/keys/alpine-devel@lists.alpinelinux.org-58cbb476.rsa.pub",
+            "usr/share/apk/keys/alpine-devel@lists.alpinelinux.org-58e4f17d.rsa.pub",
+            "usr/share/apk/keys/alpine-devel@lists.alpinelinux.org-5e69ca50.rsa.pub",
+            "usr/share/apk/keys/alpine-devel@lists.alpinelinux.org-60ac2099.rsa.pub",
+            "usr/share/apk/keys/alpine-devel@lists.alpinelinux.org-6165ee59.rsa.pub",
+            "usr/share/apk/keys/alpine-devel@lists.alpinelinux.org-61666e3f.rsa.pub",
+            "usr/share/apk/keys/alpine-devel@lists.alpinelinux.org-616a9724.rsa.pub",
+            "usr/share/apk/keys/alpine-devel@lists.alpinelinux.org-616abc23.rsa.pub",
+            "usr/share/apk/keys/alpine-devel@lists.alpinelinux.org-616ac3bc.rsa.pub",
+            "usr/share/apk/keys/alpine-devel@lists.alpinelinux.org-616adfeb.rsa.pub",
+            "usr/share/apk/keys/alpine-devel@lists.alpinelinux.org-616ae350.rsa.pub",
+            "usr/share/apk/keys/alpine-devel@lists.alpinelinux.org-616db30d.rsa.pub",
+            "usr/share/apk/keys/alpine-devel@lists.alpinelinux.org-66ba20fe.rsa.pub",
+            "usr/share/apk/keys/aarch64/alpine-devel@lists.alpinelinux.org-58199dcc.rsa.pub",
+            "usr/share/apk/keys/aarch64/alpine-devel@lists.alpinelinux.org-616ae350.rsa.pub",
+            "usr/share/apk/keys/armhf/alpine-devel@lists.alpinelinux.org-524d27bb.rsa.pub",
+            "usr/share/apk/keys/armhf/alpine-devel@lists.alpinelinux.org-616a9724.rsa.pub",
+            "usr/share/apk/keys/armv7/alpine-devel@lists.alpinelinux.org-524d27bb.rsa.pub",
+            "usr/share/apk/keys/armv7/alpine-devel@lists.alpinelinux.org-616adfeb.rsa.pub",
+            "usr/share/apk/keys/loongarch64/alpine-devel@lists.alpinelinux.org-66ba20fe.rsa.pub",
+            "usr/share/apk/keys/mips64/alpine-devel@lists.alpinelinux.org-5e69ca50.rsa.pub",
+            "usr/share/apk/keys/ppc64le/alpine-devel@lists.alpinelinux.org-58cbb476.rsa.pub",
+            "usr/share/apk/keys/ppc64le/alpine-devel@lists.alpinelinux.org-616abc23.rsa.pub",
+            "usr/share/apk/keys/riscv64/alpine-devel@lists.alpinelinux.org-60ac2099.rsa.pub",
+            "usr/share/apk/keys/riscv64/alpine-devel@lists.alpinelinux.org-616db30d.rsa.pub",
+            "usr/share/apk/keys/s390x/alpine-devel@lists.alpinelinux.org-58e4f17d.rsa.pub",
+            "usr/share/apk/keys/s390x/alpine-devel@lists.alpinelinux.org-616ac3bc.rsa.pub",
+            "usr/share/apk/keys/x86/alpine-devel@lists.alpinelinux.org-4a6a0840.rsa.pub",
+            "usr/share/apk/keys/x86/alpine-devel@lists.alpinelinux.org-5243ef4b.rsa.pub",
+            "usr/share/apk/keys/x86/alpine-devel@lists.alpinelinux.org-61666e3f.rsa.pub",
+            "usr/share/apk/keys/x86_64/alpine-devel@lists.alpinelinux.org-4a6a0840.rsa.pub",
+            "usr/share/apk/keys/x86_64/alpine-devel@lists.alpinelinux.org-5261cecb.rsa.pub",
+            "usr/share/apk/keys/x86_64/alpine-devel@lists.alpinelinux.org-6165ee59.rsa.pub"
+          ],
+          "AnalyzedBy": "apk"
+        },
+        {
+          "ID": "alpine-release@3.25.0-r0",
+          "Name": "alpine-release",
+          "Identifier": {
+            "PURL": "pkg:apk/alpine/alpine-release@3.25.0-r0?arch=x86_64\u0026distro=3.25.0",
+            "UID": "c59103aa3738c11"
+          },
+          "Version": "3.25.0-r0",
+          "Arch": "x86_64",
+          "SrcName": "alpine-base",
+          "SrcVersion": "3.25.0-r0",
+          "Licenses": [
+            "MIT"
+          ],
+          "Maintainer": "Natanael Copa \u003cncopa@alpinelinux.org\u003e",
+          "DependsOn": [
+            "alpine-keys@2.6-r0"
+          ],
+          "Layer": {
+            "Digest": "sha256:916b0eb93fdee80c2fba4dbe91e5d1bec47c7d8424a3a15ad7f7526b3032a30b",
+            "DiffID": "sha256:f06a042ab2cdded37f93960b6115f8f9353d0fdb3648c09731744a180e847cd7"
+          },
+          "Digest": "sha1:93c323f7eba6624740bf44e05e1ad306d414599c",
+          "InstalledFiles": [
+            "etc/alpine-release",
+            "etc/issue",
+            "etc/os-release",
+            "etc/secfixes.d/alpine",
+            "usr/lib/os-release"
+          ],
+          "AnalyzedBy": "apk"
+        },
+        {
+          "ID": "apk-tools@3.0.11-r0",
+          "Name": "apk-tools",
+          "Identifier": {
+            "PURL": "pkg:apk/alpine/apk-tools@3.0.11-r0?arch=x86_64\u0026distro=3.25.0",
+            "UID": "328ef2e5c7eeed3d"
+          },
+          "Version": "3.0.11-r0",
+          "Arch": "x86_64",
+          "SrcName": "apk-tools",
+          "SrcVersion": "3.0.11-r0",
+          "Licenses": [
+            "GPL-2.0-only"
+          ],
+          "Maintainer": "Natanael Copa \u003cncopa@alpinelinux.org\u003e",
+          "DependsOn": [
+            "ca-certificates-bundle@20261020-r0",
+            "libapk@3.0.11-r0",
+            "libcrypto3@3.5.10-r0",
+            "musl@1.2.6-r7",
+            "zlib@1.4-r0"
+          ],
+          "Layer": {
+            "Digest": "sha256:916b0eb93fdee80c2fba4dbe91e5d1bec47c7d8424a3a15ad7f7526b3032a30b",
+            "DiffID": "sha256:f06a042ab2cdded37f93960b6115f8f9353d0fdb3648c09731744a180e847cd7"
+          },
+          "Digest": "sha1:49ec467c65a78909f782dfcc0af1d75d9efe921a",
+          "InstalledFiles": [
+            "sbin/apk"
+          ],
+          "AnalyzedBy": "apk"
+        },
+        {
+          "ID": "busybox@1.38.0-r9",
+          "Name": "busybox",
+          "Identifier": {
+            "PURL": "pkg:apk/alpine/busybox@1.38.0-r9?arch=x86_64\u0026distro=3.25.0",
+            "UID": "e8b159dd975f6562"
+          },
+          "Version": "1.38.0-r9",
+          "Arch": "x86_64",
+          "SrcName": "busybox",
+          "SrcVersion": "1.38.0-r9",
+          "Licenses": [
+            "GPL-2.0-only"
+          ],
+          "Maintainer": "Sören Tempel \u003csoeren+alpine@soeren-tempel.net\u003e",
+          "DependsOn": [
+            "musl@1.2.6-r7"
+          ],
+          "Layer": {
+            "Digest": "sha256:916b0eb93fdee80c2fba4dbe91e5d1bec47c7d8424a3a15ad7f7526b3032a30b",
+            "DiffID": "sha256:f06a042ab2cdded37f93960b6115f8f9353d0fdb3648c09731744a180e847cd7"
+          },
+          "Digest": "sha1:071cc2f73a3806b39164a0ec20cc0143a2c71570",
+          "InstalledFiles": [
+            "bin/busybox",
+            "etc/securetty",
+            "etc/busybox-paths.d/busybox",
+            "etc/logrotate.d/acpid",
+            "etc/network/if-up.d/dad",
+            "etc/udhcpc/udhcpc.conf",
+            "usr/share/udhcpc/default.script"
+          ],
+          "AnalyzedBy": "apk"
+        },
+        {
+          "ID": "busybox-binsh@1.38.0-r9",
+          "Name": "busybox-binsh",
+          "Identifier": {
+            "PURL": "pkg:apk/alpine/busybox-binsh@1.38.0-r9?arch=x86_64\u0026distro=3.25.0",
+            "UID": "9820624736b7ef8c"
+          },
+          "Version": "1.38.0-r9",
+          "Arch": "x86_64",
+          "SrcName": "busybox",
+          "SrcVersion": "1.38.0-r9",
+          "Licenses": [
+            "GPL-2.0-only"
+          ],
+          "Maintainer": "Sören Tempel \u003csoeren+alpine@soeren-tempel.net\u003e",
+          "DependsOn": [
+            "busybox@1.38.0-r9"
+          ],
+          "Layer": {
+            "Digest": "sha256:916b0eb93fdee80c2fba4dbe91e5d1bec47c7d8424a3a15ad7f7526b3032a30b",
+            "DiffID": "sha256:f06a042ab2cdded37f93960b6115f8f9353d0fdb3648c09731744a180e847cd7"
+          },
+          "Digest": "sha1:4521e08428d375636b2152f5084285521928db0b",
+          "InstalledFiles": [
+            "bin/sh"
+          ],
+          "AnalyzedBy": "apk"
+        },
+        {
+          "ID": "ca-certificates-bundle@20261020-r0",
+          "Name": "ca-certificates-bundle",
+          "Identifier": {
+            "PURL": "pkg:apk/alpine/ca-certificates-bundle@20261020-r0?arch=x86_64\u0026distro=3.25.0",
+            "UID": "878ec1b33bf94025"
+          },
+          "Version": "20261020-r0",
+          "Arch": "x86_64",
+          "SrcName": "ca-certificates",
+          "SrcVersion": "20261020-r0",
+          "Licenses": [
+            "MPL-2.0",
+            "MIT"
+          ],
+          "Maintainer": "Natanael Copa \u003cncopa@alpinelinux.org\u003e",
+          "Layer": {
+            "Digest": "sha256:916b0eb93fdee80c2fba4dbe91e5d1bec47c7d8424a3a15ad7f7526b3032a30b",
+            "DiffID": "sha256:f06a042ab2cdded37f93960b6115f8f9353d0fdb3648c09731744a180e847cd7"
+          },
+          "Digest": "sha1:68129f34d877aef92a1a492c76cc8b5d0d71eef4",
+          "InstalledFiles": [
+            "etc/ssl/cert.pem",
+            "etc/ssl/certs/ca-certificates.crt",
+            "etc/ssl1.1/cert.pem",
+            "etc/ssl1.1/certs"
+          ],
+          "AnalyzedBy": "apk"
+        },
+        {
+          "ID": "libapk@3.0.11-r0",
+          "Name": "libapk",
+          "Identifier": {
+            "PURL": "pkg:apk/alpine/libapk@3.0.11-r0?arch=x86_64\u0026distro=3.25.0",
+            "UID": "60d349df58b3d26f"
+          },
+          "Version": "3.0.11-r0",
+          "Arch": "x86_64",
+          "SrcName": "apk-tools",
+          "SrcVersion": "3.0.11-r0",
+          "Licenses": [
+            "GPL-2.0-only"
+          ],
+          "Maintainer": "Natanael Copa \u003cncopa@alpinelinux.org\u003e",
+          "DependsOn": [
+            "libcrypto3@3.5.10-r0",
+            "libssl3@3.5.10-r0",
+            "musl@1.2.6-r7",
+            "zlib@1.4-r0"
+          ],
+          "Layer": {
+            "Digest": "sha256:916b0eb93fdee80c2fba4dbe91e5d1bec47c7d8424a3a15ad7f7526b3032a30b",
+            "DiffID": "sha256:f06a042ab2cdded37f93960b6115f8f9353d0fdb3648c09731744a180e847cd7"
+          },
+          "Digest": "sha1:f74fe56c4e9ab6a73e0f64eea7b62682e1315b12",
+          "InstalledFiles": [
+            "usr/lib/libapk.so.3.0.0"
+          ],
+          "AnalyzedBy": "apk"
+        },
+        {
+          "ID": "libcrypto3@3.5.10-r0",
+          "Name": "libcrypto3",
+          "Identifier": {
+            "PURL": "pkg:apk/alpine/libcrypto3@3.5.10-r0?arch=x86_64\u0026distro=3.25.0",
+            "UID": "5dff0c598b069eab"
+          },
+          "Version": "3.5.10-r0",
+          "Arch": "x86_64",
+          "SrcName": "openssl",
+          "SrcVersion": "3.5.10-r0",
+          "Licenses": [
+            "Apache-2.0"
+          ],
+          "Maintainer": "Natanael Copa \u003cncopa@alpinelinux.org\u003e",
+          "DependsOn": [
+            "musl@1.2.6-r7"
+          ],
+          "Layer": {
+            "Digest": "sha256:916b0eb93fdee80c2fba4dbe91e5d1bec47c7d8424a3a15ad7f7526b3032a30b",
+            "DiffID": "sha256:f06a042ab2cdded37f93960b6115f8f9353d0fdb3648c09731744a180e847cd7"
+          },
+          "Digest": "sha1:465f072d9edb2ea7b37966fa9b9fd59e444bf728",
+          "InstalledFiles": [
+            "etc/ssl/ct_log_list.cnf",
+            "etc/ssl/ct_log_list.cnf.dist",
+            "etc/ssl/openssl.cnf",
+            "etc/ssl/openssl.cnf.dist",
+            "usr/lib/libcrypto.so.3",
+            "usr/lib/engines-3/afalg.so",
+            "usr/lib/engines-3/capi.so",
+            "usr/lib/engines-3/loader_attic.so",
+            "usr/lib/engines-3/padlock.so",
+            "usr/lib/ossl-modules/legacy.so"
+          ],
+          "AnalyzedBy": "apk"
+        },
+        {
+          "ID": "libssl3@3.5.10-r0",
+          "Name": "libssl3",
+          "Identifier": {
+            "PURL": "pkg:apk/alpine/libssl3@3.5.10-r0?arch=x86_64\u0026distro=3.25.0",
+            "UID": "ead267667743fd1d"
+          },
+          "Version": "3.5.10-r0",
+          "Arch": "x86_64",
+          "SrcName": "openssl",
+          "SrcVersion": "3.5.10-r0",
+          "Licenses": [
+            "Apache-2.0"
+          ],
+          "Maintainer": "Natanael Copa \u003cncopa@alpinelinux.org\u003e",
+          "DependsOn": [
+            "libcrypto3@3.5.10-r0",
+            "musl@1.2.6-r7"
+          ],
+          "Layer": {
+            "Digest": "sha256:916b0eb93fdee80c2fba4dbe91e5d1bec47c7d8424a3a15ad7f7526b3032a30b",
+            "DiffID": "sha256:f06a042ab2cdded37f93960b6115f8f9353d0fdb3648c09731744a180e847cd7"
+          },
+          "Digest": "sha1:c22e9ef50da3c23ca3f7e32a25adf43b6ac7b4ef",
+          "InstalledFiles": [
+            "usr/lib/libssl.so.3"
+          ],
+          "AnalyzedBy": "apk"
+        },
+        {
+          "ID": "musl@1.2.6-r7",
+          "Name": "musl",
+          "Identifier": {
+            "PURL": "pkg:apk/alpine/musl@1.2.6-r7?arch=x86_64\u0026distro=3.25.0",
+            "UID": "482ab295fcdbd5d7"
+          },
+          "Version": "1.2.6-r7",
+          "Arch": "x86_64",
+          "SrcName": "musl",
+          "SrcVersion": "1.2.6-r7",
+          "Licenses": [
+            "MIT"
+          ],
+          "Maintainer": "Natanael Copa \u003cncopa@alpinelinux.org\u003e",
+          "Layer": {
+            "Digest": "sha256:916b0eb93fdee80c2fba4dbe91e5d1bec47c7d8424a3a15ad7f7526b3032a30b",
+            "DiffID": "sha256:f06a042ab2cdded37f93960b6115f8f9353d0fdb3648c09731744a180e847cd7"
+          },
+          "Digest": "sha1:54f2e126512cd7a825b773d5c2c9fc02665bd4e2",
+          "InstalledFiles": [
+            "lib/ld-musl-x86_64.so.1",
+            "lib/libc.musl-x86_64.so.1"
+          ],
+          "AnalyzedBy": "apk"
+        },
+        {
+          "ID": "musl-utils@1.2.6-r7",
+          "Name": "musl-utils",
+          "Identifier": {
+            "PURL": "pkg:apk/alpine/musl-utils@1.2.6-r7?arch=x86_64\u0026distro=3.25.0",
+            "UID": "d001f8a8df02b59"
+          },
+          "Version": "1.2.6-r7",
+          "Arch": "x86_64",
+          "SrcName": "musl",
+          "SrcVersion": "1.2.6-r7",
+          "Licenses": [
+            "MIT",
+            "BSD-2-Clause",
+            "GPL-2.0-or-later"
+          ],
+          "Maintainer": "Natanael Copa \u003cncopa@alpinelinux.org\u003e",
+          "DependsOn": [
+            "musl@1.2.6-r7",
+            "scanelf@1.3.11-r0"
+          ],
+          "Layer": {
+            "Digest": "sha256:916b0eb93fdee80c2fba4dbe91e5d1bec47c7d8424a3a15ad7f7526b3032a30b",
+            "DiffID": "sha256:f06a042ab2cdded37f93960b6115f8f9353d0fdb3648c09731744a180e847cd7"
+          },
+          "Digest": "sha1:3ea034ccf2c33a9112c460c7dbf56e8c4b42071e",
+          "InstalledFiles": [
+            "sbin/ldconfig",
+            "usr/bin/getconf",
+            "usr/bin/getent",
+            "usr/bin/iconv",
+            "usr/bin/ldd"
+          ],
+          "AnalyzedBy": "apk"
+        },
+        {
+          "ID": "scanelf@1.3.11-r0",
+          "Name": "scanelf",
+          "Identifier": {
+            "PURL": "pkg:apk/alpine/scanelf@1.3.11-r0?arch=x86_64\u0026distro=3.25.0",
+            "UID": "82516a0e507f3a6f"
+          },
+          "Version": "1.3.11-r0",
+          "Arch": "x86_64",
+          "SrcName": "pax-utils",
+          "SrcVersion": "1.3.11-r0",
+          "Licenses": [
+            "GPL-2.0-only"
+          ],
+          "Maintainer": "Natanael Copa \u003cncopa@alpinelinux.org\u003e",
+          "DependsOn": [
+            "musl@1.2.6-r7"
+          ],
+          "Layer": {
+            "Digest": "sha256:916b0eb93fdee80c2fba4dbe91e5d1bec47c7d8424a3a15ad7f7526b3032a30b",
+            "DiffID": "sha256:f06a042ab2cdded37f93960b6115f8f9353d0fdb3648c09731744a180e847cd7"
+          },
+          "Digest": "sha1:b61eb30bd4209faea2ce0dd02b42f27c01c10e76",
+          "InstalledFiles": [
+            "usr/bin/scanelf"
+          ],
+          "AnalyzedBy": "apk"
+        },
+        {
+          "ID": "ssl_client@1.38.0-r9",
+          "Name": "ssl_client",
+          "Identifier": {
+            "PURL": "pkg:apk/alpine/ssl_client@1.38.0-r9?arch=x86_64\u0026distro=3.25.0",
+            "UID": "d8cdab734f446d92"
+          },
+          "Version": "1.38.0-r9",
+          "Arch": "x86_64",
+          "SrcName": "busybox",
+          "SrcVersion": "1.38.0-r9",
+          "Licenses": [
+            "GPL-2.0-only"
+          ],
+          "Maintainer": "Sören Tempel \u003csoeren+alpine@soeren-tempel.net\u003e",
+          "DependsOn": [
+            "libcrypto3@3.5.10-r0",
+            "libssl3@3.5.10-r0",
+            "musl@1.2.6-r7"
+          ],
+          "Layer": {
+            "Digest": "sha256:916b0eb93fdee80c2fba4dbe91e5d1bec47c7d8424a3a15ad7f7526b3032a30b",
+            "DiffID": "sha256:f06a042ab2cdded37f93960b6115f8f9353d0fdb3648c09731744a180e847cd7"
+          },
+          "Digest": "sha1:6c74b2455e5effb43542644fb78a1269f38d39d9",
+          "InstalledFiles": [
+            "usr/bin/ssl_client"
+          ],
+          "AnalyzedBy": "apk"
+        },
+        {
+          "ID": "zlib@1.4-r0",
+          "Name": "zlib",
+          "Identifier": {
+            "PURL": "pkg:apk/alpine/zlib@1.4-r0?arch=x86_64\u0026distro=3.25.0",
+            "UID": "8c421ff14ef2d1aa"
+          },
+          "Version": "1.4-r0",
+          "Arch": "x86_64",
+          "SrcName": "zlib",
+          "SrcVersion": "1.4-r0",
+          "Licenses": [
+            "Zlib"
+          ],
+          "Maintainer": "Natanael Copa \u003cncopa@alpinelinux.org\u003e",
+          "DependsOn": [
+            "musl@1.2.6-r7"
+          ],
+          "Layer": {
+            "Digest": "sha256:916b0eb93fdee80c2fba4dbe91e5d1bec47c7d8424a3a15ad7f7526b3032a30b",
+            "DiffID": "sha256:f06a042ab2cdded37f93960b6115f8f9353d0fdb3648c09731744a180e847cd7"
+          },
+          "Digest": "sha1:a831b62540dab4546b2d6b33571dec53ea37f10a",
+          "InstalledFiles": [
+            "usr/lib/libz.so.1",
+            "usr/lib/libz.so.1.4"
+          ],
+          "AnalyzedBy": "apk"
+        }
+      ],
+      "Vulnerabilities": [
+        {
+          "VulnerabilityID": "CVE-2026-124747",
+          "PkgID": "busybox@1.38.0-r9",
+          "PkgName": "busybox",
+          "PkgIdentifier": {
+            "PURL": "pkg:apk/alpine/busybox@1.38.0-r9?arch=x86_64\u0026distro=3.25.0",
+            "UID": "e8b159dd975f6562"
+          },
+          "InstalledVersion": "1.38.0-r9",
+          "FixedVersion": "1.38.0-r12",
+          "Status": "fixed",
+          "Layer": {
+            "Digest": "sha256:916b0eb93fdee80c2fba4dbe91e5d1bec47c7d8424a3a15ad7f7526b3032a30b",
+            "DiffID": "sha256:f06a042ab2cdded37f93960b6115f8f9353d0fdb3648c09731744a180e847cd7"
+          },
+          "PrimaryURL": "https://avd.aquasec.com/nvd/cve-2026-124747",
+          "DataSource": {
+            "ID": "alpine",
+            "Name": "Alpine Secdb",
+            "URL": "https://secdb.alpinelinux.org/"
+          },
+          "Fingerprint": "sha256:c9ed60dd1bd012a69ca6ba87ece7672ccde39c7e4ee49f18e286bdfe61508b96",
+          "Title": "busybox: Heap buffer overflow in wget FTP resume when the resume offset exceeds the reported file size",
+          "Description": "A flaw was found in BusyBox. When resuming a download over File Transfer Protocol (FTP), the wget utility fails to verify that the resume offset does not exceed the file size reported by the server, resulting in an integer calculation error. A malicious FTP server or an on-path network attacker can exploit this issue by returning crafted file size metadata, triggering a heap-based buffer overflow with attacker-controlled data. Successful exploitation may allow an attacker to execute arbitrary code or crash the application, resulting in a denial of service (DoS).",
+          "Severity": "HIGH",
+          "CweIDs": [
+            "CWE-787"
+          ],
+          "VendorSeverity": {
+            "redhat": 3,
+            "ubuntu": 2
+          },
+          "CVSS": {
+            "redhat": {
+              "V3Vector": "CVSS:3.1/AV:N/AC:H/PR:N/UI:R/S:U/C:H/I:H/A:H",
+              "V3Score": 7.5
+            }
+          },
+          "References": [
+            "https://access.redhat.com/security/cve/CVE-2026-124747",
+            "https://bugzilla.redhat.com/show_bug.cgi?id=2569520",
+            "https://nvd.nist.gov/vuln/detail/CVE-2026-124747",
+            "https://www.cve.org/CVERecord?id=CVE-2026-124747"
+          ],
+          "PublishedDate": "2026-11-10T13:18:22.343Z",
+          "LastModifiedDate": "2026-11-14T03:17:23.86Z"
+        },
+        {
+          "VulnerabilityID": "CVE-2026-38753",
+          "PkgID": "busybox@1.38.0-r9",
+          "PkgName": "busybox",
+          "PkgIdentifier": {
+            "PURL": "pkg:apk/alpine/busybox@1.38.0-r9?arch=x86_64\u0026distro=3.25.0",
+            "UID": "e8b159dd975f6562"
+          },
+          "InstalledVersion": "1.38.0-r9",
+          "FixedVersion": "1.38.0-r10",
+          "Status": "fixed",
+          "Layer": {
+            "Digest": "sha256:916b0eb93fdee80c2fba4dbe91e5d1bec47c7d8424a3a15ad7f7526b3032a30b",
+            "DiffID": "sha256:f06a042ab2cdded37f93960b6115f8f9353d0fdb3648c09731744a180e847cd7"
+          },
+          "PrimaryURL": "https://avd.aquasec.com/nvd/cve-2026-38753",
+          "DataSource": {
+            "ID": "alpine",
+            "Name": "Alpine Secdb",
+            "URL": "https://secdb.alpinelinux.org/"
+          },
+          "Fingerprint": "sha256:a8457d020292f92aa5740b3fd69dcae04236f4fb920cf59d5e6ce75ba564dd28",
+          "Title": "busybox: Busybox: Denial of Service via crafted AWK script in awk_sub() function",
+          "Description": "A use-after-free in the awk_sub() function (editors/awk.c) of Busybox v1.38.0 allows attackers to cause a Denial of Service (DoS) via supplying a crafted AWK script.",
+          "Severity": "MEDIUM",
+          "CweIDs": [
+            "CWE-416"
+          ],
+          "VendorSeverity": {
+            "azure": 2,
+            "redhat": 2,
+            "ubuntu": 2
+          },
+          "CVSS": {
+            "redhat": {
+              "V3Vector": "CVSS:3.1/AV:N/AC:L/PR:N/UI:N/S:U/C:N/I:N/A:H",
+              "V3Score": 7.5
+            }
+          },
+          "References": [
+            "http://busybox.com",
+            "https://access.redhat.com/security/cve/CVE-2026-38753",
+            "https://busybox.net",
+            "https://lists.busybox.net/pipermail/busybox/2026-June/092352.html",
+            "https://nvd.nist.gov/vuln/detail/CVE-2026-38753",
+            "https://www.cve.org/CVERecord?id=CVE-2026-38753"
+          ],
+          "PublishedDate": "2026-07-15T21:16:36.677Z",
+          "LastModifiedDate": "2026-07-20T16:16:58.763Z"
+        },
+        {
+          "VulnerabilityID": "CVE-2026-38755",
+          "PkgID": "busybox@1.38.0-r9",
+          "PkgName": "busybox",
+          "PkgIdentifier": {
+            "PURL": "pkg:apk/alpine/busybox@1.38.0-r9?arch=x86_64\u0026distro=3.25.0",
+            "UID": "e8b159dd975f6562"
+          },
+          "InstalledVersion": "1.38.0-r9",
+          "FixedVersion": "1.38.0-r13",
+          "Status": "fixed",
+          "Layer": {
+            "Digest": "sha256:916b0eb93fdee80c2fba4dbe91e5d1bec47c7d8424a3a15ad7f7526b3032a30b",
+            "DiffID": "sha256:f06a042ab2cdded37f93960b6115f8f9353d0fdb3648c09731744a180e847cd7"
+          },
+          "PrimaryURL": "https://avd.aquasec.com/nvd/cve-2026-38755",
+          "DataSource": {
+            "ID": "alpine",
+            "Name": "Alpine Secdb",
+            "URL": "https://secdb.alpinelinux.org/"
+          },
+          "Fingerprint": "sha256:ff9eb2ec1329f4c643c77eae0bc160c4e7eb532775da5d93c13e8fbc66f54b15",
+          "Title": "busybox: Busybox: Denial of Service via heap overflow in evalcommand() function",
+          "Description": "A heap overflow in the evalcommand() function (shell/ash.c) of Busybox v1.38.0 allows attackers to cause a Denial of Service (DoS) via supplying a crafted input.",
+          "Severity": "MEDIUM",
+          "CweIDs": [
+            "CWE-674",
+            "CWE-122"
+          ],
+          "VendorSeverity": {
+            "azure": 3,
+            "redhat": 2,
+            "ubuntu": 2
+          },
+          "CVSS": {
+            "redhat": {
+              "V3Vector": "CVSS:3.1/AV:L/AC:L/PR:L/UI:N/S:U/C:N/I:N/A:H",
+              "V3Score": 5.5
+            }
+          },
+          "References": [
+            "https://access.redhat.com/security/cve/CVE-2026-38755",
+            "https://busybox.com",
+            "https://busybox.net",
+            "https://lists.busybox.net/pipermail/busybox/2026-June/092354.html",
+            "https://nvd.nist.gov/vuln/detail/CVE-2026-38755",
+            "https://www.cve.org/CVERecord?id=CVE-2026-38755"
+          ],
+          "PublishedDate": "2026-07-15T22:16:47.34Z",
+          "LastModifiedDate": "2026-07-20T16:16:59.113Z"
+        },
+        {
+          "VulnerabilityID": "CVE-2025-60876",
+          "PkgID": "busybox@1.38.0-r9",
+          "PkgName": "busybox",
+          "PkgIdentifier": {
+            "PURL": "pkg:apk/alpine/busybox@1.38.0-r9?arch=x86_64\u0026distro=3.25.0",
+            "UID": "e8b159dd975f6562"
+          },
+          "InstalledVersion": "1.38.0-r9",
+          "FixedVersion": "1.38.0-r11",
+          "Status": "fixed",
+          "Layer": {
+            "Digest": "sha256:916b0eb93fdee80c2fba4dbe91e5d1bec47c7d8424a3a15ad7f7526b3032a30b",
+            "DiffID": "sha256:f06a042ab2cdded37f93960b6115f8f9353d0fdb3648c09731744a180e847cd7"
+          },
+          "PrimaryURL": "https://avd.aquasec.com/nvd/cve-2025-60876",
+          "DataSource": {
+            "ID": "alpine",
+            "Name": "Alpine Secdb",
+            "URL": "https://secdb.alpinelinux.org/"
+          },
+          "Fingerprint": "sha256:5820909e5ac0b56af4aef44f00ed0e59285b82dfb8fbebff948f07ab85316285",
+          "Title": "busybox: BusyBox wget: HTTP request-target allows header injection",
+          "Description": "BusyBox wget thru 1.3.7 accepted raw CR (0x0D)/LF (0x0A) and other C0 control bytes in the HTTP request-target (path/query), allowing the request line to be split and attacker-controlled headers to be injected. To preserve the HTTP/1.1 request-line shape METHOD SP request-target SP HTTP/1.1, a raw space (0x20) in the request-target must also be rejected (clients should use %20).",
+          "Severity": "LOW",
+          "CweIDs": [
+            "CWE-284"
+          ],
+          "VendorSeverity": {
+            "redhat": 1,
+            "ubuntu": 2
+          },
+          "CVSS": {
+            "redhat": {
+              "V3Vector": "CVSS:3.1/AV:N/AC:L/PR:N/UI:R/S:U/C:L/I:L/A:N",
+              "V3Score": 5.4
+            }
+          },
+          "References": [
+            "https://access.redhat.com/security/cve/CVE-2025-60876",
+            "https://cert-portal.siemens.com/productcert/html/ssa-253495.html",
+            "https://gist.github.com/subyumatest/41554af6a72aedaacaec026adc311092",
+            "https://lists.busybox.net/pipermail/busybox/2025-November/091817.html",
+            "https://lists.busybox.net/pipermail/busybox/2025-November/091818.html",
+            "https://lists.busybox.net/pipermail/busybox/attachments/20250823/ccdc96ef/attachment-0001.htm",
+            "https://lists.busybox.net/pipermail/busybox/attachments/20250828/e7f90492/attachment.htm",
+            "https://nvd.nist.gov/vuln/detail/CVE-2025-60876",
+            "https://www.cve.org/CVERecord?id=CVE-2025-60876"
+          ],
+          "PublishedDate": "2025-11-10T20:15:48.683Z",
+          "LastModifiedDate": "2026-06-17T09:50:10.33Z"
+        },
+        {
+          "VulnerabilityID": "CVE-2026-124747",
+          "PkgID": "busybox-binsh@1.38.0-r9",
+          "PkgName": "busybox-binsh",
+          "PkgIdentifier": {
+            "PURL": "pkg:apk/alpine/busybox-binsh@1.38.0-r9?arch=x86_64\u0026distro=3.25.0",
+            "UID": "9820624736b7ef8c"
+          },
+          "InstalledVersion": "1.38.0-r9",
+          "FixedVersion": "1.38.0-r12",
+          "Status": "fixed",
+          "Layer": {
+            "Digest": "sha256:916b0eb93fdee80c2fba4dbe91e5d1bec47c7d8424a3a15ad7f7526b3032a30b",
+            "DiffID": "sha256:f06a042ab2cdded37f93960b6115f8f9353d0fdb3648c09731744a180e847cd7"
+          },
+          "PrimaryURL": "https://avd.aquasec.com/nvd/cve-2026-124747",
+          "DataSource": {
+            "ID": "alpine",
+            "Name": "Alpine Secdb",
+            "URL": "https://secdb.alpinelinux.org/"
+          },
+          "Fingerprint": "sha256:a5805bd1396bdf9b2e5c9f531cf692c457cd19da0d8eb5f4328008d8693909ad",
+          "Title": "busybox: Heap buffer overflow in wget FTP resume when the resume offset exceeds the reported file size",
+          "Description": "A flaw was found in BusyBox. When resuming a download over File Transfer Protocol (FTP), the wget utility fails to verify that the resume offset does not exceed the file size reported by the server, resulting in an integer calculation error. A malicious FTP server or an on-path network attacker can exploit this issue by returning crafted file size metadata, triggering a heap-based buffer overflow with attacker-controlled data. Successful exploitation may allow an attacker to execute arbitrary code or crash the application, resulting in a denial of service (DoS).",
+          "Severity": "HIGH",
+          "CweIDs": [
+            "CWE-787"
+          ],
+          "VendorSeverity": {
+            "redhat": 3,
+            "ubuntu": 2
+          },
+          "CVSS": {
+            "redhat": {
+              "V3Vector": "CVSS:3.1/AV:N/AC:H/PR:N/UI:R/S:U/C:H/I:H/A:H",
+              "V3Score": 7.5
+            }
+          },
+          "References": [
+            "https://access.redhat.com/security/cve/CVE-2026-124747",
+            "https://bugzilla.redhat.com/show_bug.cgi?id=2569520",
+            "https://nvd.nist.gov/vuln/detail/CVE-2026-124747",
+            "https://www.cve.org/CVERecord?id=CVE-2026-124747"
+          ],
+          "PublishedDate": "2026-11-10T13:18:22.343Z",
+          "LastModifiedDate": "2026-11-14T03:17:23.86Z"
+        },
+        {
+          "VulnerabilityID": "CVE-2026-38753",
+          "PkgID": "busybox-binsh@1.38.0-r9",
+          "PkgName": "busybox-binsh",
+          "PkgIdentifier": {
+            "PURL": "pkg:apk/alpine/busybox-binsh@1.38.0-r9?arch=x86_64\u0026distro=3.25.0",
+            "UID": "9820624736b7ef8c"
+          },
+          "InstalledVersion": "1.38.0-r9",
+          "FixedVersion": "1.38.0-r10",
+          "Status": "fixed",
+          "Layer": {
+            "Digest": "sha256:916b0eb93fdee80c2fba4dbe91e5d1bec47c7d8424a3a15ad7f7526b3032a30b",
+            "DiffID": "sha256:f06a042ab2cdded37f93960b6115f8f9353d0fdb3648c09731744a180e847cd7"
+          },
+          "PrimaryURL": "https://avd.aquasec.com/nvd/cve-2026-38753",
+          "DataSource": {
+            "ID": "alpine",
+            "Name": "Alpine Secdb",
+            "URL": "https://secdb.alpinelinux.org/"
+          },
+          "Fingerprint": "sha256:33d13c984e9f35147c16e7d657540703f8c65ed801038d244b1fcc7aa6861c3c",
+          "Title": "busybox: Busybox: Denial of Service via crafted AWK script in awk_sub() function",
+          "Description": "A use-after-free in the awk_sub() function (editors/awk.c) of Busybox v1.38.0 allows attackers to cause a Denial of Service (DoS) via supplying a crafted AWK script.",
+          "Severity": "MEDIUM",
+          "CweIDs": [
+            "CWE-416"
+          ],
+          "VendorSeverity": {
+            "azure": 2,
+            "redhat": 2,
+            "ubuntu": 2
+          },
+          "CVSS": {
+            "redhat": {
+              "V3Vector": "CVSS:3.1/AV:N/AC:L/PR:N/UI:N/S:U/C:N/I:N/A:H",
+              "V3Score": 7.5
+            }
+          },
+          "References": [
+            "http://busybox.com",
+            "https://access.redhat.com/security/cve/CVE-2026-38753",
+            "https://busybox.net",
+            "https://lists.busybox.net/pipermail/busybox/2026-June/092352.html",
+            "https://nvd.nist.gov/vuln/detail/CVE-2026-38753",
+            "https://www.cve.org/CVERecord?id=CVE-2026-38753"
+          ],
+          "PublishedDate": "2026-07-15T21:16:36.677Z",
+          "LastModifiedDate": "2026-07-20T16:16:58.763Z"
+        },
+        {
+          "VulnerabilityID": "CVE-2026-38755",
+          "PkgID": "busybox-binsh@1.38.0-r9",
+          "PkgName": "busybox-binsh",
+          "PkgIdentifier": {
+            "PURL": "pkg:apk/alpine/busybox-binsh@1.38.0-r9?arch=x86_64\u0026distro=3.25.0",
+            "UID": "9820624736b7ef8c"
+          },
+          "InstalledVersion": "1.38.0-r9",
+          "FixedVersion": "1.38.0-r13",
+          "Status": "fixed",
+          "Layer": {
+            "Digest": "sha256:916b0eb93fdee80c2fba4dbe91e5d1bec47c7d8424a3a15ad7f7526b3032a30b",
+            "DiffID": "sha256:f06a042ab2cdded37f93960b6115f8f9353d0fdb3648c09731744a180e847cd7"
+          },
+          "PrimaryURL": "https://avd.aquasec.com/nvd/cve-2026-38755",
+          "DataSource": {
+            "ID": "alpine",
+            "Name": "Alpine Secdb",
+            "URL": "https://secdb.alpinelinux.org/"
+          },
+          "Fingerprint": "sha256:d1c93fa0641d2641bc6ecd5d0e71ec4ec3353e3a45eead75d45499c30ddf97a3",
+          "Title": "busybox: Busybox: Denial of Service via heap overflow in evalcommand() function",
+          "Description": "A heap overflow in the evalcommand() function (shell/ash.c) of Busybox v1.38.0 allows attackers to cause a Denial of Service (DoS) via supplying a crafted input.",
+          "Severity": "MEDIUM",
+          "CweIDs": [
+            "CWE-674",
+            "CWE-122"
+          ],
+          "VendorSeverity": {
+            "azure": 3,
+            "redhat": 2,
+            "ubuntu": 2
+          },
+          "CVSS": {
+            "redhat": {
+              "V3Vector": "CVSS:3.1/AV:L/AC:L/PR:L/UI:N/S:U/C:N/I:N/A:H",
+              "V3Score": 5.5
+            }
+          },
+          "References": [
+            "https://access.redhat.com/security/cve/CVE-2026-38755",
+            "https://busybox.com",
+            "https://busybox.net",
+            "https://lists.busybox.net/pipermail/busybox/2026-June/092354.html",
+            "https://nvd.nist.gov/vuln/detail/CVE-2026-38755",
+            "https://www.cve.org/CVERecord?id=CVE-2026-38755"
+          ],
+          "PublishedDate": "2026-07-15T22:16:47.34Z",
+          "LastModifiedDate": "2026-07-20T16:16:59.113Z"
+        },
+        {
+          "VulnerabilityID": "CVE-2025-60876",
+          "PkgID": "busybox-binsh@1.38.0-r9",
+          "PkgName": "busybox-binsh",
+          "PkgIdentifier": {
+            "PURL": "pkg:apk/alpine/busybox-binsh@1.38.0-r9?arch=x86_64\u0026distro=3.25.0",
+            "UID": "9820624736b7ef8c"
+          },
+          "InstalledVersion": "1.38.0-r9",
+          "FixedVersion": "1.38.0-r11",
+          "Status": "fixed",
+          "Layer": {
+            "Digest": "sha256:916b0eb93fdee80c2fba4dbe91e5d1bec47c7d8424a3a15ad7f7526b3032a30b",
+            "DiffID": "sha256:f06a042ab2cdded37f93960b6115f8f9353d0fdb3648c09731744a180e847cd7"
+          },
+          "PrimaryURL": "https://avd.aquasec.com/nvd/cve-2025-60876",
+          "DataSource": {
+            "ID": "alpine",
+            "Name": "Alpine Secdb",
+            "URL": "https://secdb.alpinelinux.org/"
+          },
+          "Fingerprint": "sha256:d422da482784b78a2c170ba0355f86f788adb853d1b0debfca6e8daf95ca31de",
+          "Title": "busybox: BusyBox wget: HTTP request-target allows header injection",
+          "Description": "BusyBox wget thru 1.3.7 accepted raw CR (0x0D)/LF (0x0A) and other C0 control bytes in the HTTP request-target (path/query), allowing the request line to be split and attacker-controlled headers to be injected. To preserve the HTTP/1.1 request-line shape METHOD SP request-target SP HTTP/1.1, a raw space (0x20) in the request-target must also be rejected (clients should use %20).",
+          "Severity": "LOW",
+          "CweIDs": [
+            "CWE-284"
+          ],
+          "VendorSeverity": {
+            "redhat": 1,
+            "ubuntu": 2
+          },
+          "CVSS": {
+            "redhat": {
+              "V3Vector": "CVSS:3.1/AV:N/AC:L/PR:N/UI:R/S:U/C:L/I:L/A:N",
+              "V3Score": 5.4
+            }
+          },
+          "References": [
+            "https://access.redhat.com/security/cve/CVE-2025-60876",
+            "https://cert-portal.siemens.com/productcert/html/ssa-253495.html",
+            "https://gist.github.com/subyumatest/41554af6a72aedaacaec026adc311092",
+            "https://lists.busybox.net/pipermail/busybox/2025-November/091817.html",
+            "https://lists.busybox.net/pipermail/busybox/2025-November/091818.html",
+            "https://lists.busybox.net/pipermail/busybox/attachments/20250823/ccdc96ef/attachment-0001.htm",
+            "https://lists.busybox.net/pipermail/busybox/attachments/20250828/e7f90492/attachment.htm",
+            "https://nvd.nist.gov/vuln/detail/CVE-2025-60876",
+            "https://www.cve.org/CVERecord?id=CVE-2025-60876"
+          ],
+          "PublishedDate": "2025-11-10T20:15:48.683Z",
+          "LastModifiedDate": "2026-06-17T09:50:10.33Z"
+        },
+        {
+          "VulnerabilityID": "CVE-2026-124747",
+          "PkgID": "ssl_client@1.38.0-r9",
+          "PkgName": "ssl_client",
+          "PkgIdentifier": {
+            "PURL": "pkg:apk/alpine/ssl_client@1.38.0-r9?arch=x86_64\u0026distro=3.25.0",
+            "UID": "d8cdab734f446d92"
+          },
+          "InstalledVersion": "1.38.0-r9",
+          "FixedVersion": "1.38.0-r12",
+          "Status": "fixed",
+          "Layer": {
+            "Digest": "sha256:916b0eb93fdee80c2fba4dbe91e5d1bec47c7d8424a3a15ad7f7526b3032a30b",
+            "DiffID": "sha256:f06a042ab2cdded37f93960b6115f8f9353d0fdb3648c09731744a180e847cd7"
+          },
+          "PrimaryURL": "https://avd.aquasec.com/nvd/cve-2026-124747",
+          "DataSource": {
+            "ID": "alpine",
+            "Name": "Alpine Secdb",
+            "URL": "https://secdb.alpinelinux.org/"
+          },
+          "Fingerprint": "sha256:a326db58b6406fe0b8cd95cf53ab61c56ce09dbc573ca7cd027eb212d548ff61",
+          "Title": "busybox: Heap buffer overflow in wget FTP resume when the resume offset exceeds the reported file size",
+          "Description": "A flaw was found in BusyBox. When resuming a download over File Transfer Protocol (FTP), the wget utility fails to verify that the resume offset does not exceed the file size reported by the server, resulting in an integer calculation error. A malicious FTP server or an on-path network attacker can exploit this issue by returning crafted file size metadata, triggering a heap-based buffer overflow with attacker-controlled data. Successful exploitation may allow an attacker to execute arbitrary code or crash the application, resulting in a denial of service (DoS).",
+          "Severity": "HIGH",
+          "CweIDs": [
+            "CWE-787"
+          ],
+          "VendorSeverity": {
+            "redhat": 3,
+            "ubuntu": 2
+          },
+          "CVSS": {
+            "redhat": {
+              "V3Vector": "CVSS:3.1/AV:N/AC:H/PR:N/UI:R/S:U/C:H/I:H/A:H",
+              "V3Score": 7.5
+            }
+          },
+          "References": [
+            "https://access.redhat.com/security/cve/CVE-2026-124747",
+            "https://bugzilla.redhat.com/show_bug.cgi?id=2569520",
+            "https://nvd.nist.gov/vuln/detail/CVE-2026-124747",
+            "https://www.cve.org/CVERecord?id=CVE-2026-124747"
+          ],
+          "PublishedDate": "2026-11-10T13:18:22.343Z",
+          "LastModifiedDate": "2026-11-14T03:17:23.86Z"
+        },
+        {
+          "VulnerabilityID": "CVE-2026-38753",
+          "PkgID": "ssl_client@1.38.0-r9",
+          "PkgName": "ssl_client",
+          "PkgIdentifier": {
+            "PURL": "pkg:apk/alpine/ssl_client@1.38.0-r9?arch=x86_64\u0026distro=3.25.0",
+            "UID": "d8cdab734f446d92"
+          },
+          "InstalledVersion": "1.38.0-r9",
+          "FixedVersion": "1.38.0-r10",
+          "Status": "fixed",
+          "Layer": {
+            "Digest": "sha256:916b0eb93fdee80c2fba4dbe91e5d1bec47c7d8424a3a15ad7f7526b3032a30b",
+            "DiffID": "sha256:f06a042ab2cdded37f93960b6115f8f9353d0fdb3648c09731744a180e847cd7"
+          },
+          "PrimaryURL": "https://avd.aquasec.com/nvd/cve-2026-38753",
+          "DataSource": {
+            "ID": "alpine",
+            "Name": "Alpine Secdb",
+            "URL": "https://secdb.alpinelinux.org/"
+          },
+          "Fingerprint": "sha256:ccff7d9d8fda2adb60a4fa8aca81b9cbe2b218cdb4925f7295a5a417d5bc1615",
+          "Title": "busybox: Busybox: Denial of Service via crafted AWK script in awk_sub() function",
+          "Description": "A use-after-free in the awk_sub() function (editors/awk.c) of Busybox v1.38.0 allows attackers to cause a Denial of Service (DoS) via supplying a crafted AWK script.",
+          "Severity": "MEDIUM",
+          "CweIDs": [
+            "CWE-416"
+          ],
+          "VendorSeverity": {
+            "azure": 2,
+            "redhat": 2,
+            "ubuntu": 2
+          },
+          "CVSS": {
+            "redhat": {
+              "V3Vector": "CVSS:3.1/AV:N/AC:L/PR:N/UI:N/S:U/C:N/I:N/A:H",
+              "V3Score": 7.5
+            }
+          },
+          "References": [
+            "http://busybox.com",
+            "https://access.redhat.com/security/cve/CVE-2026-38753",
+            "https://busybox.net",
+            "https://lists.busybox.net/pipermail/busybox/2026-June/092352.html",
+            "https://nvd.nist.gov/vuln/detail/CVE-2026-38753",
+            "https://www.cve.org/CVERecord?id=CVE-2026-38753"
+          ],
+          "PublishedDate": "2026-07-15T21:16:36.677Z",
+          "LastModifiedDate": "2026-07-20T16:16:58.763Z"
+        },
+        {
+          "VulnerabilityID": "CVE-2026-38755",
+          "PkgID": "ssl_client@1.38.0-r9",
+          "PkgName": "ssl_client",
+          "PkgIdentifier": {
+            "PURL": "pkg:apk/alpine/ssl_client@1.38.0-r9?arch=x86_64\u0026distro=3.25.0",
+            "UID": "d8cdab734f446d92"
+          },
+          "InstalledVersion": "1.38.0-r9",
+          "FixedVersion": "1.38.0-r13",
+          "Status": "fixed",
+          "Layer": {
+            "Digest": "sha256:916b0eb93fdee80c2fba4dbe91e5d1bec47c7d8424a3a15ad7f7526b3032a30b",
+            "DiffID": "sha256:f06a042ab2cdded37f93960b6115f8f9353d0fdb3648c09731744a180e847cd7"
+          },
+          "PrimaryURL": "https://avd.aquasec.com/nvd/cve-2026-38755",
+          "DataSource": {
+            "ID": "alpine",
+            "Name": "Alpine Secdb",
+            "URL": "https://secdb.alpinelinux.org/"
+          },
+          "Fingerprint": "sha256:53ee072d6eec0af6ebbcb640a09407cce3b3ed7e54710c81879d34951fd632f8",
+          "Title": "busybox: Busybox: Denial of Service via heap overflow in evalcommand() function",
+          "Description": "A heap overflow in the evalcommand() function (shell/ash.c) of Busybox v1.38.0 allows attackers to cause a Denial of Service (DoS) via supplying a crafted input.",
+          "Severity": "MEDIUM",
+          "CweIDs": [
+            "CWE-674",
+            "CWE-122"
+          ],
+          "VendorSeverity": {
+            "azure": 3,
+            "redhat": 2,
+            "ubuntu": 2
+          },
+          "CVSS": {
+            "redhat": {
+              "V3Vector": "CVSS:3.1/AV:L/AC:L/PR:L/UI:N/S:U/C:N/I:N/A:H",
+              "V3Score": 5.5
+            }
+          },
+          "References": [
+            "https://access.redhat.com/security/cve/CVE-2026-38755",
+            "https://busybox.com",
+            "https://busybox.net",
+            "https://lists.busybox.net/pipermail/busybox/2026-June/092354.html",
+            "https://nvd.nist.gov/vuln/detail/CVE-2026-38755",
+            "https://www.cve.org/CVERecord?id=CVE-2026-38755"
+          ],
+          "PublishedDate": "2026-07-15T22:16:47.34Z",
+          "LastModifiedDate": "2026-07-20T16:16:59.113Z"
+        },
+        {
+          "VulnerabilityID": "CVE-2025-60876",
+          "PkgID": "ssl_client@1.38.0-r9",
+          "PkgName": "ssl_client",
+          "PkgIdentifier": {
+            "PURL": "pkg:apk/alpine/ssl_client@1.38.0-r9?arch=x86_64\u0026distro=3.25.0",
+            "UID": "d8cdab734f446d92"
+          },
+          "InstalledVersion": "1.38.0-r9",
+          "FixedVersion": "1.38.0-r11",
+          "Status": "fixed",
+          "Layer": {
+            "Digest": "sha256:916b0eb93fdee80c2fba4dbe91e5d1bec47c7d8424a3a15ad7f7526b3032a30b",
+            "DiffID": "sha256:f06a042ab2cdded37f93960b6115f8f9353d0fdb3648c09731744a180e847cd7"
+          },
+          "PrimaryURL": "https://avd.aquasec.com/nvd/cve-2025-60876",
+          "DataSource": {
+            "ID": "alpine",
+            "Name": "Alpine Secdb",
+            "URL": "https://secdb.alpinelinux.org/"
+          },
+          "Fingerprint": "sha256:c89c632624fee2c40b4a21204a1a6edc2d35fca3202b569792a79c597c9dd89c",
+          "Title": "busybox: BusyBox wget: HTTP request-target allows header injection",
+          "Description": "BusyBox wget thru 1.3.7 accepted raw CR (0x0D)/LF (0x0A) and other C0 control bytes in the HTTP request-target (path/query), allowing the request line to be split and attacker-controlled headers to be injected. To preserve the HTTP/1.1 request-line shape METHOD SP request-target SP HTTP/1.1, a raw space (0x20) in the request-target must also be rejected (clients should use %20).",
+          "Severity": "LOW",
+          "CweIDs": [
+            "CWE-284"
+          ],
+          "VendorSeverity": {
+            "redhat": 1,
+            "ubuntu": 2
+          },
+          "CVSS": {
+            "redhat": {
+              "V3Vector": "CVSS:3.1/AV:N/AC:L/PR:N/UI:R/S:U/C:L/I:L/A:N",
+              "V3Score": 5.4
+            }
+          },
+          "References": [
+            "https://access.redhat.com/security/cve/CVE-2025-60876",
+            "https://cert-portal.siemens.com/productcert/html/ssa-253495.html",
+            "https://gist.github.com/subyumatest/41554af6a72aedaacaec026adc311092",
+            "https://lists.busybox.net/pipermail/busybox/2025-November/091817.html",
+            "https://lists.busybox.net/pipermail/busybox/2025-November/091818.html",
+            "https://lists.busybox.net/pipermail/busybox/attachments/20250823/ccdc96ef/attachment-0001.htm",
+            "https://lists.busybox.net/pipermail/busybox/attachments/20250828/e7f90492/attachment.htm",
+            "https://nvd.nist.gov/vuln/detail/CVE-2025-60876",
+            "https://www.cve.org/CVERecord?id=CVE-2025-60876"
+          ],
+          "PublishedDate": "2025-11-10T20:15:48.683Z",
+          "LastModifiedDate": "2026-06-17T09:50:10.33Z"
+        }
+      ]
+    },
+    {
+      "Target": "victoria-metrics-prod",
+      "Class": "lang-pkgs",
+      "Type": "gobinary",
+      "Packages": [
+        {
+          "ID": "github.com/VictoriaMetrics/VictoriaMetrics",
+          "Name": "github.com/VictoriaMetrics/VictoriaMetrics",
+          "Identifier": {
+            "PURL": "pkg:golang/github.com/victoriametrics/victoriametrics",
+            "UID": "1443b12e6df64a35"
+          },
+          "Relationship": "root",
+          "DependsOn": [
+            "cloud.google.com/go/compute/metadata@v0.10.0",
+            "github.com/VictoriaMetrics/easyproto@v1.2.0",
+            "github.com/VictoriaMetrics/fastcache@v1.13.3",
+            "github.com/VictoriaMetrics/metrics@v1.45.0",
+            "github.com/VictoriaMetrics/metricsql@v0.87.6",
+            "github.com/cespare/xxhash/v2@v2.3.0",
+            "github.com/golang/snappy@v1.0.0",
+            "github.com/klauspost/compress@v1.20.3",
+            "github.com/valyala/bytebufferpool@v1.0.0",
+            "github.com/valyala/fastjson@v1.6.10",
+            "github.com/valyala/fastrand@v1.1.0",
+            "github.com/valyala/fasttemplate@v1.2.2",
+            "github.com/valyala/gozstd@v1.27.0",
+            "github.com/valyala/histogram@v1.2.0",
+            "github.com/valyala/quicktemplate@v1.8.0",
+            "golang.org/x/net@v0.62.0",
+            "golang.org/x/oauth2@v0.37.0",
+            "golang.org/x/sys@v0.49.0",
+            "gopkg.in/yaml.v2@v2.4.0",
+            "stdlib@v1.27.4"
+          ],
+          "Layer": {
+            "Digest": "sha256:3ea0a05b4edb3b95a104c99457d853327bc51839c82eae22e57582a6b0aa3cee",
+            "DiffID": "sha256:5e06f3114adf5df6f842e6030b78dcb16238d8569ec494bcb530dc74dd93ba83"
+          },
+          "AnalyzedBy": "gobinary"
+        },
+        {
+          "ID": "stdlib@v1.27.4",
+          "Name": "stdlib",
+          "Identifier": {
+            "PURL": "pkg:golang/stdlib@v1.27.4",
+            "UID": "52bb946817bc2911"
+          },
+          "Version": "v1.27.4",
+          "Relationship": "direct",
+          "Layer": {
+            "Digest": "sha256:3ea0a05b4edb3b95a104c99457d853327bc51839c82eae22e57582a6b0aa3cee",
+            "DiffID": "sha256:5e06f3114adf5df6f842e6030b78dcb16238d8569ec494bcb530dc74dd93ba83"
+          },
+          "AnalyzedBy": "gobinary"
+        },
+        {
+          "ID": "cloud.google.com/go/compute/metadata@v0.10.0",
+          "Name": "cloud.google.com/go/compute/metadata",
+          "Identifier": {
+            "PURL": "pkg:golang/cloud.google.com/go/compute/metadata@v0.10.0",
+            "UID": "bbc770fd4e92fee8"
+          },
+          "Version": "v0.10.0",
+          "Layer": {
+            "Digest": "sha256:3ea0a05b4edb3b95a104c99457d853327bc51839c82eae22e57582a6b0aa3cee",
+            "DiffID": "sha256:5e06f3114adf5df6f842e6030b78dcb16238d8569ec494bcb530dc74dd93ba83"
+          },
+          "AnalyzedBy": "gobinary"
+        },
+        {
+          "ID": "github.com/VictoriaMetrics/easyproto@v1.2.0",
+          "Name": "github.com/VictoriaMetrics/easyproto",
+          "Identifier": {
+            "PURL": "pkg:golang/github.com/victoriametrics/easyproto@v1.2.0",
+            "UID": "e0d4a4699d3bf61c"
+          },
+          "Version": "v1.2.0",
+          "Layer": {
+            "Digest": "sha256:3ea0a05b4edb3b95a104c99457d853327bc51839c82eae22e57582a6b0aa3cee",
+            "DiffID": "sha256:5e06f3114adf5df6f842e6030b78dcb16238d8569ec494bcb530dc74dd93ba83"
+          },
+          "AnalyzedBy": "gobinary"
+        },
+        {
+          "ID": "github.com/VictoriaMetrics/fastcache@v1.13.3",
+          "Name": "github.com/VictoriaMetrics/fastcache",
+          "Identifier": {
+            "PURL": "pkg:golang/github.com/victoriametrics/fastcache@v1.13.3",
+            "UID": "289164f755a4e54a"
+          },
+          "Version": "v1.13.3",
+          "Layer": {
+            "Digest": "sha256:3ea0a05b4edb3b95a104c99457d853327bc51839c82eae22e57582a6b0aa3cee",
+            "DiffID": "sha256:5e06f3114adf5df6f842e6030b78dcb16238d8569ec494bcb530dc74dd93ba83"
+          },
+          "AnalyzedBy": "gobinary"
+        },
+        {
+          "ID": "github.com/VictoriaMetrics/metrics@v1.45.0",
+          "Name": "github.com/VictoriaMetrics/metrics",
+          "Identifier": {
+            "PURL": "pkg:golang/github.com/victoriametrics/metrics@v1.45.0",
+            "UID": "cc542de4a238a87d"
+          },
+          "Version": "v1.45.0",
+          "Layer": {
+            "Digest": "sha256:3ea0a05b4edb3b95a104c99457d853327bc51839c82eae22e57582a6b0aa3cee",
+            "DiffID": "sha256:5e06f3114adf5df6f842e6030b78dcb16238d8569ec494bcb530dc74dd93ba83"
+          },
+          "AnalyzedBy": "gobinary"
+        },
+        {
+          "ID": "github.com/VictoriaMetrics/metricsql@v0.87.6",
+          "Name": "github.com/VictoriaMetrics/metricsql",
+          "Identifier": {
+            "PURL": "pkg:golang/github.com/victoriametrics/metricsql@v0.87.6",
+            "UID": "191472debc6d4d7e"
+          },
+          "Version": "v0.87.6",
+          "Layer": {
+            "Digest": "sha256:3ea0a05b4edb3b95a104c99457d853327bc51839c82eae22e57582a6b0aa3cee",
+            "DiffID": "sha256:5e06f3114adf5df6f842e6030b78dcb16238d8569ec494bcb530dc74dd93ba83"
+          },
+          "AnalyzedBy": "gobinary"
+        },
+        {
+          "ID": "github.com/cespare/xxhash/v2@v2.3.0",
+          "Name": "github.com/cespare/xxhash/v2",
+          "Identifier": {
+            "PURL": "pkg:golang/github.com/cespare/xxhash/v2@v2.3.0",
+            "UID": "4ed47b4b0f0cfe41"
+          },
+          "Version": "v2.3.0",
+          "Layer": {
+            "Digest": "sha256:3ea0a05b4edb3b95a104c99457d853327bc51839c82eae22e57582a6b0aa3cee",
+            "DiffID": "sha256:5e06f3114adf5df6f842e6030b78dcb16238d8569ec494bcb530dc74dd93ba83"
+          },
+          "AnalyzedBy": "gobinary"
+        },
+        {
+          "ID": "github.com/golang/snappy@v1.0.0",
+          "Name": "github.com/golang/snappy",
+          "Identifier": {
+            "PURL": "pkg:golang/github.com/golang/snappy@v1.0.0",
+            "UID": "bdb1b761d0b1b5cf"
+          },
+          "Version": "v1.0.0",
+          "Layer": {
+            "Digest": "sha256:3ea0a05b4edb3b95a104c99457d853327bc51839c82eae22e57582a6b0aa3cee",
+            "DiffID": "sha256:5e06f3114adf5df6f842e6030b78dcb16238d8569ec494bcb530dc74dd93ba83"
+          },
+          "AnalyzedBy": "gobinary"
+        },
+        {
+          "ID": "github.com/klauspost/compress@v1.20.3",
+          "Name": "github.com/klauspost/compress",
+          "Identifier": {
+            "PURL": "pkg:golang/github.com/klauspost/compress@v1.20.3",
+            "UID": "20603948802afe5d"
+          },
+          "Version": "v1.20.3",
+          "Layer": {
+            "Digest": "sha256:3ea0a05b4edb3b95a104c99457d853327bc51839c82eae22e57582a6b0aa3cee",
+            "DiffID": "sha256:5e06f3114adf5df6f842e6030b78dcb16238d8569ec494bcb530dc74dd93ba83"
+          },
+          "AnalyzedBy": "gobinary"
+        },
+        {
+          "ID": "github.com/valyala/bytebufferpool@v1.0.0",
+          "Name": "github.com/valyala/bytebufferpool",
+          "Identifier": {
+            "PURL": "pkg:golang/github.com/valyala/bytebufferpool@v1.0.0",
+            "UID": "e3271e7cbad91a04"
+          },
+          "Version": "v1.0.0",
+          "Layer": {
+            "Digest": "sha256:3ea0a05b4edb3b95a104c99457d853327bc51839c82eae22e57582a6b0aa3cee",
+            "DiffID": "sha256:5e06f3114adf5df6f842e6030b78dcb16238d8569ec494bcb530dc74dd93ba83"
+          },
+          "AnalyzedBy": "gobinary"
+        },
+        {
+          "ID": "github.com/valyala/fastjson@v1.6.10",
+          "Name": "github.com/valyala/fastjson",
+          "Identifier": {
+            "PURL": "pkg:golang/github.com/valyala/fastjson@v1.6.10",
+            "UID": "5da955641baaca38"
+          },
+          "Version": "v1.6.10",
+          "Layer": {
+            "Digest": "sha256:3ea0a05b4edb3b95a104c99457d853327bc51839c82eae22e57582a6b0aa3cee",
+            "DiffID": "sha256:5e06f3114adf5df6f842e6030b78dcb16238d8569ec494bcb530dc74dd93ba83"
+          },
+          "AnalyzedBy": "gobinary"
+        },
+        {
+          "ID": "github.com/valyala/fastrand@v1.1.0",
+          "Name": "github.com/valyala/fastrand",
+          "Identifier": {
+            "PURL": "pkg:golang/github.com/valyala/fastrand@v1.1.0",
+            "UID": "dcf1dca21602c3b5"
+          },
+          "Version": "v1.1.0",
+          "Layer": {
+            "Digest": "sha256:3ea0a05b4edb3b95a104c99457d853327bc51839c82eae22e57582a6b0aa3cee",
+            "DiffID": "sha256:5e06f3114adf5df6f842e6030b78dcb16238d8569ec494bcb530dc74dd93ba83"
+          },
+          "AnalyzedBy": "gobinary"
+        },
+        {
+          "ID": "github.com/valyala/fasttemplate@v1.2.2",
+          "Name": "github.com/valyala/fasttemplate",
+          "Identifier": {
+            "PURL": "pkg:golang/github.com/valyala/fasttemplate@v1.2.2",
+            "UID": "17b6fac2b14ef4d6"
+          },
+          "Version": "v1.2.2",
+          "Layer": {
+            "Digest": "sha256:3ea0a05b4edb3b95a104c99457d853327bc51839c82eae22e57582a6b0aa3cee",
+            "DiffID": "sha256:5e06f3114adf5df6f842e6030b78dcb16238d8569ec494bcb530dc74dd93ba83"
+          },
+          "AnalyzedBy": "gobinary"
+        },
+        {
+          "ID": "github.com/valyala/gozstd@v1.27.0",
+          "Name": "github.com/valyala/gozstd",
+          "Identifier": {
+            "PURL": "pkg:golang/github.com/valyala/gozstd@v1.27.0",
+            "UID": "1e9fcc704d876b05"
+          },
+          "Version": "v1.27.0",
+          "Layer": {
+            "Digest": "sha256:3ea0a05b4edb3b95a104c99457d853327bc51839c82eae22e57582a6b0aa3cee",
+            "DiffID": "sha256:5e06f3114adf5df6f842e6030b78dcb16238d8569ec494bcb530dc74dd93ba83"
+          },
+          "AnalyzedBy": "gobinary"
+        },
+        {
+          "ID": "github.com/valyala/histogram@v1.2.0",
+          "Name": "github.com/valyala/histogram",
+          "Identifier": {
+            "PURL": "pkg:golang/github.com/valyala/histogram@v1.2.0",
+            "UID": "9832a18e759a7333"
+          },
+          "Version": "v1.2.0",
+          "Layer": {
+            "Digest": "sha256:3ea0a05b4edb3b95a104c99457d853327bc51839c82eae22e57582a6b0aa3cee",
+            "DiffID": "sha256:5e06f3114adf5df6f842e6030b78dcb16238d8569ec494bcb530dc74dd93ba83"
+          },
+          "AnalyzedBy": "gobinary"
+        },
+        {
+          "ID": "github.com/valyala/quicktemplate@v1.8.0",
+          "Name": "github.com/valyala/quicktemplate",
+          "Identifier": {
+            "PURL": "pkg:golang/github.com/valyala/quicktemplate@v1.8.0",
+            "UID": "bbbedcf5b0064f1b"
+          },
+          "Version": "v1.8.0",
+          "Layer": {
+            "Digest": "sha256:3ea0a05b4edb3b95a104c99457d853327bc51839c82eae22e57582a6b0aa3cee",
+            "DiffID": "sha256:5e06f3114adf5df6f842e6030b78dcb16238d8569ec494bcb530dc74dd93ba83"
+          },
+          "AnalyzedBy": "gobinary"
+        },
+        {
+          "ID": "golang.org/x/net@v0.62.0",
+          "Name": "golang.org/x/net",
+          "Identifier": {
+            "PURL": "pkg:golang/golang.org/x/net@v0.62.0",
+            "UID": "5ef4f1681b1c0f9"
+          },
+          "Version": "v0.62.0",
+          "Layer": {
+            "Digest": "sha256:3ea0a05b4edb3b95a104c99457d853327bc51839c82eae22e57582a6b0aa3cee",
+            "DiffID": "sha256:5e06f3114adf5df6f842e6030b78dcb16238d8569ec494bcb530dc74dd93ba83"
+          },
+          "AnalyzedBy": "gobinary"
+        },
+        {
+          "ID": "golang.org/x/oauth2@v0.37.0",
+          "Name": "golang.org/x/oauth2",
+          "Identifier": {
+            "PURL": "pkg:golang/golang.org/x/oauth2@v0.37.0",
+            "UID": "66012b5eb3648a35"
+          },
+          "Version": "v0.37.0",
+          "Layer": {
+            "Digest": "sha256:3ea0a05b4edb3b95a104c99457d853327bc51839c82eae22e57582a6b0aa3cee",
+            "DiffID": "sha256:5e06f3114adf5df6f842e6030b78dcb16238d8569ec494bcb530dc74dd93ba83"
+          },
+          "AnalyzedBy": "gobinary"
+        },
+        {
+          "ID": "golang.org/x/sys@v0.49.0",
+          "Name": "golang.org/x/sys",
+          "Identifier": {
+            "PURL": "pkg:golang/golang.org/x/sys@v0.49.0",
+            "UID": "933aa3fac2fefc4e"
+          },
+          "Version": "v0.49.0",
+          "Layer": {
+            "Digest": "sha256:3ea0a05b4edb3b95a104c99457d853327bc51839c82eae22e57582a6b0aa3cee",
+            "DiffID": "sha256:5e06f3114adf5df6f842e6030b78dcb16238d8569ec494bcb530dc74dd93ba83"
+          },
+          "AnalyzedBy": "gobinary"
+        },
+        {
+          "ID": "gopkg.in/yaml.v2@v2.4.0",
+          "Name": "gopkg.in/yaml.v2",
+          "Identifier": {
+            "PURL": "pkg:golang/gopkg.in/yaml.v2@v2.4.0",
+            "UID": "870925001f5a4b30"
+          },
+          "Version": "v2.4.0",
+          "Layer": {
+            "Digest": "sha256:3ea0a05b4edb3b95a104c99457d853327bc51839c82eae22e57582a6b0aa3cee",
+            "DiffID": "sha256:5e06f3114adf5df6f842e6030b78dcb16238d8569ec494bcb530dc74dd93ba83"
+          },
+          "AnalyzedBy": "gobinary"
+        }
+      ],
+      "Vulnerabilities": [
+        {
+          "VulnerabilityID": "CVE-2026-97044",
+          "VendorIDs": [
+            "GO-2026-7051"
+          ],
+          "PkgID": "golang.org/x/net@v0.62.0",
+          "PkgName": "golang.org/x/net",
+          "PkgIdentifier": {
+            "PURL": "pkg:golang/golang.org/x/net@v0.62.0",
+            "UID": "5ef4f1681b1c0f9"
+          },
+          "InstalledVersion": "v0.62.0",
+          "FixedVersion": "0.64.0",
+          "Status": "fixed",
+          "Layer": {
+            "Digest": "sha256:3ea0a05b4edb3b95a104c99457d853327bc51839c82eae22e57582a6b0aa3cee",
+            "DiffID": "sha256:5e06f3114adf5df6f842e6030b78dcb16238d8569ec494bcb530dc74dd93ba83"
+          },
+          "PrimaryURL": "https://avd.aquasec.com/nvd/cve-2026-97044",
+          "DataSource": {
+            "ID": "govulndb",
+            "Name": "The Go Vulnerability Database",
+            "URL": "https://pkg.go.dev/vuln/"
+          },
+          "Fingerprint": "sha256:4308a6869dcebdee860f89cdf415c5198adf0f5bf363ebc0c757a878595bb37b",
+          "Title": "net/http: golang: golang: Denial of Service via unrestricted DNS label length in Unicode hostname conversion",
+          "Description": "Conversion of Unicode hostnames to ASCII did not limit the maximum size of DNS labels, resulting in potential excessive CPU consumption while processing a long, invalid hostname. IDNA processing now checks the length of labels for validity before conversion.",
+          "Severity": "HIGH",
+          "CweIDs": [
+            "CWE-770"
+          ],
+          "VendorSeverity": {
+            "amazon": 3,
+            "azure": 3,
+            "oracle-oval": 3,
+            "redhat": 3
+          },
+          "CVSS": {
+            "redhat": {
+              "V3Vector": "CVSS:3.1/AV:N/AC:L/PR:N/UI:N/S:U/C:N/I:N/A:H",
+              "V3Score": 7.5
+            }
+          },
+          "References": [
+            "https://access.redhat.com/security/cve/CVE-2026-97044",
+            "https://advisory.echohq.com/cve/CVE-2026-97044",
+            "https://go.dev/cl/851666",
+            "https://go.dev/cl/851765",
+            "https://go.dev/cl/868821",
+            "https://go.dev/cl/868822",
+            "https://go.dev/issue/82374",
+            "https://groups.google.com/g/golang-announce/c/m-SiZ8ZdQyI",
+            "https://linux.oracle.com/cve/CVE-2026-97044.html",
+            "https://linux.oracle.com/errata/ELSA-2026-115888.html",
+            "https://nvd.nist.gov/vuln/detail/CVE-2026-97044",
+            "https://pkg.go.dev/vuln/GO-2026-7051",
+            "https://www.cve.org/CVERecord?id=CVE-2026-97044"
+          ],
+          "PublishedDate": "2026-12-10T22:21:08.41Z",
+          "LastModifiedDate": "2026-12-18T23:23:48.647Z"
+        },
+        {
+          "VulnerabilityID": "CVE-2026-97047",
+          "VendorIDs": [
+            "GO-2026-7052"
+          ],
+          "PkgID": "golang.org/x/net@v0.62.0",
+          "PkgName": "golang.org/x/net",
+          "PkgIdentifier": {
+            "PURL": "pkg:golang/golang.org/x/net@v0.62.0",
+            "UID": "5ef4f1681b1c0f9"
+          },
+          "InstalledVersion": "v0.62.0",
+          "FixedVersion": "0.64.0",
+          "Status": "fixed",
+          "Layer": {
+            "Digest": "sha256:3ea0a05b4edb3b95a104c99457d853327bc51839c82eae22e57582a6b0aa3cee",
+            "DiffID": "sha256:5e06f3114adf5df6f842e6030b78dcb16238d8569ec494bcb530dc74dd93ba83"
+          },
+          "PrimaryURL": "https://avd.aquasec.com/nvd/cve-2026-97047",
+          "DataSource": {
+            "ID": "govulndb",
+            "Name": "The Go Vulnerability Database",
+            "URL": "https://pkg.go.dev/vuln/"
+          },
+          "Fingerprint": "sha256:98befba6d0942bbdbac8c4c41b3d74316843513723ed52e3f1181fafba8b3785",
+          "Title": "A malicious backend returning a very large number of trailers could ca ...",
+          "Description": "A malicious backend returning a very large number of trailers could cause excessive consumption in ReverseProxy, due to inefficient trailer deduplication in the net/http server. The server now handles deduplication of large numbers of trailers more efficiently.",
+          "Severity": "HIGH",
+          "CweIDs": [
+            "CWE-407"
+          ],
+          "VendorSeverity": {
+            "amazon": 3,
+            "azure": 2,
+            "oracle-oval": 3
+          },
+          "References": [
+            "https://advisory.echohq.com/cve/CVE-2026-97047",
+            "https://go.dev/cl/862201",
+            "https://go.dev/cl/868107",
+            "https://go.dev/cl/868481",
+            "https://go.dev/cl/868821",
+            "https://go.dev/issue/82948",
+            "https://groups.google.com/g/golang-announce/c/m-SiZ8ZdQyI",
+            "https://linux.oracle.com/cve/CVE-2026-97047.html",
+            "https://linux.oracle.com/errata/ELSA-2026-115888.html",
+            "https://nvd.nist.gov/vuln/detail/CVE-2026-97047",
+            "https://pkg.go.dev/vuln/GO-2026-7052"
+          ],
+          "PublishedDate": "2026-12-10T22:21:08.54Z",
+          "LastModifiedDate": "2026-12-18T23:23:48.647Z"
+        },
+        {
+          "VulnerabilityID": "CVE-2026-97044",
+          "VendorIDs": [
+            "GO-2026-7051"
+          ],
+          "PkgID": "stdlib@v1.27.4",
+          "PkgName": "stdlib",
+          "PkgIdentifier": {
+            "PURL": "pkg:golang/stdlib@v1.27.4",
+            "UID": "52bb946817bc2911"
+          },
+          "InstalledVersion": "v1.27.4",
+          "FixedVersion": "1.26.12, 1.27.5",
+          "Status": "fixed",
+          "Layer": {
+            "Digest": "sha256:3ea0a05b4edb3b95a104c99457d853327bc51839c82eae22e57582a6b0aa3cee",
+            "DiffID": "sha256:5e06f3114adf5df6f842e6030b78dcb16238d8569ec494bcb530dc74dd93ba83"
+          },
+          "PrimaryURL": "https://avd.aquasec.com/nvd/cve-2026-97044",
+          "DataSource": {
+            "ID": "govulndb",
+            "Name": "The Go Vulnerability Database",
+            "URL": "https://pkg.go.dev/vuln/"
+          },
+          "Fingerprint": "sha256:3a20f49d309c9cd659417559b988ad26e35ef3209bc0e3b5708f74cce4fbdf73",
+          "Title": "net/http: golang: golang: Denial of Service via unrestricted DNS label length in Unicode hostname conversion",
+          "Description": "Conversion of Unicode hostnames to ASCII did not limit the maximum size of DNS labels, resulting in potential excessive CPU consumption while processing a long, invalid hostname. IDNA processing now checks the length of labels for validity before conversion.",
+          "Severity": "HIGH",
+          "CweIDs": [
+            "CWE-770"
+          ],
+          "VendorSeverity": {
+            "amazon": 3,
+            "azure": 3,
+            "oracle-oval": 3,
+            "redhat": 3
+          },
+          "CVSS": {
+            "redhat": {
+              "V3Vector": "CVSS:3.1/AV:N/AC:L/PR:N/UI:N/S:U/C:N/I:N/A:H",
+              "V3Score": 7.5
+            }
+          },
+          "References": [
+            "https://access.redhat.com/security/cve/CVE-2026-97044",
+            "https://advisory.echohq.com/cve/CVE-2026-97044",
+            "https://go.dev/cl/851666",
+            "https://go.dev/cl/851765",
+            "https://go.dev/cl/868821",
+            "https://go.dev/cl/868822",
+            "https://go.dev/issue/82374",
+            "https://groups.google.com/g/golang-announce/c/m-SiZ8ZdQyI",
+            "https://linux.oracle.com/cve/CVE-2026-97044.html",
+            "https://linux.oracle.com/errata/ELSA-2026-115888.html",
+            "https://nvd.nist.gov/vuln/detail/CVE-2026-97044",
+            "https://pkg.go.dev/vuln/GO-2026-7051",
+            "https://www.cve.org/CVERecord?id=CVE-2026-97044"
+          ],
+          "PublishedDate": "2026-12-10T22:21:08.41Z",
+          "LastModifiedDate": "2026-12-18T23:23:48.647Z"
+        },
+        {
+          "VulnerabilityID": "CVE-2026-97047",
+          "VendorIDs": [
+            "GO-2026-7052"
+          ],
+          "PkgID": "stdlib@v1.27.4",
+          "PkgName": "stdlib",
+          "PkgIdentifier": {
+            "PURL": "pkg:golang/stdlib@v1.27.4",
+            "UID": "52bb946817bc2911"
+          },
+          "InstalledVersion": "v1.27.4",
+          "FixedVersion": "1.26.12, 1.27.5",
+          "Status": "fixed",
+          "Layer": {
+            "Digest": "sha256:3ea0a05b4edb3b95a104c99457d853327bc51839c82eae22e57582a6b0aa3cee",
+            "DiffID": "sha256:5e06f3114adf5df6f842e6030b78dcb16238d8569ec494bcb530dc74dd93ba83"
+          },
+          "PrimaryURL": "https://avd.aquasec.com/nvd/cve-2026-97047",
+          "DataSource": {
+            "ID": "govulndb",
+            "Name": "The Go Vulnerability Database",
+            "URL": "https://pkg.go.dev/vuln/"
+          },
+          "Fingerprint": "sha256:c009745256d713ac05618a44a5107f928902143fe5ce11362a18859beae22455",
+          "Title": "A malicious backend returning a very large number of trailers could ca ...",
+          "Description": "A malicious backend returning a very large number of trailers could cause excessive consumption in ReverseProxy, due to inefficient trailer deduplication in the net/http server. The server now handles deduplication of large numbers of trailers more efficiently.",
+          "Severity": "HIGH",
+          "CweIDs": [
+            "CWE-407"
+          ],
+          "VendorSeverity": {
+            "amazon": 3,
+            "azure": 2,
+            "oracle-oval": 3
+          },
+          "References": [
+            "https://advisory.echohq.com/cve/CVE-2026-97047",
+            "https://go.dev/cl/862201",
+            "https://go.dev/cl/868107",
+            "https://go.dev/cl/868481",
+            "https://go.dev/cl/868821",
+            "https://go.dev/issue/82948",
+            "https://groups.google.com/g/golang-announce/c/m-SiZ8ZdQyI",
+            "https://linux.oracle.com/cve/CVE-2026-97047.html",
+            "https://linux.oracle.com/errata/ELSA-2026-115888.html",
+            "https://nvd.nist.gov/vuln/detail/CVE-2026-97047",
+            "https://pkg.go.dev/vuln/GO-2026-7052"
+          ],
+          "PublishedDate": "2026-12-10T22:21:08.54Z",
+          "LastModifiedDate": "2026-12-18T23:23:48.647Z"
+        },
+        {
+          "VulnerabilityID": "CVE-2026-97048",
+          "VendorIDs": [
+            "GO-2026-7037"
+          ],
+          "PkgID": "stdlib@v1.27.4",
+          "PkgName": "stdlib",
+          "PkgIdentifier": {
+            "PURL": "pkg:golang/stdlib@v1.27.4",
+            "UID": "52bb946817bc2911"
+          },
+          "InstalledVersion": "v1.27.4",
+          "FixedVersion": "1.26.12, 1.27.5",
+          "Status": "fixed",
+          "Layer": {
+            "Digest": "sha256:3ea0a05b4edb3b95a104c99457d853327bc51839c82eae22e57582a6b0aa3cee",
+            "DiffID": "sha256:5e06f3114adf5df6f842e6030b78dcb16238d8569ec494bcb530dc74dd93ba83"
+          },
+          "PrimaryURL": "https://avd.aquasec.com/nvd/cve-2026-97048",
+          "DataSource": {
+            "ID": "govulndb",
+            "Name": "The Go Vulnerability Database",
+            "URL": "https://pkg.go.dev/vuln/"
+          },
+          "Fingerprint": "sha256:5ae3a1078928ff80161d1dfc95d00167c57f2444391e6739df7009c2df74ffc3",
+          "Title": "A maliciously-crafted Content-Type or Content-Disposition header could ...",
+          "Description": "A maliciously-crafted Content-Type or Content-Disposition header could cause excessive allocations in parsing, by including large numbers of unused RFC 2231 continuation parameters. This affects net/http.Request form parsing, net/http/httputil.ReverseProxy, and mime/multipart.Reader.",
+          "Severity": "HIGH",
+          "CweIDs": [
+            "CWE-1325"
+          ],
+          "VendorSeverity": {
+            "amazon": 3,
+            "oracle-oval": 3
+          },
+          "References": [
+            "https://go.dev/cl/870223",
+            "https://go.dev/issue/83243",
+            "https://groups.google.com/g/golang-announce/c/m-SiZ8ZdQyI",
+            "https://linux.oracle.com/cve/CVE-2026-97048.html",
+            "https://linux.oracle.com/errata/ELSA-2026-115888.html",
+            "https://pkg.go.dev/vuln/GO-2026-7037"
+          ],
+          "PublishedDate": "2026-12-10T22:21:08.653Z",
+          "LastModifiedDate": "2026-12-18T23:23:48.647Z"
+        },
+        {
+          "VulnerabilityID": "CVE-2026-97049",
+          "VendorIDs": [
+            "GO-2026-7039"
+          ],
+          "PkgID": "stdlib@v1.27.4",
+          "PkgName": "stdlib",
+          "PkgIdentifier": {
+            "PURL": "pkg:golang/stdlib@v1.27.4",
+            "UID": "52bb946817bc2911"
+          },
+          "InstalledVersion": "v1.27.4",
+          "FixedVersion": "1.26.12, 1.27.5",
+          "Status": "fixed",
+          "Layer": {
+            "Digest": "sha256:3ea0a05b4edb3b95a104c99457d853327bc51839c82eae22e57582a6b0aa3cee",
+            "DiffID": "sha256:5e06f3114adf5df6f842e6030b78dcb16238d8569ec494bcb530dc74dd93ba83"
+          },
+          "PrimaryURL": "https://avd.aquasec.com/nvd/cve-2026-97049",
+          "DataSource": {
+            "ID": "govulndb",
+            "Name": "The Go Vulnerability Database",
+            "URL": "https://pkg.go.dev/vuln/"
+          },
+          "Fingerprint": "sha256:98ec8ef66789babb9e6dd15a6d33fd34e99457eb57b080a48c95d2ded5fefb3a",
+          "Title": "A Content-Disposition header containing a small field and/or file name ...",
+          "Description": "A Content-Disposition header containing a small field and/or file name in a long header value (filled with spaces or other parameters) pinned the entire header in memory while only counting the field and file name against parsing limits.",
+          "Severity": "HIGH",
+          "CweIDs": [
+            "CWE-401"
+          ],
+          "VendorSeverity": {
+            "amazon": 3,
+            "oracle-oval": 3
+          },
+          "References": [
+            "https://go.dev/cl/870224",
+            "https://go.dev/issue/83244",
+            "https://groups.google.com/g/golang-announce/c/m-SiZ8ZdQyI",
+            "https://linux.oracle.com/cve/CVE-2026-97049.html",
+            "https://linux.oracle.com/errata/ELSA-2026-115888.html",
+            "https://pkg.go.dev/vuln/GO-2026-7039"
+          ],
+          "PublishedDate": "2026-12-10T22:21:08.75Z",
+          "LastModifiedDate": "2026-12-18T23:23:48.647Z"
+        },
+        {
+          "VulnerabilityID": "CVE-2026-97050",
+          "VendorIDs": [
+            "GO-2026-7038"
+          ],
+          "PkgID": "stdlib@v1.27.4",
+          "PkgName": "stdlib",
+          "PkgIdentifier": {
+            "PURL": "pkg:golang/stdlib@v1.27.4",
+            "UID": "52bb946817bc2911"
+          },
+          "InstalledVersion": "v1.27.4",
+          "FixedVersion": "1.27.5",
+          "Status": "fixed",
+          "Layer": {
+            "Digest": "sha256:3ea0a05b4edb3b95a104c99457d853327bc51839c82eae22e57582a6b0aa3cee",
+            "DiffID": "sha256:5e06f3114adf5df6f842e6030b78dcb16238d8569ec494bcb530dc74dd93ba83"
+          },
+          "PrimaryURL": "https://avd.aquasec.com/nvd/cve-2026-97050",
+          "DataSource": {
+            "ID": "govulndb",
+            "Name": "The Go Vulnerability Database",
+            "URL": "https://pkg.go.dev/vuln/"
+          },
+          "Fingerprint": "sha256:7df69f0ec4304414b2ee8b90411025a545cf05859b75ba0875603afb68c0c92b",
+          "Title": "When using the ReportErrorsWithLegacySemantics(true) option (always se ...",
+          "Description": "When using the ReportErrorsWithLegacySemantics(true) option (always set by encoding/json, off by default in encoding/json/v2), a malicious input could cause decoding to construct a large number of error values, leading to CPU and/or memory consumption disproportionate to the input size.",
+          "Severity": "HIGH",
+          "CweIDs": [
+            "CWE-405"
+          ],
+          "VendorSeverity": {
+            "oracle-oval": 3
+          },
+          "References": [
+            "https://go.dev/cl/870225",
+            "https://go.dev/cl/871243",
+            "https://go.dev/issue/83251",
+            "https://groups.google.com/g/golang-announce/c/m-SiZ8ZdQyI",
+            "https://linux.oracle.com/cve/CVE-2026-97050.html",
+            "https://linux.oracle.com/errata/ELSA-2026-115888.html",
+            "https://pkg.go.dev/vuln/GO-2026-7038"
+          ],
+          "PublishedDate": "2026-12-10T22:21:08.867Z",
+          "LastModifiedDate": "2026-12-18T23:23:48.647Z"
+        },
+        {
+          "VulnerabilityID": "CVE-2026-97053",
+          "VendorIDs": [
+            "GO-2026-7049"
+          ],
+          "PkgID": "stdlib@v1.27.4",
+          "PkgName": "stdlib",
+          "PkgIdentifier": {
+            "PURL": "pkg:golang/stdlib@v1.27.4",
+            "UID": "52bb946817bc2911"
+          },
+          "InstalledVersion": "v1.27.4",
+          "FixedVersion": "1.26.12, 1.27.5",
+          "Status": "fixed",
+          "Layer": {
+            "Digest": "sha256:3ea0a05b4edb3b95a104c99457d853327bc51839c82eae22e57582a6b0aa3cee",
+            "DiffID": "sha256:5e06f3114adf5df6f842e6030b78dcb16238d8569ec494bcb530dc74dd93ba83"
+          },
+          "PrimaryURL": "https://avd.aquasec.com/nvd/cve-2026-97053",
+          "DataSource": {
+            "ID": "govulndb",
+            "Name": "The Go Vulnerability Database",
+            "URL": "https://pkg.go.dev/vuln/"
+          },
+          "Fingerprint": "sha256:c6b66cd9774c7c7f076b091263652c6542fe28da45a084ec00e4656b1eac381f",
+          "Title": "Under certain circumstances, an HTTPS proxy could observe the content  ...",
+          "Description": "Under certain circumstances, an HTTPS proxy could observe the content of HTTPS requests sent by a net/http client. If the client is configured to use an https:// proxy, and the client sends an unencrypted HTTP request to some target host via the proxy, the encrypted connection to the proxy was improperly placed in the client connection pool under the address of the target host. A subsequent encrypted HTTPS request to that target would then be sent directly to the proxy.",
+          "Severity": "HIGH",
+          "CweIDs": [
+            "CWE-923"
+          ],
+          "VendorSeverity": {
+            "amazon": 3,
+            "oracle-oval": 3
+          },
+          "References": [
+            "https://go.dev/cl/865664",
+            "https://go.dev/cl/865947",
+            "https://go.dev/cl/867325",
+            "https://go.dev/issue/83349",
+            "https://groups.google.com/g/golang-announce/c/m-SiZ8ZdQyI",
+            "https://linux.oracle.com/cve/CVE-2026-97053.html",
+            "https://linux.oracle.com/errata/ELSA-2026-115888.html",
+            "https://pkg.go.dev/vuln/GO-2026-7049"
+          ],
+          "PublishedDate": "2026-12-10T22:21:08.98Z",
+          "LastModifiedDate": "2026-12-18T23:23:48.647Z"
+        }
+      ]
+    }
+  ]
+}
