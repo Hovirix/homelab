@@ -1,0 +1,132 @@
+# HX Lab operator approval for PR #340: https://github.com/Hovirix/homelab/pull/340
+# Reviewed Caddy 2.11.9 digest: sha256:17505a5e55432764957953787b065f400a1f1a0c280c3b4da2c99ce4746708d6
+# Reassess at expiry, when a patched image ships, or if the image, exposure,
+# privileges, or advisory changes. Keep public ingress disabled.
+vulnerabilities:
+  - id: CVE-2026-107494
+    owner: Hovirix
+    statement: >-
+      Temporary acceptance for private ingress. Caddy is statically linked;
+      OpenSSL QUIC denial of service remains possible for affected utilities if used.
+      https://www.cve.org/CVERecord?id=CVE-2026-107494
+    expired_at: 2027-01-20
+    purls:
+      - pkg:apk/alpine/libcrypto3@3.5.9-r0?arch=x86_64&distro=3.24.4
+      - pkg:apk/alpine/libssl3@3.5.9-r0?arch=x86_64&distro=3.24.4
+  - id: CVE-2026-116591
+    owner: Hovirix
+    statement: >-
+      Configured Zstandard response compression uses the encoder. Accept residual
+      crash risk if untrusted input reaches the decoder.
+      https://www.cve.org/CVERecord?id=CVE-2026-116591
+    expired_at: 2027-01-20
+    purls:
+      - pkg:golang/github.com/klauspost/compress@v1.20.1
+  - id: CVE-2026-124709
+    owner: Hovirix
+    statement: >-
+      Temporary acceptance for private ingress. Caddy is statically linked;
+      OpenSSL QUIC server denial of service remains possible if that stack is used.
+      https://www.cve.org/CVERecord?id=CVE-2026-124709
+    expired_at: 2027-01-20
+    purls:
+      - pkg:apk/alpine/libcrypto3@3.5.9-r0?arch=x86_64&distro=3.24.4
+      - pkg:apk/alpine/libssl3@3.5.9-r0?arch=x86_64&distro=3.24.4
+  - id: CVE-2026-124747
+    owner: Hovirix
+    statement: >-
+      Caddy starts directly and does not use BusyBox wget for FTP resumes.
+      Accept residual code execution or crash risk if an operator uses that feature.
+      https://www.cve.org/CVERecord?id=CVE-2026-124747
+    expired_at: 2027-01-20
+    purls:
+      - pkg:apk/alpine/busybox@1.37.0-r31?arch=x86_64&distro=3.24.4
+      - pkg:apk/alpine/busybox-binsh@1.37.0-r31?arch=x86_64&distro=3.24.4
+      - pkg:apk/alpine/ssl_client@1.37.0-r31?arch=x86_64&distro=3.24.4
+  - id: CVE-2026-140044
+    owner: Hovirix
+    statement: >-
+      Caddy starts directly; the affected BusyBox OpenRC HTTP service is absent.
+      File disclosure would matter if that service were introduced and started.
+      https://www.cve.org/CVERecord?id=CVE-2026-140044
+    expired_at: 2027-01-20
+    purls:
+      - pkg:apk/alpine/busybox@1.37.0-r31?arch=x86_64&distro=3.24.4
+      - pkg:apk/alpine/busybox-binsh@1.37.0-r31?arch=x86_64&distro=3.24.4
+      - pkg:apk/alpine/ssl_client@1.37.0-r31?arch=x86_64&distro=3.24.4
+  - id: CVE-2026-38754
+    owner: Hovirix
+    statement: >-
+      Caddy starts directly without the BusyBox shell. Accept residual shell
+      denial of service if untrusted input reaches an affected invocation.
+      https://www.cve.org/CVERecord?id=CVE-2026-38754
+    expired_at: 2027-01-20
+    purls:
+      - pkg:apk/alpine/busybox@1.37.0-r31?arch=x86_64&distro=3.24.4
+      - pkg:apk/alpine/busybox-binsh@1.37.0-r31?arch=x86_64&distro=3.24.4
+      - pkg:apk/alpine/ssl_client@1.37.0-r31?arch=x86_64&distro=3.24.4
+  - id: CVE-2026-78661
+    owner: Hovirix
+    statement: >-
+      Private routes proxy HTML without a configured HTML parser. Accept residual
+      resource exhaustion if untrusted HTML reaches the affected parser.
+      https://www.cve.org/CVERecord?id=CVE-2026-78661
+    expired_at: 2027-01-20
+    purls:
+      - pkg:golang/golang.org/x/net@v0.60.0
+  - id: CVE-2026-97044
+    owner: Hovirix
+    statement: >-
+      Upstream hosts are configured statically. Accept potential CPU exhaustion
+      if untrusted hostnames reach Go IDNA conversion while ingress is private.
+      https://www.cve.org/CVERecord?id=CVE-2026-97044
+    expired_at: 2027-01-20
+    purls:
+      - pkg:golang/golang.org/x/net@v0.60.0
+      - pkg:golang/stdlib@v1.27.3
+  - id: CVE-2026-97047
+    owner: Hovirix
+    statement: >-
+      Explicitly accept the risk that a compromised backend can exhaust Caddy
+      resources and disrupt private ingress while awaiting a patched image.
+      https://www.cve.org/CVERecord?id=CVE-2026-97047
+    expired_at: 2027-01-20
+    purls:
+      - pkg:golang/golang.org/x/net@v0.60.0
+      - pkg:golang/stdlib@v1.27.3
+  - id: CVE-2026-97048
+    owner: Hovirix
+    statement: >-
+      Accept potential resource exhaustion if crafted MIME headers reach an
+      affected Go parsing path while ingress is private.
+      https://www.cve.org/CVERecord?id=CVE-2026-97048
+    expired_at: 2027-01-20
+    purls:
+      - pkg:golang/stdlib@v1.27.3
+  - id: CVE-2026-97049
+    owner: Hovirix
+    statement: >-
+      Routes proxy requests without configured multipart parsing in Caddy.
+      Accept residual memory exhaustion if untrusted multipart data is parsed.
+      https://www.cve.org/CVERecord?id=CVE-2026-97049
+    expired_at: 2027-01-20
+    purls:
+      - pkg:golang/stdlib@v1.27.3
+  - id: CVE-2026-97050
+    owner: Hovirix
+    statement: >-
+      Admin API is disabled. Accept residual CPU or memory exhaustion if
+      untrusted JSON reaches another Go decoding path.
+      https://www.cve.org/CVERecord?id=CVE-2026-97050
+    expired_at: 2027-01-20
+    purls:
+      - pkg:golang/stdlib@v1.27.3
+  - id: CVE-2026-97053
+    owner: Hovirix
+    statement: >-
+      No outbound HTTPS proxy is configured for Caddy. Accept residual request
+      disclosure risk if an affected Go client is configured to use one.
+      https://www.cve.org/CVERecord?id=CVE-2026-97053
+    expired_at: 2027-01-20
+    purls:
+      - pkg:golang/stdlib@v1.27.3
