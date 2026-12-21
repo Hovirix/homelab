@@ -254,16 +254,15 @@ groups:
           severity: critical
         isPaused: false
   - orgId: 1
-    name: traefik-workload
+    name: caddy-workload
     folder: Alerts
     interval: 1m
 
     rules:
 
-      # TRAEFIK MISSING
-      # Critical when Incus metrics have not reported traefik for 3 minutes.
-      - uid: traefik-missing
-        title: "Traefik: container missing"
+      # Critical when Incus metrics have not reported Caddy for 3 minutes.
+      - uid: caddy-missing
+        title: "Caddy: container missing"
         condition: C
         data:
           - refId: A
@@ -277,7 +276,7 @@ groups:
                 uid: metrics
               editorMode: code
               expr: |
-                absent_over_time(incus_boot_time_seconds{job="incus",project="homelab",name="traefik"}[3m]) and on() (up{job="incus"} == 1)
+                absent_over_time(incus_boot_time_seconds{job="incus",project="homelab",name="caddy"}[3m]) and on() (up{job="incus"} == 1)
               instant: true
               intervalMs: 1000
               maxDataPoints: 43200
@@ -311,7 +310,7 @@ groups:
         execErrState: Error
         for: 0s
         annotations:
-          summary: Traefik · container missing
+          summary: Caddy · container missing
           description: Container not seen for 3m
         labels:
           severity: critical

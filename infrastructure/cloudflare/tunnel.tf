@@ -40,9 +40,9 @@ resource "cloudflare_zero_trust_tunnel_cloudflared_config" "homelab" {
       # Uncomment with the public DNS records to restore public ingress.
       # for hostname in local.hostnames : {
       #   hostname = hostname
-      #   service  = "https://traefik.homelab.internal:443"
+      #   service  = "https://caddy.homelab.internal:443"
       #   origin_request = {
-      #     origin_server_name = local.domain
+      #     origin_server_name = hostname
       #   }
       # }
       ], [

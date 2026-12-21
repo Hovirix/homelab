@@ -16,12 +16,12 @@ locals {
     { from = "alloy", to = "victoriametrics", port = "8428" },
     { from = "alloy", to = "loki", port = "3100" },
     { from = "alloy", to = "miniflux", port = "8080" },
-    { from = "alloy", to = "traefik", port = "8082" },
+    { from = "alloy", to = "caddy", port = "8082" },
     { from = "alloy", to = "grafana", port = "3000" },
     { from = "alloy", to = "postgres-exporter", port = "9187" },
     { from = "alloy", to = "valkey-exporter", port = "9121" },
     { from = "alloy", to = "cloudflared", port = "2000" },
-    { from = "alloy", to = "traefik", port = "443" },
+    { from = "alloy", to = "caddy", port = "443" },
     { from = "alloy", to = "router", port = "9101" },
     { from = "alloy", to = "router", port = "53", protocol = "udp" },
     { from = "alloy", to = "cloudflare_dns", port = "53", protocol = "udp" },
@@ -33,7 +33,7 @@ locals {
     { from = "authentik", to = "postgres", port = "5432" },
     { from = "authentik-worker", to = "postgres", port = "5432" },
     { from = "authentik-worker", to = "internet", port = "443" },
-    { from = "authentik-worker", to = "traefik", port = "443" },
+    { from = "authentik-worker", to = "caddy", port = "443" },
 
     # Backup
     { from = "borgmatic", to = "postgres", port = "5432" },
@@ -41,7 +41,7 @@ locals {
     { from = "borgmatic", to = "internet", port = "23,80,443" },
 
     # Cloudflared
-    { from = "cloudflared", to = "traefik", port = "443" },
+    { from = "cloudflared", to = "caddy", port = "443" },
     { from = "cloudflared", to = "internet", port = "443,7844" },
     { from = "cloudflared", to = "internet", port = "7844", protocol = "udp" },
 
@@ -50,30 +50,30 @@ locals {
     { from = "grafana", to = "victoriametrics", port = "8428" },
     { from = "grafana", to = "loki", port = "3100" },
     { from = "grafana", to = "ntfy", port = "8080", ingress = false },
-    { from = "grafana", to = "traefik", port = "443" },
+    { from = "grafana", to = "caddy", port = "443" },
     { from = "grafana", to = "internet", port = "443" },
 
     # Hermes
     { from = "hermes", to = "internet", port = "80,443" },
-    { from = "hermes", to = "traefik", port = "443" },
+    { from = "hermes", to = "caddy", port = "443" },
 
     # Immich
     { from = "immich", to = "postgres", port = "5432" },
     { from = "immich", to = "valkey", port = "6379" },
     { from = "immich", to = "immich-machine-learning", port = "3003" },
-    { from = "immich", to = "traefik", port = "443" },
+    { from = "immich", to = "caddy", port = "443" },
     { from = "immich", to = "internet", port = "443" },
     { from = "immich-machine-learning", to = "internet", port = "443" },
 
     # Mail Archiver
     { from = "mail-archiver", to = "postgres", port = "5432" },
-    { from = "mail-archiver", to = "traefik", port = "443" },
+    { from = "mail-archiver", to = "caddy", port = "443" },
     { from = "mail-archiver", to = "internet", port = "443,993" },
 
     # Miniflux
     { from = "miniflux", to = "postgres", port = "5432" },
-    # Authentik's public issuer resolves to Traefik inside the lab.
-    { from = "miniflux", to = "traefik", port = "443" },
+    # Authentik's public issuer resolves to Caddy inside the lab.
+    { from = "miniflux", to = "caddy", port = "443" },
     { from = "miniflux", to = "internet", port = "80,443" },
 
     # Ntfy
@@ -84,44 +84,43 @@ locals {
     { from = "openclaw", to = "internet", port = "80,443" },
 
     # OmniRoute
-    { from = "omniroute", to = "traefik", port = "443" },
+    { from = "omniroute", to = "caddy", port = "443" },
     { from = "omniroute", to = "internet", port = "443" },
 
     # Paperless
     { from = "paperless", to = "postgres", port = "5432" },
     { from = "paperless", to = "valkey", port = "6379" },
-    { from = "paperless", to = "traefik", port = "443" },
+    { from = "paperless", to = "caddy", port = "443" },
     { from = "paperless", to = "internet", port = "443" },
 
     # Exporters
     { from = "postgres-exporter", to = "postgres", port = "5432" },
     { from = "valkey-exporter", to = "valkey", port = "6379" },
 
-    # Traefik
-    { from = "traefik", to = "miniflux", port = "8080" },
-    { from = "traefik", to = "authentik", port = "9000" },
-    { from = "traefik", to = "immich", port = "2283" },
-    { from = "traefik", to = "vaultwarden", port = "80" },
-    { from = "traefik", to = "ntfy", port = "8080" },
-    { from = "traefik", to = "paperless", port = "8000" },
-    { from = "traefik", to = "mail-archiver", port = "5000" },
-    { from = "traefik", to = "openclaw", port = "18789" },
-    { from = "traefik", to = "hermes", port = "9120" },
-    { from = "traefik", to = "omniroute", port = "20128" },
-    { from = "traefik", to = "grafana", port = "3000" },
-    { from = "traefik", to = "loki", port = "3100" },
-    { from = "traefik", to = "internet", port = "443" },
-    # ACME checks TXT records directly against authoritative nameservers.
-    { from = "traefik", to = "internet", port = "53", protocol = "udp" },
-    { from = "traefik", to = "internet", port = "53" },
+    # Caddy
+    { from = "caddy", to = "miniflux", port = "8080" },
+    { from = "caddy", to = "authentik", port = "9000" },
+    { from = "caddy", to = "immich", port = "2283" },
+    { from = "caddy", to = "vaultwarden", port = "80" },
+    { from = "caddy", to = "ntfy", port = "8080" },
+    { from = "caddy", to = "paperless", port = "8000" },
+    { from = "caddy", to = "mail-archiver", port = "5000" },
+    { from = "caddy", to = "openclaw", port = "18789" },
+    { from = "caddy", to = "hermes", port = "9120" },
+    { from = "caddy", to = "omniroute", port = "20128" },
+    { from = "caddy", to = "grafana", port = "3000" },
+    { from = "caddy", to = "loki", port = "3100" },
+    { from = "caddy", to = "internet", port = "443" },
+    { from = "caddy", to = "internet", port = "53", protocol = "udp" },
+    { from = "caddy", to = "internet", port = "53" },
 
     # Vaultwarden
     { from = "vaultwarden", to = "postgres", port = "5432" },
-    { from = "vaultwarden", to = "traefik", port = "443" },
+    { from = "vaultwarden", to = "caddy", port = "443" },
     { from = "vaultwarden", to = "internet", port = "443" },
 
     # Host
-    { from = "host", to = "traefik", port = "443" },
+    { from = "host", to = "caddy", port = "443" },
     { from = "host", to = "loki", port = "3100" },
   ]
 }
