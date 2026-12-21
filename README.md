@@ -44,7 +44,7 @@ Applications run as containers and virtual machines on a single IncusOS host. Ne
 
 - Dedicated management network.
 - Internal DNS and service discovery.
-- Reverse proxy and automated TLS certificates through Traefik.
+- Reverse proxy and automated TLS certificates through Caddy.
 - Public web access through Cloudflare Tunnel.
 - Private application access and remote administration through Tailscale.
 

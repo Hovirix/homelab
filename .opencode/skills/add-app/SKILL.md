@@ -17,7 +17,7 @@ description: Use when adding a new app or service to HX Lab, such as "add Minifl
 
 6. Create the Authentik provider and application blueprint under `platform/files/authentik/`. Update `memberships.yaml` for the agreed group access and disable local login using the upstream-supported settings.
 
-7. For public ingress, update the Cloudflare hostname, native Traefik routes, and HTTPS probes. Add persistent application volumes to the native backup configuration when required; database-only apps use the PostgreSQL backup.
+7. For public ingress, update the Cloudflare hostname, Caddyfile, and HTTPS probes. Add persistent application volumes to the native backup configuration when required; database-only apps use the PostgreSQL backup.
 
 8. Run relevant OpenTofu and configuration checks. Do not deploy or apply infrastructure unless explicitly requested. Distinguish static checks from live verification.
 
