@@ -4,7 +4,7 @@ locals {
   services = {
     postgres                  = 10
     miniflux                  = 11
-    traefik                   = 12
+    caddy                     = 12
     cloudflared               = 13
     valkey                    = 14
     authentik                 = 15

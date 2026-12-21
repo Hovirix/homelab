@@ -1,0 +1,116 @@
+{
+	admin off
+	acme_dns cloudflare {env.CLOUDFLARE_API_TOKEN}
+	metrics
+
+	servers :443 {
+		trusted_proxies static 10.100.0.13/32
+		trusted_proxies_strict
+	}
+}
+
+(common) {
+	log
+	encode zstd gzip
+	import security_headers
+}
+
+(security_headers) {
+	header {
+		Strict-Transport-Security "max-age=31536000"
+		X-Content-Type-Options nosniff
+		Referrer-Policy strict-origin-when-cross-origin
+	}
+}
+
+:8082 {
+	metrics /metrics
+}
+
+authentik.hovirix.dev {
+	import common
+	reverse_proxy authentik.homelab.internal:9000
+}
+
+immich.hovirix.dev {
+	import common
+	reverse_proxy immich.homelab.internal:2283
+}
+
+vaultwarden.hovirix.dev {
+	import common
+	reverse_proxy vaultwarden.homelab.internal:80
+}
+
+ntfy.hovirix.dev {
+	import common
+	reverse_proxy ntfy.homelab.internal:8080
+}
+
+paperless.hovirix.dev {
+	import common
+	respond /admin* 403
+	reverse_proxy paperless.homelab.internal:8000
+}
+
+mail-archiver.hovirix.dev {
+	import common
+	reverse_proxy mail-archiver.homelab.internal:5000
+}
+
+hermes.hovirix.dev {
+	import common
+	reverse_proxy hermes.homelab.internal:9120
+}
+
+omniroute.hovirix.dev {
+	import common
+	reverse_proxy omniroute.homelab.internal:20128
+}
+
+miniflux.hovirix.dev {
+	import common
+	respond /metrics* 404
+	reverse_proxy miniflux.homelab.internal:8080
+}
+
+grafana.hovirix.dev {
+	import common
+	respond /metrics* 404
+	reverse_proxy grafana.homelab.internal:3000
+}
+
+openclaw.hovirix.dev {
+	import common
+
+	route {
+		reverse_proxy /outpost.goauthentik.io/* authentik.homelab.internal:9000
+
+		request_header -X-Authentik-Username
+		request_header -X-OpenClaw-Scopes
+
+		forward_auth authentik.homelab.internal:9000 {
+			uri /outpost.goauthentik.io/auth/caddy
+			copy_headers X-Authentik-Username X-OpenClaw-Scopes
+		}
+
+		reverse_proxy openclaw.homelab.internal:18789
+	}
+}
+
+loki.hovirix.dev {
+	import common
+
+	@push {
+		method POST
+		path /loki/api/v1/push
+	}
+
+	handle @push {
+		reverse_proxy loki.homelab.internal:3100
+	}
+
+	handle {
+		respond 404
+	}
+}

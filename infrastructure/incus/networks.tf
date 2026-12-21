@@ -10,7 +10,7 @@ resource "incus_network" "homelab" {
     "ipv6.address" = "none"
     "dns.domain"   = "homelab.internal"
     "dns.mode"     = "managed"
-    # Resolve lab hostnames directly to Traefik for guests on this bridge.
+    # Resolve lab hostnames directly to Caddy for guests on this bridge.
     "raw.dnsmasq" = "address=/hovirix.dev/10.100.0.12"
   }
 }

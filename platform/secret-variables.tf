@@ -243,7 +243,7 @@ variable "postgres_vaultwarden_password" {
   sensitive = true
 }
 
-variable "traefik_cf_dns_api_token" {
+variable "caddy_cf_dns_api_token" {
   type      = string
   sensitive = true
 }
