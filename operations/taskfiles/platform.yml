@@ -56,8 +56,21 @@ tasks:
     cmd: incus exec postgres -- /docker-entrypoint-initdb.d/initialize.sh
 
   vm:configure:
+    desc: Configure the OpenClaw and Hermes VMs
+    cmds:
+      - task: vm:configure:openclaw
+      - task: vm:configure:hermes
+
+  vm:configure:openclaw:
     desc: Configure the OpenClaw VM
     requires:
       vars: [INCUS_REMOTE, INCUS_PROJECT]
     dir: platform/vms/openclaw
+    cmd: ansible-playbook -i inventory.yml configure.yml
+
+  vm:configure:hermes:
+    desc: Configure the Hermes VM
+    requires:
+      vars: [INCUS_REMOTE, INCUS_PROJECT]
+    dir: platform/vms/hermes
     cmd: ansible-playbook -i inventory.yml configure.yml
