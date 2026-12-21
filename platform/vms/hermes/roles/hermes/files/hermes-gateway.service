@@ -1,0 +1,22 @@
+[Unit]
+Description=Hermes Agent Gateway
+Wants=network-online.target
+After=network-online.target
+RequiresMountsFor=/home/ubuntu/.hermes
+ConditionPathIsMountPoint=/home/ubuntu/.hermes
+
+[Service]
+User=ubuntu
+WorkingDirectory=/home/ubuntu
+Environment=HOME=/home/ubuntu
+Environment=HERMES_HOME=/home/ubuntu/.hermes
+Environment=HERMES_RUNTIME_DIR=/home/ubuntu/.local/share/hermes/runtime
+Environment=PATH=/home/ubuntu/.local/bin:/usr/local/bin:/usr/bin:/bin
+ExecStart=/home/ubuntu/.local/share/hermes/agent/.hermes/bin/hermes gateway run
+NoNewPrivileges=true
+UMask=0077
+Restart=on-failure
+RestartSec=5
+
+[Install]
+WantedBy=multi-user.target

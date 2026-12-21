@@ -38,6 +38,10 @@ http:
       entryPoints: [websecure]
       middlewares: [openclaw-headers, openclaw-auth]
       service: openclaw
+    hermes:
+      rule: "Host(`hermes.hovirix.dev`)"
+      entryPoints: [websecure]
+      service: hermes
     omniroute-outpost:
       rule: "Host(`omniroute.hovirix.dev`) && PathPrefix(`/outpost.goauthentik.io/`)"
       entryPoints: [websecure]
@@ -110,6 +114,10 @@ http:
       loadBalancer:
         servers:
           - url: http://openclaw.homelab.internal:18789
+    hermes:
+      loadBalancer:
+        servers:
+          - url: http://hermes.homelab.internal:9120
     omniroute:
       loadBalancer:
         servers:

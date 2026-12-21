@@ -1,0 +1,7 @@
+- name: Configure the dedicated Hermes VM
+  hosts: hermes
+  gather_facts: false
+  roles:
+    - role: base
+    - role: browser
+    - role: hermes

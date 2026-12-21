@@ -87,6 +87,13 @@ prometheus.exporter.blackbox "native" {
 		labels  = {service = "grafana", path = "lab", __param_hostname = "grafana.hovirix.dev"}
 	}
 
+ 	target {
+		name    = "hermes"
+		address = "https://traefik.homelab.internal/login"
+		module  = "https"
+		labels  = {service = "hermes", path = "lab", __param_hostname = "hermes.hovirix.dev"}
+	}
+
 	target {
 		name    = "immich"
 		address = "https://traefik.homelab.internal/api/server/ping"

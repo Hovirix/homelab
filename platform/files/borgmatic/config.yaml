@@ -2,6 +2,10 @@ source_directories:
   - /mnt/applications
 
 exclude_patterns:
+  - sh:/mnt/applications/hermes/state.db
+  - sh:/mnt/applications/hermes/state.db-wal
+  - sh:/mnt/applications/hermes/state.db-shm
+  - sh:/mnt/applications/hermes/state.db-journal
   - sh:/mnt/applications/omniroute/storage.sqlite
   - sh:/mnt/applications/omniroute/storage.sqlite-wal
   - sh:/mnt/applications/omniroute/storage.sqlite-shm
@@ -33,6 +37,8 @@ postgresql_databases:
     password: "{credential container postgres_password}"
 
 sqlite_databases:
+  - name: hermes
+    path: /mnt/applications/hermes/state.db
   - name: omniroute
     path: /mnt/applications/omniroute/storage.sqlite
 

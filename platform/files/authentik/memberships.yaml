@@ -143,4 +143,5 @@ entries:
         - !Find [authentik_core.group, [name, immich-admins]]
         - !Find [authentik_core.group, [name, vaultwarden-users]]
         - !Find [authentik_core.group, [name, openclaw-admins]]
+        - !Find [authentik_core.group, [name, hermes-admins]]
         - !Find [authentik_core.group, [name, omniroute-admins]]

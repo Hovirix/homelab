@@ -56,6 +56,7 @@ resource "incus_instance" "borgmatic" {
 
   dynamic "device" {
     for_each = {
+      hermes          = incus_storage_volume.hermes.name
       immich          = incus_storage_volume.immich["immich"].name
       mail-archiver   = incus_storage_volume.mail_archiver.name
       omniroute       = incus_storage_volume.omniroute.name

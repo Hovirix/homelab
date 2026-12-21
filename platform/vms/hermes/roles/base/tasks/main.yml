@@ -1,0 +1,30 @@
+- name: Install system dependencies
+  ansible.builtin.apt:
+    name:
+      - acl
+      - ca-certificates
+      - build-essential
+      - curl
+      - git
+      - libatomic1
+      - python3
+    update_cache: true
+    cache_valid_time: 3600
+    state: present
+
+- name: Remove direct sudo grants from the desktop account
+  ansible.builtin.lineinfile:
+    path: "{{ item }}"
+    regexp: '^\s*ubuntu\s+'
+    state: absent
+    validate: /usr/sbin/visudo -cf %s
+  loop: [/etc/sudoers.d/90-incus, /etc/sudoers.d/90-cloud-init-users]
+
+- name: Verify the desktop account has no sudo access
+  ansible.builtin.command: sudo -l -U ubuntu
+  environment:
+    LC_ALL: C
+  register: base_desktop_sudo
+  changed_when: false
+  failed_when: "'User ubuntu is not allowed to run sudo' not in (base_desktop_sudo.stdout ~ base_desktop_sudo.stderr)"
+  when: not ansible_check_mode

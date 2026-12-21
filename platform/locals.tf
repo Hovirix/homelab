@@ -24,6 +24,7 @@ locals {
     "postgres-exporter"       = 29
     "valkey-exporter"         = 30
     omniroute                 = 31
+    hermes                    = 32
   }
 
   addresses = {

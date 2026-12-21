@@ -1,0 +1,17 @@
+browser:
+  cdp_url: http://127.0.0.1:9222
+
+webapp:
+  enabled: true
+  host: 10.100.0.32
+  port: 9120
+  public_url: https://hermes.hovirix.dev
+
+dashboard:
+  trusted_proxies:
+    - 10.100.0.12
+  oauth:
+    provider: self-hosted
+    self_hosted:
+      issuer: https://authentik.hovirix.dev/application/o/hermes/
+      client_id: hermes-webapp
