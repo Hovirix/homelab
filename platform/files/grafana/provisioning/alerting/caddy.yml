@@ -1,21 +1,27 @@
 apiVersion: 1
 
+deleteRules:
+  - orgId: 1
+    uid: traefik-high-5xx
+  - orgId: 1
+    uid: traefik-missing
+
 groups:
   - orgId: 1
-    name: traefik
+    name: caddy
     folder: Alerts
     interval: 1m
 
     rules:
 
-      # TRAEFIK HIGH 5XX RATE
+      # CADDY HIGH 5XX RATE
       # Warning when BOTH are true over 10 minutes:
       #   - at least 5 HTTP 5xx responses occurred
-      #   - more than 10% of all Traefik service requests were 5xx
+      #   - more than 10% of all Caddy HTTPS requests were 5xx
       #
       # The minimum error count avoids noisy alerts on very low traffic.
-      - uid: traefik-high-5xx
-        title: "Traefik: HTTP 5xx rate high"
+      - uid: caddy-high-5xx
+        title: "Caddy: HTTP 5xx rate high"
         condition: C
         data:
           - refId: A
@@ -30,14 +36,14 @@ groups:
               editorMode: code
               expr: |
                 (
-                  sum(increase(traefik_service_requests_total{job="traefik",code=~"5.."}[10m])) >= 5
+                  sum(increase(caddy_http_request_duration_seconds_count{job="caddy",handler="subroute",code=~"5.."}[10m])) >= 5
                 )
                 and
                 (
-                  sum(increase(traefik_service_requests_total{job="traefik",code=~"5.."}[10m]))
+                  sum(increase(caddy_http_request_duration_seconds_count{job="caddy",handler="subroute",code=~"5.."}[10m]))
                   /
                   clamp_min(
-                    sum(increase(traefik_service_requests_total{job="traefik"}[10m])),
+                    sum(increase(caddy_http_request_duration_seconds_count{job="caddy",handler="subroute"}[10m])),
                     1
                   )
                   > 0.10
@@ -75,7 +81,7 @@ groups:
         execErrState: Error
         for: 5m
         annotations:
-          summary: Traefik · HTTP 5xx rate high
+          summary: Caddy · HTTP 5xx rate high
           description: '{{ printf "%.0f" $values.B.Value }} errors in 10m · error rate above 10% for 5m'
         labels:
           severity: warning

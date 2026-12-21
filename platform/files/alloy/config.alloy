@@ -20,7 +20,7 @@ prometheus.scrape "incus" {
 prometheus.scrape "services" {
 	targets = [
 		{__address__ = "miniflux.homelab.internal:8080", job = "miniflux"},
-		{__address__ = "traefik.homelab.internal:8082", job = "traefik"},
+		{__address__ = "caddy.homelab.internal:8082", job = "caddy"},
 		{__address__ = "loki.homelab.internal:3100", job = "loki"},
 		{__address__ = "victoriametrics.homelab.internal:8428", job = "victoriametrics"},
 		{__address__ = "grafana.homelab.internal:3000", job = "grafana"},
@@ -72,73 +72,73 @@ prometheus.exporter.blackbox "native" {
 		labels  = {node = "openwrt", kind = "dns", probe_target = "AdGuard DNS"}
 	}
 
-	// Dial Traefik internally while preserving each service's Host header and TLS SNI.
+	// Dial Caddy internally while preserving each service's Host header and TLS SNI.
 	target {
 		name    = "authentik"
-		address = "https://traefik.homelab.internal/-/health/ready/"
+		address = "https://caddy.homelab.internal/-/health/ready/"
 		module  = "https"
 		labels  = {service = "authentik", path = "lab", __param_hostname = "authentik.hovirix.dev"}
 	}
 
 	target {
 		name    = "grafana"
-		address = "https://traefik.homelab.internal/api/health"
+		address = "https://caddy.homelab.internal/api/health"
 		module  = "https"
 		labels  = {service = "grafana", path = "lab", __param_hostname = "grafana.hovirix.dev"}
 	}
 
  	target {
 		name    = "hermes"
-		address = "https://traefik.homelab.internal/login"
+		address = "https://caddy.homelab.internal/login"
 		module  = "https"
 		labels  = {service = "hermes", path = "lab", __param_hostname = "hermes.hovirix.dev"}
 	}
 
 	target {
 		name    = "immich"
-		address = "https://traefik.homelab.internal/api/server/ping"
+		address = "https://caddy.homelab.internal/api/server/ping"
 		module  = "https"
 		labels  = {service = "immich", path = "lab", __param_hostname = "immich.hovirix.dev"}
 	}
 
 	target {
 		name    = "mail-archiver"
-		address = "https://traefik.homelab.internal/Auth/Login"
+		address = "https://caddy.homelab.internal/Auth/Login"
 		module  = "https"
 		labels  = {service = "mail-archiver", path = "lab", __param_hostname = "mail-archiver.hovirix.dev"}
 	}
 
 	target {
 		name    = "miniflux"
-		address = "https://traefik.homelab.internal/healthcheck"
+		address = "https://caddy.homelab.internal/healthcheck"
 		module  = "https"
 		labels  = {service = "miniflux", path = "lab", __param_hostname = "miniflux.hovirix.dev"}
 	}
 
 	target {
 		name    = "ntfy"
-		address = "https://traefik.homelab.internal/v1/health"
+		address = "https://caddy.homelab.internal/v1/health"
 		module  = "https"
 		labels  = {service = "ntfy", path = "lab", __param_hostname = "ntfy.hovirix.dev"}
 	}
 
 	target {
 		name    = "omniroute"
-		address = "https://traefik.homelab.internal/healthz"
+		address = "https://caddy.homelab.internal/healthz"
 		module  = "https"
 		labels  = {service = "omniroute", path = "lab", __param_hostname = "omniroute.hovirix.dev"}
 	}
 
 	target {
 		name    = "paperless"
-		address = "https://traefik.homelab.internal/accounts/login/"
+		address = "https://caddy.homelab.internal/accounts/login/"
 		module  = "https"
 		labels  = {service = "paperless", path = "lab", __param_hostname = "paperless.hovirix.dev"}
 	}
 
 	target {
 		name    = "vaultwarden"
-		address = "https://traefik.homelab.internal/alive"
+		address = "https://caddy.homelab.internal/alive"
 		module  = "https"
 		labels  = {service = "vaultwarden", path = "lab", __param_hostname = "vaultwarden.hovirix.dev"}
 	}
