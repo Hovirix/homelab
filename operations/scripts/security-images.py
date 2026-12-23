@@ -496,7 +496,7 @@ def image_update(deployment):
 
 def report(manifest, reports):
     full = manifest["mode"] == "full"
-    overview, blocker_rows, details, summary = [], [], [], []
+    overview, blocker_rows, summary = [], [], []
     blocker_count = 0
     for deployment in manifest["deployments"]:
         target, image = deployment["target"], deployment["image"]
@@ -565,7 +565,6 @@ def report(manifest, reports):
         )
         if deployment["ignore"]:
             detail += f"Exception file: {code(deployment['ignore'])}.\n\n"
-        details.append(f"### {code(target)}\n\n{detail}")
         summary.append(f"## {code(target)}\n\nImage: {code(image)}\n\n")
         if old_image:
             summary.append(f"Base: {code(old_image)}\n\n")
@@ -600,7 +599,7 @@ def report(manifest, reports):
     else:
         status = "Pass"
 
-    comment = f"## Image security: {status}\n\n"
+    comment = "### Info\n\n"
     if overview:
         comment += report_table(
             (
@@ -615,21 +614,16 @@ def report(manifest, reports):
             overview,
             limit=12000,
         )
+    else:
+        comment += f"{status}.\n\n"
+
+    comment += "---\n\n### Update findings\n\n"
     if blocker_rows:
         headers = ("Workload", "CVE", "Severity", "Package", "Installed → fixed")
-        heading = "### Blocking findings\n\n"
-        comment += heading + report_table(headers, blocker_rows, limit=24000)
-        summary[:0] = [heading, report_table(headers, blocker_rows)]
-    if details and not full:
-        comment += "<details>\n<summary>Severity, inherited findings, and exceptions</summary>\n\n"
-        size = 0
-        for detail in details:
-            size += len(detail.encode())
-            if size > 12000:
-                comment += "_More workload details in the full report._\n\n"
-                break
-            comment += detail
-        comment += "</details>\n\n"
+        comment += report_table(headers, blocker_rows, limit=24000)
+        summary[:0] = ["### Blocking findings\n\n", report_table(headers, blocker_rows)]
+    else:
+        comment += "No new blocking findings.\n\n"
 
     header = f"# Image security: {status}\n\n{POLICY}\n\n"
     if not full and overview:
@@ -660,18 +654,21 @@ def run():
         status, failed = "Scan error", True
         print(f"Image security: {error}", file=sys.stderr)
         summary = f"# Image security: {status}\n\n{code(str(error))}\n"
-        comment = f"## Image security: {status}\n\n{code(str(error)[:500])}\n\n"
+        comment = (
+            f"### Info\n\n{status}.\n\n"
+            f"---\n\n### Update findings\n\n{code(str(error)[:500])}\n\n"
+        )
 
     (DIR / "summary.md").write_text(summary)
     pr = os.environ.get("SECURITY_MODE") == "pr"
     if pr:
         if url := os.environ.get("REPORT_URL"):
-            label = (
-                "Run logs"
+            footer = (
+                f"View the [scan logs]({url}) for details."
                 if status == "Scan error"
-                else "Full report and scan evidence (image-security artifact)"
+                else f"View the [security report]({url}) for the full scan results."
             )
-            comment += f"[{label}]({url})\n"
+            comment += f"---\n\n{footer}\n"
         (DIR / "comment.md").write_text(comment)
     if step_summary := os.environ.get("GITHUB_STEP_SUMMARY"):
         with open(step_summary, "a") as output:
