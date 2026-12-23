@@ -1,54 +1,16 @@
-# Context
+# HX Lab
 
-HX Lab is a desired-state homelab repository treated as production.
+This repository is production desired state. `infrastructure/` provisions infrastructure and holds IncusOS seeds. `platform/` manages native workloads in the Incus `homelab` project; `platform/vms/` provisions guests. Persistent workloads use independent ZFS volumes in `data`. Network infrastructure lives in [Netlab](https://github.com/hovirix/netlab).
 
-## Map
+## Changes and checks
 
-- `infrastructure/` manages infrastructure.
-- `infrastructure/incusos/` contains IncusOS installation seeds.
-- `platform/` manages native Incus workloads and their files.
-- `platform/vms/` contains guest provisioning playbooks.
-- `operations/` contains Task workflows and worker scripts.
-- `secrets/` contains encrypted production secrets.
-
-- Infra = IncusOS, Fedora CoreOS, Cloudflare, Hetzner (backups)
-- Platform = native Incus in the `homelab` project
-- Operations = Taskfile
-
-The native platform uses independent ZFS volumes in the `data` pool. The legacy shared Swarm volume is retained for recovery.
-Networking is managed separately at `https://github.com/hovirix/netlab`.
-
-## Philosophy
-
-- GitOps
-- KISS
-- DRY
-- Minimal dependencies
-- No unnecessary documentation
-
-## Code constraints
-
-- Strictly minimal code
-- Repetition and clarity > abstraction
-- Upstream implementations > custom glue code
-- Taskfiles call executable workers directly, without a `bash` or `python` prefix.
-- Set working directories with Task's `dir` and register cleanup with `defer`. Workers should not locate the repository, change directories, or install cleanup traps.
-- Task should orchestrate workers; workers should not call each other.
-
-## Operator UX
-
-- Keep operator wording concise and consistent with existing Task descriptions, prompts, and script output.
+- Make durable changes in Git. Get explicit authorization before applying changes, mutating live services, restoring data, or destroying resources. Production plans can require production credentials.
+- Use SecretSpec and SOPS conventions in `secrets/`. Keep plaintext secrets out of files and output.
+- Follow the nearest working example. Prefer upstream features, explicit repetition over needless abstraction, and minimal dependencies and documentation.
+- Use existing Task entry points. In `operations/`, Task calls executable workers directly, sets `dir`, and registers cleanup with `defer`. Workers do not locate the repo, change directories, install cleanup traps, or call each other. Match existing operator wording.
+- Run `task lint` for code and configuration changes and the relevant `task security:*` checks. Distinguish static checks, CI evidence, and live verification.
 
 ## Git
 
-Prefix every git commands with rtk.
-
-Use `type(scope): lowercase description` for commits, issues, and pull requests.
-
-Allowed types: `feat`, `fix`, `refactor`, `chore`.
-
-Allowed scopes: `infrastructure`, `platform`, `operations`, `security`, `secrets`, `tools`, `deps`.
-
-Issues: use `Goal`, `Context`, and `Done when` headings.
-
-Pull requests: use `What` and `Checks` headings in the body.
+- Use `type(scope): lowercase description` for commits, issues, and PRs. Types: `feat`, `fix`, `refactor`, `chore`. Scopes: `infrastructure`, `platform`, `operations`, `security`, `secrets`, `tools`, `deps`.
+- Issues: `Goal`, `Context`, `Done when`. PRs: `What`, `Checks`.
