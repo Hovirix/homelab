@@ -1,5 +1,5 @@
 locals {
-  authentik_image = "ghcr:goauthentik/server:2026.11.0@sha256:2621c13c611ef730d1c8bbc807bd4d7e2e786738347352f1c9cc05dcbd005398"
+  authentik_image = "ghcr:goauthentik/server:2026.11.1@sha256:14657b22a2a406c7f33bf4884c6bef5ae69ac328fd9e8df183adccd9b28f1c9d"
   authentik_config = {
     "environment.AUTHENTIK_SECRET_KEY"               = var.authentik_secret_key
     "environment.AUTHENTIK_POSTGRESQL__HOST"         = "postgres.homelab.internal"
@@ -77,7 +77,6 @@ locals {
     "environment.OMNIROUTE_CLIENT_ID"          = var.omniroute_client_id
     "environment.OMNIROUTE_CLIENT_SECRET"      = var.omniroute_client_secret
     "environment.PAPERLESS_CLIENT_ID"          = var.paperless_client_id
-    "environment.PAPERLESS_CLIENT_SECRET"      = var.paperless_client_secret
     "environment.VAULTWARDEN_CLIENT_ID"        = var.vaultwarden_client_id
     "environment.VAULTWARDEN_CLIENT_SECRET"    = var.vaultwarden_client_secret
   }

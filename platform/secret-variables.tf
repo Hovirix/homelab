@@ -188,11 +188,6 @@ variable "paperless_client_id" {
   sensitive = true
 }
 
-variable "paperless_client_secret" {
-  type      = string
-  sensitive = true
-}
-
 variable "paperless_db_password" {
   type      = string
   sensitive = true
@@ -248,7 +243,7 @@ variable "postgres_vaultwarden_password" {
   sensitive = true
 }
 
-variable "traefik_cf_dns_api_token" {
+variable "caddy_cf_dns_api_token" {
   type      = string
   sensitive = true
 }

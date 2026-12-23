@@ -1,0 +1,136 @@
+- name: Check Hermes state mount
+  ansible.builtin.command:
+    argv: [findmnt, --noheadings, --output, "SOURCE,FSTYPE", --mountpoint, /home/ubuntu/.hermes]
+  register: hermes_mount
+  changed_when: false
+  failed_when: >-
+    hermes_mount.rc not in [0, 1] or (hermes_mount.rc == 0 and hermes_mount.stdout.split() != ['incus_state', 'virtiofs'])
+  check_mode: false
+
+- name: Prevent mounting over existing data
+  ansible.builtin.command:
+    argv: [find, /home/ubuntu, -maxdepth, '2', -path, '/home/ubuntu/.hermes/*', -print, -quit]
+  register: hermes_contents
+  changed_when: false
+  failed_when: hermes_contents.rc != 0 or hermes_contents.stdout != ''
+  check_mode: false
+  when: hermes_mount.rc != 0
+
+- name: Mount Hermes state
+  ansible.posix.mount:
+    path: /home/ubuntu/.hermes
+    src: incus_state
+    fstype: virtiofs
+    state: mounted
+  when: not ansible_check_mode
+
+- name: Set Hermes state permissions
+  ansible.builtin.file:
+    path: /home/ubuntu/.hermes
+    state: directory
+    owner: ubuntu
+    group: ubuntu
+    mode: '0700'
+  when: not ansible_check_mode
+
+- name: Create Hermes install directory
+  ansible.builtin.file:
+    path: /home/ubuntu/.local/share/hermes
+    state: directory
+    mode: '0700'
+  become: true
+  become_user: ubuntu
+  when: not ansible_check_mode
+
+- name: Seed Hermes configuration so the installer builds the Webapp
+  ansible.builtin.copy:
+    src: config.yaml
+    dest: /home/ubuntu/.hermes/config.yaml
+    mode: '0600'
+    force: false
+  become: true
+  become_user: ubuntu
+  notify: Restart Hermes
+  when: not ansible_check_mode
+
+- name: Read Hermes configuration
+  ansible.builtin.slurp:
+    src: /home/ubuntu/.hermes/config.yaml
+  become: true
+  become_user: ubuntu
+  register: hermes_config
+  no_log: true
+  when: not ansible_check_mode
+
+- name: Apply managed Hermes settings without replacing local configuration
+  vars:
+    hermes_existing_config: "{{ hermes_config.content | b64decode | from_yaml | default({}, true) }}"
+    hermes_merged_config: >-
+      {{ hermes_existing_config | combine(lookup('ansible.builtin.file', role_path ~ '/files/config.yaml') | from_yaml, recursive=true) }}
+  ansible.builtin.copy:
+    content: "{{ hermes_merged_config | to_nice_yaml(indent=2, sort_keys=false) }}"
+    dest: /home/ubuntu/.hermes/config.yaml
+    mode: '0600'
+  become: true
+  become_user: ubuntu
+  no_log: true
+  notify: Restart Hermes
+  when:
+    - not ansible_check_mode
+    - hermes_existing_config != hermes_merged_config
+
+- name: Check for the native Hermes installation
+  ansible.builtin.stat:
+    path: /home/ubuntu/.local/share/hermes/agent/.hermes-bootstrap-complete
+  register: hermes_install
+
+- name: Download the upstream Hermes installer
+  ansible.builtin.get_url:
+    url: https://hermes-agent.nousresearch.com/install.sh
+    dest: /var/cache/hermes-install.sh
+    owner: root
+    group: root
+    mode: '0644'
+    force: true
+  when: not ansible_check_mode and not hermes_install.stat.exists
+
+- name: Install Hermes from the upstream stable channel
+  ansible.builtin.command:
+    argv:
+      - /usr/bin/bash
+      - /var/cache/hermes-install.sh
+      - --channel
+      - stable
+      - --dir
+      - /home/ubuntu/.local/share/hermes/agent
+      - --non-interactive
+      - --no-gateway-service
+      - --skip-browser
+    creates: /home/ubuntu/.local/share/hermes/agent/.hermes-bootstrap-complete
+  become: true
+  become_user: ubuntu
+  environment:
+    HOME: /home/ubuntu
+    HERMES_HOME: /home/ubuntu/.hermes
+    HERMES_RUNTIME_DIR: /home/ubuntu/.local/share/hermes/runtime
+  notify: Restart Hermes
+  when: not ansible_check_mode and not hermes_install.stat.exists
+
+- name: Install Hermes systemd service
+  ansible.builtin.copy:
+    src: hermes-gateway.service
+    dest: /etc/systemd/system/hermes-gateway.service
+    owner: root
+    group: root
+    mode: '0644'
+  notify: Restart Hermes
+
+- name: Apply Hermes service changes
+  ansible.builtin.meta: flush_handlers
+
+- name: Enable and start Hermes
+  ansible.builtin.systemd_service:
+    name: hermes-gateway.service
+    enabled: true
+    state: started
+  when: not ansible_check_mode

@@ -10,7 +10,7 @@ resource "incus_instance" "paperless" {
   name     = "paperless"
   project  = local.project
   profiles = [incus_profile.homelab.name]
-  image    = "ghcr:paperless-ngx/paperless-ngx:3.6.0@sha256:1b19c2776eac9188d3ce2dde9795ef97260c190ba8ad5abf77a3f8a74e2125d0"
+  image    = "ghcr:paperless-ngx/paperless-ngx:3.6.3@sha256:51992fd0d2b070a52c55b389025ee13d80991f05828f3c07b360e15d6a58b517"
 
   config = {
     "limits.cpu"                           = "2"
@@ -32,7 +32,6 @@ resource "incus_instance" "paperless" {
           provider_id = "authentik"
           name        = "authentik"
           client_id   = var.paperless_client_id
-          secret      = var.paperless_client_secret
           settings = {
             oauth_pkce_enabled = true
             server_url         = "https://authentik.hovirix.dev/application/o/paperless/.well-known/openid-configuration"

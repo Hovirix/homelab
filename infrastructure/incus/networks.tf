@@ -10,6 +10,7 @@ resource "incus_network" "homelab" {
     "ipv6.address" = "none"
     "dns.domain"   = "homelab.internal"
     "dns.mode"     = "managed"
-    "raw.dnsmasq"  = "address=/authentik.hovirix.dev/10.100.0.12" # Might need to review this: https://linuxcontainers.org/incus/docs/main/reference/network_bridge/#network_bridge-common:raw.dnsmasq
+    # Resolve lab hostnames directly to Caddy for guests on this bridge.
+    "raw.dnsmasq" = "address=/hovirix.dev/10.100.0.12"
   }
 }

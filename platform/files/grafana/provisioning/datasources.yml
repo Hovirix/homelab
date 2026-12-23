@@ -1,5 +1,9 @@
 apiVersion: 1
 
+deleteDatasources:
+  - name: security reports
+    orgId: 1
+
 datasources:
   - name: metrics
     uid: metrics
@@ -13,14 +17,6 @@ datasources:
     uid: logs
     type: loki
     url: http://loki:3100
-
-  - name: security reports
-    uid: security-reports
-    type: yesoreyeram-infinity-datasource
-    access: proxy
-    jsonData:
-      allowedHosts:
-        - https://raw.githubusercontent.com
 
   - name: Hetzner Storage Box
     uid: hetzner-storage

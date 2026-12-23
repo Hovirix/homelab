@@ -4,7 +4,7 @@ locals {
   services = {
     postgres                  = 10
     miniflux                  = 11
-    traefik                   = 12
+    caddy                     = 12
     cloudflared               = 13
     valkey                    = 14
     authentik                 = 15
@@ -24,6 +24,7 @@ locals {
     "postgres-exporter"       = 29
     "valkey-exporter"         = 30
     omniroute                 = 31
+    hermes                    = 32
   }
 
   addresses = {

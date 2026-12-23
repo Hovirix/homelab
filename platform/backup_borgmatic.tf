@@ -4,7 +4,7 @@ resource "incus_instance" "borgmatic" {
   name     = "borgmatic"
   project  = local.project
   profiles = [incus_profile.homelab.name]
-  image    = "ghcr:borgmatic-collective/borgmatic:2.2.2@sha256:66da4e0545e884feb48aea663326be6b64eeebe76714449a633796d06904e95b"
+  image    = "ghcr:borgmatic-collective/borgmatic:2.2.3@sha256:706e759901ffe740e374ebc5d5cc9fcb6629e63b56cc845ad88097c45e00ee1e"
 
   config = {
     "limits.cpu"                 = "1"
@@ -56,6 +56,7 @@ resource "incus_instance" "borgmatic" {
 
   dynamic "device" {
     for_each = {
+      hermes          = incus_storage_volume.hermes.name
       immich          = incus_storage_volume.immich["immich"].name
       mail-archiver   = incus_storage_volume.mail_archiver.name
       omniroute       = incus_storage_volume.omniroute.name

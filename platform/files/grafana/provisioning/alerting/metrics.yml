@@ -75,7 +75,7 @@ groups:
                 or absent_over_time(up{job="loki"}[3m])
                 or absent_over_time(up{job="miniflux"}[3m])
                 or absent_over_time(up{job="postgres-exporter"}[3m])
-                or absent_over_time(up{job="traefik"}[3m])
+                or absent_over_time(up{job="caddy"}[3m])
                 or absent_over_time(up{job="valkey-exporter"}[3m])
                 or absent_over_time(up{job="victoriametrics"}[3m])
           - *reduce

@@ -44,7 +44,7 @@ Applications run as containers and virtual machines on a single IncusOS host. Ne
 
 - Dedicated management network.
 - Internal DNS and service discovery.
-- Reverse proxy and automated TLS certificates through Traefik.
+- Reverse proxy and automated TLS certificates through Caddy.
 - Public web access through Cloudflare Tunnel.
 - Private application access and remote administration through Tailscale.
 
@@ -111,7 +111,7 @@ Applications run as containers and virtual machines on a single IncusOS host. Ne
 - Pull request checks for new vulnerabilities and scheduled full inventory scans.
 - CI gates for newly introduced high- and critical-severity vulnerabilities with available fixes.
 - Time-limited vulnerability exceptions and tracking of inherited findings.
-- Pull request reports, GitHub code scanning integration and historical vulnerability inventories.
+- Pull request security summaries and downloadable scan evidence.
 
 </details>
 
