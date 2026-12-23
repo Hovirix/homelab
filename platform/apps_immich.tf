@@ -6,7 +6,7 @@ resource "incus_instance" "immich" {
   name     = "immich"
   project  = local.project
   profiles = [incus_profile.homelab.name]
-  image    = "ghcr:immich-app/immich-server:v4.0.0@sha256:88829492f94adbfd74200408039fb0be870ebeff1c374976a55a8bfdc7f90ed0"
+  image    = "ghcr:immich-app/immich-server:v4.0.1@sha256:f77527b0defb6cb2a031913d654664096258383d80888cae77c15661b9593907"
 
   config = {
     "limits.cpu"                           = "4"
@@ -58,7 +58,7 @@ resource "incus_instance" "immich_machine_learning" {
   name     = "immich-machine-learning"
   project  = local.project
   profiles = [incus_profile.homelab.name]
-  image    = "ghcr:immich-app/immich-machine-learning:v4.0.0@sha256:bf48002b2d1a0e0a63fd4c9d9f43e554fc92c3f488bcf11952f3efe33fb5ca87"
+  image    = "ghcr:immich-app/immich-machine-learning:v4.0.1@sha256:0d8d2f2fcb6da353f4b1ed033300f96748b4a22153bea0d7c47f95053637ccc5"
   config = {
     "limits.cpu"                                  = "4"
     "limits.memory"                               = "4GiB"
