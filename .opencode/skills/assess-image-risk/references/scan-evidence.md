@@ -1,0 +1,5 @@
+# Scan evidence and counts
+
+- Use `summary.md`, `manifest.json`, `database.json`, and raw scans in the linked `image-security` artifact. Compare the correct commits or merge tree and digests against the same scanner database snapshot. For a relocation, preserve reported counts and flag a baseline mismatch. Inherited findings remain backlog.
+- Report counts per deployment, not as unique CVEs. For compact comparisons, Fixed means verified Patched HIGH/CRITICAL findings; New means Introduced HIGH/CRITICAL findings, including unfixed findings. Count before exceptions and identify blocking findings separately. Use `Unknown` for missing evidence and `N/A` for inapplicable comparisons.
+- For a detailed report, include all five severities (CRITICAL, HIGH, MEDIUM, LOW, UNKNOWN) for Current, Proposed, Introduced, Inherited, Patched, Removed, and No longer detected. Include fixable HIGH/CRITICAL counts before exceptions and the actual gate result. Keep Patched, Removed, and No longer detected distinct; never infer them from net totals.
