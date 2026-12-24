@@ -6,7 +6,7 @@ resource "incus_instance" "miniflux" {
   name     = "miniflux"
   project  = local.project
   profiles = [incus_profile.homelab.name]
-  image    = "ghcr:miniflux/miniflux:2.3.6@sha256:80e9be0525e4aa9f73af94eeead7aa95bbbde719539ca0622ff9c344c6c7e4bf"
+  image    = "ghcr:miniflux/miniflux:2.3.7@sha256:7dee4a95e5b8a954f95568d5ac9dac4571e7ff41a4432cbe9d59d5f8e4b0a58a"
 
   config = {
     "limits.cpu"                                 = "1"
