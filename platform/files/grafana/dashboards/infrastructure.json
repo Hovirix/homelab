@@ -71,7 +71,7 @@
       "targets": [
         {
           "refId": "A",
-          "expr": "label_replace(max((time() - node_boot_time_seconds{job=\"incus\"}) and on(instance) (up{job=\"incus\"} == 1 and (time() - timestamp(up{job=\"incus\"}) < 120))), \"status\", \"Up\", \"\", \"\") or label_replace((-1 + 0 * max(up{job=\"incus\"} == 0 and (time() - timestamp(up{job=\"incus\"}) < 120))), \"status\", \"Down\", \"\", \"\")",
+          "expr": "label_replace(max((time() - node_boot_time_seconds{job=\"incus\"}) and on(instance) (up{job=\"incus\"} == 1 and (time() - timestamp(up{job=\"incus\"}) < 120))) / 86400, \"status\", \"Up\", \"\", \"\") or label_replace((-1 + 0 * max(up{job=\"incus\"} == 0 and (time() - timestamp(up{job=\"incus\"}) < 120))), \"status\", \"Down\", \"\", \"\")",
           "instant": true,
           "range": false
         }
@@ -79,7 +79,8 @@
       "fieldConfig": {
         "defaults": {
           "noValue": "Unknown",
-          "unit": "s",
+          "unit": "suffix:days",
+          "decimals": 1,
           "color": {
             "mode": "fixed",
             "fixedColor": "text"
@@ -1702,7 +1703,7 @@
         },
         {
           "refId": "E",
-          "expr": "(time() - max by (name) (incus_boot_time_seconds{job=\"incus\",project=\"homelab\"})) and on(name) max by (name) (incus_boot_time_seconds{job=\"incus\",project=\"homelab\"}) and on() (up{job=\"incus\"} == 1 and (time() - timestamp(up{job=\"incus\"}) < 120))",
+          "expr": "(time() - max by (name) (incus_boot_time_seconds{job=\"incus\",project=\"homelab\"})) / 86400 and on(name) max by (name) (incus_boot_time_seconds{job=\"incus\",project=\"homelab\"}) and on() (up{job=\"incus\"} == 1 and (time() - timestamp(up{job=\"incus\"}) < 120))",
           "instant": true,
           "range": false,
           "format": "table"
@@ -2052,7 +2053,11 @@
             "properties": [
               {
                 "id": "unit",
-                "value": "s"
+                "value": "suffix:days"
+              },
+              {
+                "id": "decimals",
+                "value": 1
               },
               {
                 "id": "custom.width",

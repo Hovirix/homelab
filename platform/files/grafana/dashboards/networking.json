@@ -115,7 +115,7 @@
       "targets": [
         {
           "refId": "A",
-          "expr": "max((time() - node_boot_time_seconds{job=\"openwrt\",node=\"$router\"}) and (time() - timestamp(node_boot_time_seconds{job=\"openwrt\",node=\"$router\"}) < 120))",
+          "expr": "max((time() - node_boot_time_seconds{job=\"openwrt\",node=\"$router\"}) and (time() - timestamp(node_boot_time_seconds{job=\"openwrt\",node=\"$router\"}) < 120)) / 86400",
           "instant": true,
           "range": false
         }
@@ -123,7 +123,8 @@
       "fieldConfig": {
         "defaults": {
           "noValue": "N/A",
-          "unit": "s",
+          "unit": "suffix:days",
+          "decimals": 1,
           "color": {
             "mode": "fixed",
             "fixedColor": "#73BF69"
@@ -998,7 +999,7 @@
         },
         {
           "refId": "C",
-          "expr": "max by (network) (node_openwrt_network_uptime_seconds{job=\"openwrt\",node=\"$router\"} and (time() - timestamp(node_openwrt_network_uptime_seconds{job=\"openwrt\",node=\"$router\"}) < 120)) or on () label_replace(vector(0/0),\"network\",\"__schema__\",\"\",\"\")",
+          "expr": "max by (network) (node_openwrt_network_uptime_seconds{job=\"openwrt\",node=\"$router\"} and (time() - timestamp(node_openwrt_network_uptime_seconds{job=\"openwrt\",node=\"$router\"}) < 120)) / 86400 or on () label_replace(vector(0/0),\"network\",\"__schema__\",\"\",\"\")",
           "instant": true,
           "range": false,
           "format": "table"
@@ -1173,7 +1174,11 @@
             "properties": [
               {
                 "id": "unit",
-                "value": "s"
+                "value": "suffix:days"
+              },
+              {
+                "id": "decimals",
+                "value": 1
               }
             ]
           },
