@@ -73,4 +73,4 @@ tasks:
     requires:
       vars: [INCUS_REMOTE, INCUS_PROJECT]
     dir: platform/vms/hermes
-    cmd: ansible-playbook -i inventory.yml configure.yml
+    cmd: secretspec run -P production -S hermes -- ansible-playbook -i inventory.yml configure.yml

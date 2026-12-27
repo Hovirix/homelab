@@ -118,6 +118,11 @@ variable "ntfy_grafana_token" {
   sensitive = true
 }
 
+variable "ntfy_hermes_token" {
+  type      = string
+  sensitive = true
+}
+
 variable "ntfy_reader_hash" {
   type      = string
   sensitive = true
@@ -133,7 +138,7 @@ variable "ntfy_authentik_hash" {
   sensitive = true
 }
 
-variable "ntfy_web_push_keys" {
+variable "ntfy_hermes_hash" {
   type      = string
   sensitive = true
 }

@@ -9,28 +9,22 @@ resource "incus_instance" "ntfy" {
   image    = "docker:binwiederhier/ntfy:v2.39.0@sha256:0d9454429e6ae94723076da75068319e9ad6a9a0d1a4cf73004ba9f21a48e16d"
 
   config = {
-    "limits.cpu"                              = "1"
-    "limits.memory"                           = "256MiB"
-    "oci.entrypoint"                          = "ntfy serve"
-    "oci.uid"                                 = "1000"
-    "oci.gid"                                 = "1000"
-    "environment.NTFY_BASE_URL"               = "https://ntfy.hovirix.dev"
-    "environment.NTFY_LISTEN_HTTP"            = ":8080"
-    "environment.NTFY_AUTH_DEFAULT_ACCESS"    = "deny-all"
-    "environment.NTFY_AUTH_ACCESS"            = "grafana:grafana:wo,authentik:authentik:wo,reader:grafana:ro,reader:authentik:ro"
-    "environment.NTFY_ENABLE_LOGIN"           = "true"
-    "environment.NTFY_REQUIRE_LOGIN"          = "true"
-    "environment.NTFY_ENABLE_SIGNUP"          = "false"
-    "environment.NTFY_ENABLE_RESERVATIONS"    = "false"
-    "environment.NTFY_BEHIND_PROXY"           = "true"
-    "environment.NTFY_CACHE_DURATION"         = "72h"
-    "environment.NTFY_UPSTREAM_BASE_URL"      = "https://ntfy.sh"
-    "environment.NTFY_WEB_PUSH_EMAIL_ADDRESS" = "homelab@hovirix.dev"
-    "environment.NTFY_DATABASE_URL"           = var.ntfy_database_url
-    "environment.NTFY_AUTH_USERS"             = "reader:${var.ntfy_reader_hash}:user,grafana:${var.ntfy_grafana_hash}:user,authentik:${var.ntfy_authentik_hash}:user"
-    "environment.NTFY_AUTH_TOKENS"            = "grafana:${var.ntfy_grafana_token},authentik:${var.ntfy_authentik_token}"
-    "environment.NTFY_WEB_PUSH_PUBLIC_KEY"    = yamldecode(var.ntfy_web_push_keys)["web-push-public-key"]
-    "environment.NTFY_WEB_PUSH_PRIVATE_KEY"   = yamldecode(var.ntfy_web_push_keys)["web-push-private-key"]
+    "limits.cpu"                           = "1"
+    "limits.memory"                        = "256MiB"
+    "oci.entrypoint"                       = "ntfy serve"
+    "oci.uid"                              = "1000"
+    "oci.gid"                              = "1000"
+    "environment.NTFY_BASE_URL"            = "https://ntfy.hovirix.dev"
+    "environment.NTFY_LISTEN_HTTP"         = ":8080"
+    "environment.NTFY_BEHIND_PROXY"        = "true"
+    "environment.NTFY_DATABASE_URL"        = var.ntfy_database_url
+    "environment.NTFY_UPSTREAM_BASE_URL"   = "https://ntfy.sh"
+    "environment.NTFY_ENABLE_LOGIN"        = "true"
+    "environment.NTFY_REQUIRE_LOGIN"       = "true"
+    "environment.NTFY_AUTH_DEFAULT_ACCESS" = "deny-all"
+    "environment.NTFY_AUTH_USERS"          = "reader:${var.ntfy_reader_hash}:user,grafana:${var.ntfy_grafana_hash}:user,authentik:${var.ntfy_authentik_hash}:user,hermes:${var.ntfy_hermes_hash}:user"
+    "environment.NTFY_AUTH_ACCESS"         = "grafana:grafana:wo,authentik:authentik:wo,hermes:hermes:rw,reader:grafana:ro,reader:authentik:ro,reader:hermes:ro"
+    "environment.NTFY_AUTH_TOKENS"         = "grafana:${var.ntfy_grafana_token},authentik:${var.ntfy_authentik_token},hermes:${var.ntfy_hermes_token}"
   }
 
   device {

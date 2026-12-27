@@ -116,6 +116,26 @@
   notify: Restart Hermes
   when: not ansible_check_mode and not hermes_install.stat.exists
 
+- name: Configure Hermes ntfy notifications
+  ansible.builtin.lineinfile:
+    path: /home/ubuntu/.hermes/.env
+    regexp: '^\s*(?:export\s+)?{{ item.key }}\s*='
+    line: '{{ item.key }}={{ item.value }}'
+    create: true
+    mode: '0600'
+  loop:
+    - {key: NTFY_SERVER_URL, value: 'https://ntfy.hovirix.dev'}
+    - {key: NTFY_TOPIC, value: hermes}
+    - {key: NTFY_PUBLISH_TOPIC, value: hermes}
+    - {key: NTFY_HOME_CHANNEL, value: hermes}
+    - {key: NTFY_TOKEN, value: "{{ lookup('ansible.builtin.env', 'NTFY_HERMES_TOKEN', default=undef()) }}"}
+  become: true
+  become_user: ubuntu
+  no_log: true
+  diff: false
+  notify: Restart Hermes
+  when: not ansible_check_mode
+
 - name: Install Hermes systemd service
   ansible.builtin.copy:
     src: hermes-gateway.service
