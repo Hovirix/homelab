@@ -15,3 +15,4 @@ dashboard:
     self_hosted:
       issuer: https://authentik.hovirix.dev/application/o/hermes/
       client_id: hermes-webapp
+      scopes: openid profile email offline_access
