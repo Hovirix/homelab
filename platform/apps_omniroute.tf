@@ -4,7 +4,7 @@ resource "incus_instance" "omniroute" {
   name     = "omniroute"
   project  = local.project
   profiles = [incus_profile.homelab.name]
-  image    = "ghcr:cheaper-inference/omniroute:3.8.56-bun@sha256:7035eea788197e2b2e50890f514b7100e860955afca7f4749542ec9015504434"
+  image    = "ghcr:cheaper-inference/omniroute:3.8.57-bun@sha256:deac3e9bed36f346f434bd8d1912e2c4888a9028cfab34ebd82f71fce6152e5a"
 
   config = {
     "limits.cpu"                                        = "2"
